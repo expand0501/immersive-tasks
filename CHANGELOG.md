@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Search circle smaller: default radius 125 m instead of 150 m (MCM range 75-300 unchanged; a value saved in MCM stays).
+- Automatic in-game tests 2026-12-17: suite passes except the circle at other zoom levels (not measured) and mutant
+  locations (test setup); dialog lines tested with real clicks (`docs/history.md`). Not played by hand yet.
+
 ## 0.1.0
 
 - First version: bounties and "clear the location" tasks with a search circle (Immersive) or last sightings (Hardcore).

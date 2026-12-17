@@ -24,7 +24,7 @@ the reward is paid either way, but a lie found out later costs goodwill and may 
 |---|---|---|
 | Bounty | circle that holds the target | "last seen" point with the time of the sighting |
 | Location task | circle around the location | 300 m circle (**fixed**) |
-| Radius | 150 m (**MCM** 75-300) | - |
+| Radius | 125 m (**MCM** 75-300; 150 m until 0.1.0) | - |
 | Offset | random, centre never exactly on the target (**fixed**) | exact place of the sighting |
 | Update | only when the target leaves the circle or changes map, with a "new information" message | only on a new sighting, with a message |
 | Target dead | marker stays unchanged | marker stays unchanged |

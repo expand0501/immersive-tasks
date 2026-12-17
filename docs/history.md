@@ -24,3 +24,26 @@ Final state: all 12 scenarios PASS, no Lua errors of the mod.
 - Contract on Your Head: heat +40 / +120 called, reason written once to its save table. Its PDA page was not looked at.
 
 Untested: a real map change, removing the mod, mutant locations, real clicks in the dialogs, profile `G.A.M.M.A`.
+
+## 0.1.1 (unreleased): smaller circle, more runs (2026-12-17)
+
+Default circle radius 150 -> 125 m (Expand: "slightly smaller"; MCM range 75-300 unchanged). Run automatically, not tested by
+Expand. Profile `Claude Test`, save `claude_test`, `Anomaly QUARK`, live link, suite `imt`. No Lua errors of the mod
+(two base errors in `aaa_sound_object_patch` / `footstep_script`).
+
+| Run | Result |
+|---|---|
+| 20261217-081306 | PASS: `basics` (default 125), `kill`; FAIL: `circle` (zoom clicks), `dialog` (ask offered only for a living target: test order), `mutant_zone` (test setup) |
+| 20261217-082214 | PASS: `dialog` (real clicks), `pda`, `lie`, `late_kill`, `rumour`, `hardcore`, `zone`, `disabled`, `talk`, `saveload`; FAIL: `circle` zoom counts, `mutant_zone` |
+| 20261217-083212, -083536, -083751 | `mutant_zone` FAIL / UNCLEAR: test setup |
+
+- **Circle at 125 m, verified:** Cordon and Jupiter at the default zoom, circle / true diameter 1.007, centred. Other zooms
+  not measured: clicks on the 3D PDA's zoom buttons didn't zoom (the PDA lowers on left click); computer use has no numpad key.
+- **Dialog clicks, verified:** "I'm looking for someone" lists the bounties and asking moves that marker; "The job is done" >
+  task > reward paid > bye. The ask line is offered only while the target lives (inference from the run: absent after the kill).
+- **Mutant locations: still untested.** Every task was "done" within seconds although a mutant squad stood at the place. A
+  spawned squad gets a script target (1458) from its section and the task ignores such squads; clearing it and setting
+  arrival by hand did not change the verdict; the save has no mutant squad holding a Cordon location. The verdict comes from
+  the game's own status function (wrapped), so this is a test-setup limit (inference), not a mod bug shown.
+
+Untested: a real map change, removing the mod, mutant locations, circle at other zooms for 125 m, profile `G.A.M.M.A`.

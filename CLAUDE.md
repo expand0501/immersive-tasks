@@ -9,7 +9,7 @@ played it yet. Design: `docs\notes.md`.
 ## Decisions (Expand, 2026-12-17)
 
 - Covered: bounties and "clear the location" tasks, mutants included. Fetch, delivery, story and unknown tasks stay vanilla.
-- Difficulty **MCM**: Immersive = circle (150 m, **MCM** 75-300); Hardcore = last point where a friendly or neutral squad saw
+- Difficulty **MCM**: Immersive = circle (125 m since 0.1.1, **MCM** 75-300); Hardcore = last point where a friendly or neutral squad saw
   the target. Sighting scan approved: **MCM** 10-120 s, default 30, only Hardcore with an active bounty, spread over frames.
 - The game never reveals that the target is dead.
 - Report accepted only after visiting the target's map and after a timer (**MCM**). Otherwise refusal without penalty.
@@ -40,7 +40,7 @@ played it yet. Design: `docs\notes.md`.
 
 ## Open items
 
-- Untested: real map change, removing the mod, mutant locations, profile `G.A.M.M.A`.
+- Untested: real map change, removing the mod, mutant locations (test setup fails), profile `G.A.M.M.A`. 0.1.1 in `src` (circle 125 m), not built.
 - PDA Expanded's own taskboard calls neither wrapped offer function: "no work after lies" probably doesn't apply there.
 - A save holding an `imt_target_pda` needs the mod: the readme asks players to finish covered tasks before removal.
 - Confirm the "proposed" values with Expand.
