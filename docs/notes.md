@@ -1,0 +1,172 @@
+# Immersive Tasks - design document (version 0.1)
+
+Agreed with Expand on 2026-12-17. "Proposed" = a value or detail filled in while writing this document, not discussed
+yet: build with it, tell Expand, and keep it easy to change. Code references: `anomaly` =
+`reference\anomaly-1.5.3\scripts`, `QoL` = `F:\GAMMA\mods\463- Tasks QoL Pack - Serious\gamedata\scripts`.
+Everything under "Technical findings" comes from reading code; nothing has been run in game.
+
+## 1. Idea
+
+The player no longer gets an exact marker on a kill target, and the game never confirms the kill. They search with
+approximate information, decide for themselves that the job is done, and report it to the task giver. They can also lie:
+the reward is paid either way, but a lie found out later costs goodwill and may bring a contract on their head.
+
+## 2. Which tasks
+
+- **Bounties** (`status_functor = bounty_task`) and **"clear the location"** (`assault_task_status_functor`). Mutant hunts are
+  the second type, with mutant squads as the enemy.
+- Not covered, ever: fetch and delivery (Expand: the player can't lie about them), story tasks (`storyline = true`),
+  and every unknown task type. Allow-list by status functor, so quest mods stay vanilla.
+
+## 3. Search information (difficulty, **MCM** list, default Immersive)
+
+| | Immersive | Hardcore |
+|---|---|---|
+| Bounty | circle that holds the target | "last seen" point with the time of the sighting |
+| Location task | circle around the location | 300 m circle (**fixed**) |
+| Radius | 150 m (**MCM** 75-300) | - |
+| Offset | random, centre never exactly on the target (**fixed**) | exact place of the sighting |
+| Update | only when the target leaves the circle or changes map, with a "new information" message | only on a new sighting, with a message |
+| Target dead | marker stays unchanged | marker stays unchanged |
+
+- The marker must never reveal a death, and neither may title, description, task news or the marker jumping to the giver.
+- The task description keeps the target's name, faction and last known map.
+- **Sighting (Hardcore):** a living squad friendly or neutral to the player is near the living target on the same map.
+  Distance 100 m (**fixed**, proposed). First point = the target's position when the task is taken.
+- **Scan interval:** **MCM** 10-120 s, default 30. Expand approved this scan on 2026-12-17: only in Hardcore, only with an
+  active bounty, spread over several frames. The approval covers nothing else.
+- **Ask around:** friendly stalkers can be asked about the target and may give a new last-seen point. Needed for Hardcore;
+  also offered in Immersive (proposed). Chance and cooldown per NPC: **fixed** (proposed: 35 %, one question per NPC per game day).
+- **Rumour:** if someone other than the player killed the target, a message may come 6-24 game hours later
+  (**fixed**, proposed), worded as hearsay.
+
+## 4. Reporting
+
+- While a covered task is active, its giver has one neutral line, "The job is done", then a confirmation. Same line for
+  truth and lie; the game never calls it a lie.
+- The vanilla "task finished" topic must not appear for covered tasks, because it would reveal the truth.
+
+Expand replaced the "entered the search area" rule (2026-12-17) with **map check + timer**:
+
+| Situation | Giver |
+|---|---|
+| Target's map not visited since taking the task | refuses, no pay, no penalty |
+| Map visited, timer not over | refuses ("too fast"), no pay, no penalty |
+| Map visited and timer over | pays in full, truth checked later |
+| Player hands over the target's PDA | pays at once plus bonus, no timer, no later check |
+
+- Same map as the giver: the map check passes by itself, so the timer does the work.
+- Timer: from taking the task, **MCM**, default 2 game hours (proposed; range 0-12).
+- Refusals apply to true reports too. Otherwise a refusal would tell the player the target is alive.
+- "Target's map" = any map on which the target was known to be (map of the marker at any time during the task).
+- PDA exempt from the timer: proposed, so a fast honest kill isn't punished.
+
+## 5. Truth check
+
+- 6-24 game hours after the report (**MCM** maximum, default 24; minimum 6 **fixed**).
+- Checked **then**, not at the report. Bounty: target dead, whoever killed it = true. Location: cleared at any moment
+  between taking the task and the check = true. So a player can report first and finish the job afterwards.
+- True: nothing happens. Lie: message from the giver, goodwill loss, lie counter +1, optional heat (section 7).
+- The check must survive save/load and the end of the task object: store our own record (task id, giver id, name and
+  faction, target id plus name and section against id reuse, smart id and enemy factions, map, deadline).
+- If the giver is dead at the check: no message, no penalty (proposed).
+
+## 6. Consequences
+
+- **Goodwill:** -150 with the giver's faction, **MCM** multiplier (0-3, default 1; 0 = none). A typical task gives +50, so
+  the net is -100. Each further lie to the same faction +50 % of the base (**fixed**).
+- **No work:** from the second lie on, that giver offers no tasks for 3 game days. **MCM** switch, default on (proposed).
+- **Message tone** by goodwill: friend = disappointed, neutral = annoyed, bad = threatening. Several variants each,
+  English and Russian.
+- Lie counter per faction; one honest task removes one lie (proposed).
+
+## 7. Contract on Your Head (optional, detected at runtime)
+
+Archive: `D:\Gamma Files\Mods\Contract_on_Your_Head_0.12.0_beta.zip`. Not installed on 2026-12-17.
+
+| "Angry clients" (**MCM**, default off) | That mod | Lie found out |
+|---|---|---|
+| Off | any | message + goodwill only |
+| On | missing | same as off |
+| On | installed | also heat: first lie +40, each further one +120 (**fixed**) |
+
+- No hit squads of our own.
+- Call `coh_contracts.api.add_heat(faction, amount)`, guarded (table, function, `pcall`). It ignores factions without hirelings
+  (renegade) and multiplies by its own MCM `heat_mult`.
+- Its rules stay in force: threshold 100, 15 % per game hour, 2 grace days, 3 days between contracts, heat decay 0.5 per
+  game hour, safe places.
+- `queue_debt` is not suitable: accepts only its two lenders, sends mercenaries or bandits, loan texts.
+
+**Reason on the contract PDA** (Expand 2026-12-17: patch it now, official support may come later). Reasons come from the
+local table `grudges[faction].events`, a list of string ids; our id `st_imt_why_lied` ("Took pay for a job never done")
+appended there shows up by itself. `grudges` is not in its `api`. Two ways:
+1. **Preferred, no third-party files:** its `save_state` / `load_state` put the live table into `m_data.coh_contracts.grudges`.
+   Keep a reference to `m_data` in our own callbacks, read `.coh_contracts.grudges` afterwards, and append our id once per
+   faction. Callback order doesn't matter if it is read after the callbacks. Gap: a new game before its first save or load has
+   no reference; then skip the reason (our message still explains it). Must be proven in game.
+2. Fallback: a separate patch with a changed `coh_contracts.script` that exports `grudge` in `api`. Third-party content: not
+   in our public zip without the author's permission.
+
+## 8. Proof
+
+- **Bounty:** the target's PDA is on the body however it died, as long as the body exists near the player. If another
+  NPC loots it, only the bonus is lost.
+- **Location with stalkers:** the last squad leader killed there carries one.
+- **Bonus:** +25 % money, **MCM** 0-100 %.
+- Own item section (prefix `imt_`), can't be sold; record which task it belongs to. Remove it when the task ends.
+- **Mutants: no proof in 0.1.** Later: a body part as proof. Expand pointed to "at least one mutant part" in
+  `mods\drop-condition-overhaul\src\gamedata\scripts\lcc_always.script` (`make_loot_mutant`, MCM `mutant_part`, default off).
+  It works only when the player opens the mutant's loot window, and only when every normal part roll failed.
+
+## 9. Technical findings
+
+- **Hooks:** modded exes `axr_main.on_game_start` loads every script first, then calls each `on_game_start`. QoL assigns its
+  bounty and assault functions while loading, so wrapping them in our `on_game_start` is safe in both profiles
+  (`Claude Test`, `G.A.M.M.A`; QoL is the only mod there that replaces them). Wrap, never ship copies. On an error in our
+  code call the original.
+- **Stages:** the original status functor sets `tsk.stage = 1` when the target is dead or the place is cleared; stage 1 moves
+  the marker to the giver (`general_bounty_task`, target field) and unlocks the turn-in topic
+  (`axr_task_manager.get_first_finished_task`: stage == `stage_complete`). So: run the original, and when it sets the final
+  stage, record "done" and put the stage back. After that stop calling it: it returns "fail" once the corpse is gone.
+- **"Fail" without a kill:** the original also fails the task when the target object is missing or the smart is unavailable.
+  Decide per case; a target that vanished must not fail the task visibly (that reveals it).
+- **Completing:** `task_manager.get_task_manager():set_task_completed(task_id)`; rewards are in the task's `on_complete`
+  (money, stash, `complete_task_inc_goodwill`). Check whether `on_complete` needs the final stage first.
+- **Goodwill:** `xr_effects.fail_task_dec_goodwill` multiplies by the economy factor, as does the reward. Use the same path so
+  the ratio holds at every difficulty.
+- **Assault:** `anomaly\tasks_assault.script` scans all squads at most every 3 s and counts the place as cleared when no
+  enemy squad targets it, also if they left by themselves. Saved data: `load_var(db.actor, task_id)` with `smart_id`,
+  `is_enemy`; it is deleted when the task ends, so copy it.
+- **Bounty target:** `axr_task_manager.bounties_by_id[task_id]`.
+- **Marker:** a map spot needs an object id. Bounty Task Rework creates a `space_restrictor` with `alife():create` at the wanted
+  place and adds the spot to it; release it when the task ends. Its "Last seen" is just the target's position, not a sighting.
+- **Circle size:** the engine scales a spot with the map zoom between `scale_min` and `scale_max` (`UIMap.cpp`,
+  `CUILevelMap::Draw`); vanilla spots stop at 3. Pixels per metre probably differ per map, so the size must be worked
+  out per map. Add spots through `on_xml_read`, don't replace `map_spots.xml`. Solve this first: it decides the marker design.
+- **Death detection:** `npc_on_death_callback` fires only when the killer is a stalker or a mutant (`xr_motivator.script`).
+  Also check "alive" in the status functor, and create the PDA there if it is missing.
+
+## 10. Compatibility
+
+- Incompatible: Bounty Task Rework (wraps the same function), Fair Autocomplete Tasks (completes tasks by itself; disabled in
+  both profiles). Name both in the readme.
+- Check: active-task-ui-enhancements (enabled in `Claude Test`; shows a "return" state from the stage),
+  PDA Taskboard and My Tasks mods (may show or turn in finished tasks), Tasks Guide Spot,
+  dynamic-task-givers-demise (dead giver).
+- Also grep `reference\repos\gamma-dev2\` for `tasks_bounty`, `tasks_assault`, `bounty_task`.
+- Removing the mod mid-game: active tasks must work as vanilla again. Leave no altered stage behind.
+
+## 11. Build order for 0.1
+
+1. Circle proof of concept: size and zoom on two maps of different size.
+2. Task layer: wrappers, hidden completion, own records, save/load.
+3. Markers for both difficulties, sighting scan.
+4. Report topic with map check and timer; payout.
+5. Truth check, goodwill, messages.
+6. Target PDA and bonus.
+7. Ask around, rumours, refusal of work.
+8. Contract on Your Head: heat, then the reason on the PDA.
+9. MCM menu, English and Russian strings, readmes, autotest suite.
+
+In-game tests must cover: target killed by the player, by an NPC and offline; report before and after the kill; lie found out;
+save/load in every state; map change; removing the mod with an active task.
