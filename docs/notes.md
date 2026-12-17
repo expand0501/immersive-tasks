@@ -65,8 +65,10 @@ Expand replaced the "entered the search area" rule (2026-12-17) with **map check
 ## 5. Truth check
 
 - 6-24 game hours after the report (**MCM** maximum, default 24; minimum 6 **fixed**).
-- Checked **then**, not at the report. Bounty: target dead, whoever killed it = true. Location: cleared at any moment
-  between taking the task and the check = true. So a player can report first and finish the job afterwards.
+- Checked **then**, not at the report. Bounty: target dead, whoever killed it = true. Location (Expand, 2026-12-17,
+  since 0.1.1): cleared when the game's own rule said so before the report, or no enemy squad holds the place at the
+  check = true; defenders who left on their own by then also count. A player can still report first and finish the
+  job afterwards, but a squad that moves in before the check makes it a lie. The defenders are not held at the place.
 - True: nothing happens. Lie: message from the giver, goodwill loss, lie counter +1, optional heat (section 7).
 - The check must survive save/load and the end of the task object: store our own record (task id, giver id, name and
   faction, target id plus name and section against id reuse, smart id and enemy factions, map, deadline).

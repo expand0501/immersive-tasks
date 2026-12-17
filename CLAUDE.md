@@ -13,7 +13,8 @@ played it yet. Design: `docs\notes.md`.
   the target. Sighting scan approved: **MCM** 10-120 s, default 30, only Hardcore with an active bounty, spread over frames.
 - The game never reveals that the target is dead.
 - Report accepted only after visiting the target's map and after a timer (**MCM**). Otherwise refusal without penalty.
-- Reward is always paid; truth is checked 6-24 game hours later (**MCM**). A target dead by then = no lie.
+- Reward is always paid; truth is checked 6-24 game hours later (**MCM**). A target dead by then = no lie. A location is
+  judged once, at the check (no enemy squad there, or cleared by the game's rule before the report); defenders are not held there.
 - Lie: -150 goodwill (**MCM** multiplier), +50 % per repeat (**fixed**), message by goodwill.
 - Target PDA = immediate trust and +25 % money (**MCM**). Mutant part as proof: after 0.1.
 - "Angry clients" (**MCM**, default off): heat in Contract on Your Head when installed; otherwise no effect. No own hit

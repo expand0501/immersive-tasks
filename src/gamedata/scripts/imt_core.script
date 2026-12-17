@@ -682,8 +682,7 @@ local function run_checks()
 	local now = now_h()
 	for i = #state.checks, 1, -1 do
 		local check = state.checks[i]
-		-- A location counts when it was empty at any moment before the check.
-		if check.kind == "zone" and not check.done and zone_is_clear(check) then check.done = true end
+		-- A location is judged once, at the deadline: defenders who left on their own by then also count as cleared.
 		if now >= check.due then
 			table.remove(state.checks, i)
 			if is_true(check) then
