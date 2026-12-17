@@ -1,0 +1,105 @@
+--------------------------------------------------------------------------------
+-- Immersive Tasks by Expand - search markers on the PDA map
+--------------------------------------------------------------------------------
+-- luacheck: globals imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
+
+local MARKER_SECTION = "space_restrictor"
+local TRASH_TICKS = 3 -- ticks of imt_core before an old marker is released
+
+local px_per_metre = {} -- level name -> size of a metre on the global map at zoom 1; false = unknown
+
+local function numbers(str)
+	local t = {}
+	for n in string.gmatch(str or "", "[^,%s]+") do
+		t[#t + 1] = tonumber(n)
+	end
+	return t
+end
+
+-- Map width on the global map / level width in metres: the engine's own formula (CUILevelMap, CUICustomMap).
+local function read_scale(level_name)
+	local rect = game_ini():line_exist(level_name, "global_rect") and numbers(game_ini():r_string(level_name, "global_rect"))
+	if not (rect and rect[3]) then return false end
+
+	local fs, file = getFS(), level_name .. "\\level.ltx"
+	if not fs:exist("$game_levels$", file) then return false end
+	local ini = ini_file("", 1, 1, 0, fs:update_path("$game_levels$", file))
+	if not (ini and ini:section_exist("level_map") and ini:line_exist("level_map", "bound_rect")) then return false end
+	local bound = numbers(ini:r_string("level_map", "bound_rect"))
+	if not (bound[3] and bound[3] > bound[1]) then return false end
+	return (rect[3] - rect[1]) / (bound[3] - bound[1])
+end
+
+function scale(level_name)
+	local k = px_per_metre[level_name]
+	if k == nil then
+		k = read_scale(level_name)
+		px_per_metre[level_name] = k
+		if k then
+			imt_core.dbg("map %s: %.4f px per metre", level_name, k)
+		else
+			printf("[IMT] ! no map size for level %s, its search circles are not drawn", level_name)
+		end
+	end
+	return k
+end
+
+function level_of(se_obj)
+	local vertex = se_obj and game_graph():vertex(se_obj.m_game_vertex_id)
+	return vertex and alife():level_name(vertex:level_id())
+end
+
+-- Returns the id of a new marker object, or nil.
+function create_marker(x, y, z, lvid, gvid)
+	local se = alife():create(MARKER_SECTION, vector():set(x, y, z), lvid, gvid)
+	if not se then
+		printf("[IMT] ! search marker was not created")
+		return
+	end
+	return se.id
+end
+
+local function remove_spot(id, spot)
+	if spot and level.map_has_object_spot(id, spot) ~= 0 then
+		level.map_remove_object_spot(id, spot)
+	end
+end
+
+-- Circle of the given radius (metres) around the record's marker; nil = no circle. Cheap when nothing changed.
+function show_circle(rec, radius)
+	local id = rec.marker
+	if not (id and alife_object(id)) then return end
+	local k = radius and scale(rec.level)
+	local spot = k and ("imt_circle_" .. imt_rules.ladder_index(radius * 2 * k)) or nil
+	if spot == rec.spot and (not spot or level.map_has_object_spot(id, spot) ~= 0) then return end
+
+	remove_spot(id, rec.spot)
+	rec.spot = spot
+	if not spot then return end
+	level.map_add_object_spot(id, spot, "disable_hint")
+	-- Disabled windows get no mouse input: the map under the circle stays clickable.
+	local static = level.map_get_object_spot_static and level.map_get_object_spot_static(id, spot)
+	if static then static:Enable(false) end
+end
+
+-- The task still points at the old marker until its next check, so the object goes a few seconds later.
+function drop_marker(rec, trash)
+	if not rec.marker then return end
+	remove_spot(rec.marker, rec.spot)
+	trash[#trash + 1] = { id = rec.marker, ticks = TRASH_TICKS }
+	rec.marker, rec.spot = nil, nil
+end
+
+function empty_trash(trash)
+	for i = #trash, 1, -1 do
+		local t = trash[i]
+		t.ticks = t.ticks - 1
+		if t.ticks <= 0 then
+			local se = alife_object(t.id)
+			if se and se:section_name() == MARKER_SECTION then
+				alife_release(se)
+			end
+			table.remove(trash, i)
+		end
+	end
+end

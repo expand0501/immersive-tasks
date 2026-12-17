@@ -1,0 +1,154 @@
+<!-- Immersive Tasks by Expand -->
+<dialog id="imt_report">
+	<precondition>imt_dialog.can_report</precondition>
+	<phrase_list>
+		<phrase id="0">
+			<text>st_imt_report_open</text>
+			<action>imt_dialog.list_tasks</action>
+			<next>1</next>
+		</phrase>
+		<phrase id="1">
+			<text>st_imt_report_which</text>
+			<next>21</next>
+			<next>11</next>
+			<next>22</next>
+			<next>12</next>
+			<next>23</next>
+			<next>13</next>
+			<next>24</next>
+			<next>14</next>
+			<next>25</next>
+			<next>15</next>
+			<next>9</next>
+		</phrase>
+		<phrase id="21">
+			<script_text>imt_dialog.report_pda_text_1</script_text>
+			<precondition>imt_dialog.has_pda_1</precondition>
+			<action>imt_dialog.report_pda_1</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="11">
+			<script_text>imt_dialog.report_text_1</script_text>
+			<precondition>imt_dialog.has_1</precondition>
+			<action>imt_dialog.report_1</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="22">
+			<script_text>imt_dialog.report_pda_text_2</script_text>
+			<precondition>imt_dialog.has_pda_2</precondition>
+			<action>imt_dialog.report_pda_2</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="12">
+			<script_text>imt_dialog.report_text_2</script_text>
+			<precondition>imt_dialog.has_2</precondition>
+			<action>imt_dialog.report_2</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="23">
+			<script_text>imt_dialog.report_pda_text_3</script_text>
+			<precondition>imt_dialog.has_pda_3</precondition>
+			<action>imt_dialog.report_pda_3</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="13">
+			<script_text>imt_dialog.report_text_3</script_text>
+			<precondition>imt_dialog.has_3</precondition>
+			<action>imt_dialog.report_3</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="24">
+			<script_text>imt_dialog.report_pda_text_4</script_text>
+			<precondition>imt_dialog.has_pda_4</precondition>
+			<action>imt_dialog.report_pda_4</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="14">
+			<script_text>imt_dialog.report_text_4</script_text>
+			<precondition>imt_dialog.has_4</precondition>
+			<action>imt_dialog.report_4</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="25">
+			<script_text>imt_dialog.report_pda_text_5</script_text>
+			<precondition>imt_dialog.has_pda_5</precondition>
+			<action>imt_dialog.report_pda_5</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="15">
+			<script_text>imt_dialog.report_text_5</script_text>
+			<precondition>imt_dialog.has_5</precondition>
+			<action>imt_dialog.report_5</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="9">
+			<text>st_imt_not_yet</text>
+		</phrase>
+		<phrase id="30">
+			<script_text>imt_dialog.get_answer</script_text>
+			<next>31</next>
+		</phrase>
+		<phrase id="31">
+			<text>st_imt_bye</text>
+		</phrase>
+	</phrase_list>
+</dialog>
+<dialog id="imt_ask">
+	<precondition>imt_dialog.can_ask</precondition>
+	<phrase_list>
+		<phrase id="0">
+			<text>st_imt_ask_open</text>
+			<action>imt_dialog.list_bounties</action>
+			<next>1</next>
+		</phrase>
+		<phrase id="1">
+			<text>st_imt_ask_who</text>
+			<next>11</next>
+			<next>12</next>
+			<next>13</next>
+			<next>14</next>
+			<next>15</next>
+			<next>9</next>
+		</phrase>
+		<phrase id="11">
+			<script_text>imt_dialog.ask_text_1</script_text>
+			<precondition>imt_dialog.has_1</precondition>
+			<action>imt_dialog.ask_1</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="12">
+			<script_text>imt_dialog.ask_text_2</script_text>
+			<precondition>imt_dialog.has_2</precondition>
+			<action>imt_dialog.ask_2</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="13">
+			<script_text>imt_dialog.ask_text_3</script_text>
+			<precondition>imt_dialog.has_3</precondition>
+			<action>imt_dialog.ask_3</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="14">
+			<script_text>imt_dialog.ask_text_4</script_text>
+			<precondition>imt_dialog.has_4</precondition>
+			<action>imt_dialog.ask_4</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="15">
+			<script_text>imt_dialog.ask_text_5</script_text>
+			<precondition>imt_dialog.has_5</precondition>
+			<action>imt_dialog.ask_5</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="9">
+			<text>st_imt_ask_never_mind</text>
+		</phrase>
+		<phrase id="30">
+			<script_text>imt_dialog.get_answer</script_text>
+			<next>31</next>
+		</phrase>
+		<phrase id="31">
+			<text>st_imt_bye</text>
+		</phrase>
+	</phrase_list>
+</dialog>

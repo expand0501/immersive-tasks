@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="windows-1251"?>
+
+<!-- Immersive Tasks by Expand -->
+<string_table>
+	<string id="ui_mcm_menu_imt">
+		<text>Immersive Tasks</text>
+	</string>
+	<string id="ui_mcm_imt_title">
+		<text>Immersive Tasks</text>
+	</string>
+	<string id="ui_mcm_imt_author">
+		<text>by Expand</text>
+	</string>
+	<string id="ui_mcm_imt_about">
+		<text>Bounties and 'clear the location' tasks give only approximate information. The game never tells you that the job is done: decide for yourself and report to the person who gave it.</text>
+	</string>
+	<string id="ui_mcm_imt_enabled">
+		<text>Enable Immersive Tasks</text>
+	</string>
+	<string id="ui_mcm_imt_enabled_desc">
+		<text>Off: active tasks become ordinary ones again, with exact markers. Reports you already made are checked once the mod is back on.</text>
+	</string>
+	<string id="ui_mcm_imt_search_title">
+		<text>Search</text>
+	</string>
+	<string id="ui_mcm_imt_difficulty">
+		<text>Difficulty</text>
+	</string>
+	<string id="ui_mcm_imt_difficulty_desc">
+		<text>Immersive: a circle on the map that holds the target. Hardcore: only the last place where a friendly or neutral squad saw the target; location tasks get a 300 m circle.</text>
+	</string>
+	<string id="ui_mcm_lst_imt_circle">
+		<text>Immersive</text>
+	</string>
+	<string id="ui_mcm_lst_imt_seen">
+		<text>Hardcore</text>
+	</string>
+	<string id="ui_mcm_imt_radius">
+		<text>Search circle radius (m)</text>
+	</string>
+	<string id="ui_mcm_imt_radius_desc">
+		<text>Immersive only. Higher = a bigger area to search.</text>
+	</string>
+	<string id="ui_mcm_imt_scan_interval">
+		<text>Sighting interval (s)</text>
+	</string>
+	<string id="ui_mcm_imt_scan_interval_desc">
+		<text>Hardcore only, with an active bounty: how often, in real seconds, the mod checks whether a squad sees the target. Lower = fresher information, slightly more CPU load.</text>
+	</string>
+	<string id="ui_mcm_imt_rumour_min">
+		<text>Rumour: shortest delay (h)</text>
+	</string>
+	<string id="ui_mcm_imt_rumour_min_desc">
+		<text>If someone else kills your target, a rumour about it reaches you later. This is the earliest it can come, in game hours after the death. Applies to deaths after the change.</text>
+	</string>
+	<string id="ui_mcm_imt_rumour_max">
+		<text>Rumour: longest delay (h)</text>
+	</string>
+	<string id="ui_mcm_imt_rumour_max_desc">
+		<text>The latest a rumour can come, in game hours after the death. The moment is random between the two values. If this one is lower, the two are swapped.</text>
+	</string>
+	<string id="ui_mcm_imt_report_title">
+		<text>Reporting</text>
+	</string>
+	<string id="ui_mcm_imt_report_timer">
+		<text>Earliest report (h)</text>
+	</string>
+	<string id="ui_mcm_imt_report_timer_desc">
+		<text>Game hours after taking a task before the client believes that it is done. Earlier reports are refused without a penalty. The target's PDA is accepted at any time.</text>
+	</string>
+	<string id="ui_mcm_imt_pda_bonus">
+		<text>Bonus for the target's PDA (%)</text>
+	</string>
+	<string id="ui_mcm_imt_pda_bonus_desc">
+		<text>Extra money for handing over the target's PDA as proof, in % of the reward. Such a report is never checked.</text>
+	</string>
+	<string id="ui_mcm_imt_lie_title">
+		<text>Lies</text>
+	</string>
+	<string id="ui_mcm_imt_check_max">
+		<text>Truth check: longest delay (h)</text>
+	</string>
+	<string id="ui_mcm_imt_check_max_desc">
+		<text>The client checks a report at a random moment between 6 and this many game hours later. A target that is dead by then doesn't count as a lie.</text>
+	</string>
+	<string id="ui_mcm_imt_goodwill_mult">
+		<text>Goodwill loss multiplier</text>
+	</string>
+	<string id="ui_mcm_imt_goodwill_mult_desc">
+		<text>A lie costs 150 goodwill with the client's faction, and 50 % more for each earlier lie. 0 = no loss, 2 = double.</text>
+	</string>
+	<string id="ui_mcm_imt_refuse_work">
+		<text>Liars get no work</text>
+	</string>
+	<string id="ui_mcm_imt_refuse_work_desc">
+		<text>From the second lie to a faction on, the client you lied to offers you no tasks for 3 game days.</text>
+	</string>
+	<string id="ui_mcm_imt_angry_clients">
+		<text>Angry clients</text>
+	</string>
+	<string id="ui_mcm_imt_angry_clients_desc">
+		<text>Needs the mod Contract on Your Head: a lie also brings you closer to a contract on your life. Without that mod it does nothing.</text>
+	</string>
+	<string id="ui_mcm_imt_debug_title">
+		<text>Debug</text>
+	</string>
+	<string id="ui_mcm_imt_debug">
+		<text>Debug log</text>
+	</string>
+	<string id="ui_mcm_imt_debug_desc">
+		<text>Writes the mod's decisions to the game log ([IMT]). It gives away whether targets are dead.</text>
+	</string>
+	<string id="st_imt_descr_circle">
+		<text>Target: $name, $faction. Somewhere in the marked area: $place.</text>
+	</string>
+	<string id="st_imt_descr_seen">
+		<text>Target: $name, $faction. Last seen: $place, $time.</text>
+	</string>
+	<string id="st_imt_descr_zone">
+		<text>The place is somewhere in the marked area: $place.</text>
+	</string>
+	<string id="st_imt_news_title">
+		<text>New information</text>
+	</string>
+	<string id="st_imt_news_place">
+		<text>$name was seen here: $place. The map is updated.</text>
+	</string>
+	<string id="st_imt_client">
+		<text>Client</text>
+	</string>
+	<string id="st_imt_rumour_title">
+		<text>Rumours</text>
+	</string>
+	<string id="st_imt_rumour_1">
+		<text>They say someone got to $name before you. Nobody can say for sure.</text>
+	</string>
+	<string id="st_imt_rumour_2">
+		<text>A guy by the campfire swears that $name is dead. He also swears he saw a pink bloodsucker.</text>
+	</string>
+	<string id="st_imt_rumour_3">
+		<text>Talk is that $name ran out of luck. Could be just talk.</text>
+	</string>
+	<string id="st_imt_pda_name">
+		<text>Target's PDA</text>
+	</string>
+	<string id="st_imt_pda_descr">
+		<text>PDA of a person you were paid to find. Show it to the client as proof: no questions asked, and some extra money.</text>
+	</string>
+	<string id="st_imt_report_open">
+		<text>The job is done.</text>
+	</string>
+	<string id="st_imt_report_which">
+		<text>Is it? Tell me about it.</text>
+	</string>
+	<string id="st_imt_report_task">
+		<text>'$title': it's done.</text>
+	</string>
+	<string id="st_imt_report_task_pda">
+		<text>'$title': it's done. Here's the PDA as proof.</text>
+	</string>
+	<string id="st_imt_not_yet">
+		<text>Never mind. I'm not finished yet.</text>
+	</string>
+	<string id="st_imt_bye">
+		<text>See you.</text>
+	</string>
+	<string id="st_imt_gone">
+		<text>I don't know what you're talking about.</text>
+	</string>
+	<string id="st_imt_refuse_map_1">
+		<text>Done? You haven't even been there. Come back when you have.</text>
+	</string>
+	<string id="st_imt_refuse_map_2">
+		<text>My people would have seen you around there. They didn't. Go and do it.</text>
+	</string>
+	<string id="st_imt_refuse_map_3">
+		<text>From here? You must have very long arms. Go there first.</text>
+	</string>
+	<string id="st_imt_refuse_early_1">
+		<text>That was fast. Too fast. Come back later, then we'll talk about money.</text>
+	</string>
+	<string id="st_imt_refuse_early_2">
+		<text>Already? I'd like to wait a little before I pay.</text>
+	</string>
+	<string id="st_imt_refuse_early_3">
+		<text>Nobody works that quickly. Give it some time.</text>
+	</string>
+	<string id="st_imt_accept_1">
+		<text>Good. I'll take your word for it. Here's your pay.</text>
+	</string>
+	<string id="st_imt_accept_2">
+		<text>All right, the money is yours. I'll have someone look into it.</text>
+	</string>
+	<string id="st_imt_accept_3">
+		<text>Good work, if it's true. Take your money.</text>
+	</string>
+	<string id="st_imt_accept_pda_1">
+		<text>That's the PDA, all right. No more questions. I've added something for the trouble.</text>
+	</string>
+	<string id="st_imt_accept_pda_2">
+		<text>Now that's what I call proof. Here, you've earned a bit more.</text>
+	</string>
+	<string id="st_imt_accept_pda_3">
+		<text>A professional. Your pay, and a little extra.</text>
+	</string>
+	<string id="st_imt_ask_open">
+		<text>I'm looking for someone.</text>
+	</string>
+	<string id="st_imt_ask_who">
+		<text>Who?</text>
+	</string>
+	<string id="st_imt_ask_target">
+		<text>$name. Seen them?</text>
+	</string>
+	<string id="st_imt_ask_never_mind">
+		<text>Forget it.</text>
+	</string>
+	<string id="st_imt_ask_yes_1">
+		<text>$name? Yes, I heard something. Try here: $place. I'll mark it on your map.</text>
+	</string>
+	<string id="st_imt_ask_yes_2">
+		<text>Someone mentioned that name. The place was $place. Here, look at the map.</text>
+	</string>
+	<string id="st_imt_ask_yes_3">
+		<text>I know that face. $place, that's the last I know.</text>
+	</string>
+	<string id="st_imt_ask_no_1">
+		<text>Never heard of them.</text>
+	</string>
+	<string id="st_imt_ask_no_2">
+		<text>No idea. Ask someone else.</text>
+	</string>
+	<string id="st_imt_ask_no_3">
+		<text>The Zone is big. Can't help you.</text>
+	</string>
+	<string id="st_imt_lie_bounty_friend_1">
+		<text>I trusted you. $name is alive and well. I didn't expect that from you.</text>
+	</string>
+	<string id="st_imt_lie_bounty_friend_2">
+		<text>My people ran into $name today. Alive. What am I supposed to think of you now?</text>
+	</string>
+	<string id="st_imt_lie_bounty_friend_3">
+		<text>$name is still walking around. If you couldn't do it, you could have just said so.</text>
+	</string>
+	<string id="st_imt_lie_bounty_neutral_1">
+		<text>$name is alive. You took my money for nothing. I'll remember that.</text>
+	</string>
+	<string id="st_imt_lie_bounty_neutral_2">
+		<text>Guess who was seen today: $name. People are going to hear about this.</text>
+	</string>
+	<string id="st_imt_lie_bounty_neutral_3">
+		<text>You lied to me about $name. Don't expect any favours.</text>
+	</string>
+	<string id="st_imt_lie_bounty_bad_1">
+		<text>$name is alive, and you spent my money. Watch your back.</text>
+	</string>
+	<string id="st_imt_lie_bounty_bad_2">
+		<text>You thought I wouldn't check on $name? That was a mistake.</text>
+	</string>
+	<string id="st_imt_lie_bounty_bad_3">
+		<text>I paid for a corpse and got a liar. We'll settle this.</text>
+	</string>
+	<string id="st_imt_lie_zone_friend_1">
+		<text>My people went there: $place. Nothing has been cleared. I thought better of you.</text>
+	</string>
+	<string id="st_imt_lie_zone_friend_2">
+		<text>They are still there, every one of them. You could have told me the truth.</text>
+	</string>
+	<string id="st_imt_lie_zone_friend_3">
+		<text>I sent people there because I believed you. They barely got out.</text>
+	</string>
+	<string id="st_imt_lie_zone_neutral_1">
+		<text>That place isn't cleared. $place, remember? You took money for nothing.</text>
+	</string>
+	<string id="st_imt_lie_zone_neutral_2">
+		<text>I had it checked. Nothing has changed there. I'll remember that.</text>
+	</string>
+	<string id="st_imt_lie_zone_neutral_3">
+		<text>You lied to me. Don't expect any favours.</text>
+	</string>
+	<string id="st_imt_lie_zone_bad_1">
+		<text>They're still there, and my money is gone. Watch your back.</text>
+	</string>
+	<string id="st_imt_lie_zone_bad_2">
+		<text>You thought I wouldn't check? That was a mistake.</text>
+	</string>
+	<string id="st_imt_lie_zone_bad_3">
+		<text>I paid for a job and got a fairy tale. We'll settle this.</text>
+	</string>
+	<string id="st_imt_why_lied">
+		<text>Took pay for a job never done</text>
+	</string>
+</string_table>

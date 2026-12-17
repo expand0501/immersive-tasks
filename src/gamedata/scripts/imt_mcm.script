@@ -1,0 +1,81 @@
+--------------------------------------------------------------------------------
+-- Immersive Tasks by Expand - MCM menu and settings
+-- One defaults table: the menu and the mod read the same values.
+--------------------------------------------------------------------------------
+-- luacheck: globals imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
+
+MODE_CIRCLE, MODE_SEEN = 1, 2 -- difficulty: Immersive, Hardcore
+
+defaults = {
+	enabled       = true,
+	difficulty    = MODE_CIRCLE,
+	radius        = 150,  -- metres
+	scan_interval = 30,   -- real seconds
+	rumour_min    = 6,    -- game hours
+	rumour_max    = 24,   -- game hours
+	report_timer  = 2,    -- game hours
+	check_max     = 24,   -- game hours
+	goodwill_mult = 1,
+	refuse_work   = true,
+	pda_bonus     = 25,   -- percent
+	angry_clients = false,
+	debug         = false,
+}
+
+-- Current values, filled by load_settings(). Other scripts read this table.
+cfg = {}
+
+function load_settings()
+	for key, def in pairs(defaults) do
+		local v
+		if ui_mcm then v = ui_mcm.get("imt/" .. key) end
+		if v == nil then v = def end
+		cfg[key] = v
+	end
+end
+
+local function title(id)
+	return { id = id, type = "title", text = "ui_mcm_imt_" .. id, align = "l", clr = {255, 200, 200, 200} }
+end
+
+local function check(id)
+	return { id = id, type = "check", val = 1, def = defaults[id] }
+end
+
+local function track(id, min, max, step, prec)
+	return { id = id, type = "track", val = 2, min = min, max = max, step = step, def = defaults[id], prec = prec or 0 }
+end
+
+function on_mcm_load()
+	return {
+		id = "imt", sh = true, gr = {
+			{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_imt_title", size = {512, 50}, spacing = 20 },
+			{ id = "author", type = "desc", text = "ui_mcm_imt_author", clr = {255, 160, 160, 160} },
+			{ id = "about", type = "desc", text = "ui_mcm_imt_about" },
+			check("enabled"),
+
+			title("search_title"),
+			{ id = "difficulty", type = "list", val = 2, def = defaults.difficulty, content = {
+				{ MODE_CIRCLE, "imt_circle" },
+				{ MODE_SEEN, "imt_seen" },
+			} },
+			track("radius", 75, 300, 25),
+			track("scan_interval", 10, 120, 5),
+			track("rumour_min", 1, 24, 1),
+			track("rumour_max", 1, 24, 1),
+
+			title("report_title"),
+			track("report_timer", 0, 12, 1),
+			track("pda_bonus", 0, 100, 5),
+
+			title("lie_title"),
+			track("check_max", 6, 24, 1),
+			track("goodwill_mult", 0, 3, 0.25, 2),
+			check("refuse_work"),
+			check("angry_clients"),
+
+			title("debug_title"),
+			check("debug"),
+		}
+	}
+end

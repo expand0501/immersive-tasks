@@ -1,7 +1,32 @@
 Immersive Tasks 0.1.0 by Expand
 
-What it does.
+Bounties and "clear the location" tasks no longer show you the exact target and no longer tell you that it is done.
+You get a search area, look for the target yourself, return to the client and report the job. You can also lie. The
+client pays at once and checks later.
 
-Install: MO2, any priority (or the mods it must load after).
-Settings: MCM > Immersive Tasks (or "no settings").
-Mid-playthrough: safe to add and remove (or why not).
+HOW IT WORKS
+- Immersive (default): a search circle on the PDA map. The target is somewhere inside it.
+- Hardcore: the last place where a neutral or friendly squad saw the target.
+- Nothing tells you that the target is dead. If somebody else killed it, a rumour may reach you hours later.
+- You can ask people about a target. They may know where it was seen.
+- Reporting: talk to the client. You must have been on the target's map, and some time must have passed.
+- Proof: a human target's PDA is on the body. Show it to be trusted at once and get a bonus.
+- Without the PDA the client checks your story some hours later. If the job isn't done by then, you lose goodwill with
+  that faction. From the second lie on, that client gives you no work for 3 days.
+- Fetch, delivery and story tasks are unchanged.
+
+SETTINGS
+MCM > Immersive Tasks: difficulty, circle size, rumour time (shortest and longest, 1-24 game hours), report timer,
+proof bonus, time of the truth check, goodwill loss and more.
+
+INSTALL
+MO2, any priority. Requires G.A.M.M.A. (modded exes). Can be added mid-playthrough.
+
+REMOVE
+First finish or cancel your bounties and "clear the location" tasks, throw away any target PDA, save, then disable the mod.
+
+INCOMPATIBLE
+Disable these, they change the same tasks: Bounty Task Rework, Fair Autocomplete Tasks.
+
+OPTIONAL
+Contract on Your Head: with "Angry clients" switched on in MCM, a lie also raises that faction's heat.

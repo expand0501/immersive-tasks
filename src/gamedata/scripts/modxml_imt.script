@@ -1,0 +1,39 @@
+--------------------------------------------------------------------------------
+-- Immersive Tasks by Expand - adds the dialogs and the map circles to the game's XML
+--------------------------------------------------------------------------------
+-- luacheck: globals imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
+
+-- The game loads one of these, depending on the screen ratio.
+local MAP_SPOTS = {
+	[ [[ui\map_spots.xml]] ]     = true,
+	[ [[ui\map_spots_16.xml]] ]  = true,
+	[ [[ui\map_spots_21.xml]] ]  = true,
+	[ [[ui\map_spots_219.xml]] ] = true,
+}
+
+-- The engine draws a scaled spot at width * map zoom, clamped to scale_min..scale_max (CUILevelMap::Draw). With limits
+-- outside every zoom the circle keeps its size in metres. location_level -1 draws it under all other spots.
+local SPOT = [[
+<imt_circle_%d><level_map spot="imt_circle_%d_spot"/></imt_circle_%d>
+<imt_circle_%d_spot width="%.2f" height="%.2f" alignment="c" stretch="1" scale="1" scale_min="0.01" scale_max="100" location_level="-1">
+<texture x="0" y="0" width="1024" height="1024" a="190" r="235" g="190" b="90">ui\imt_circle</texture>
+</imt_circle_%d_spot>]]
+
+local function circle_spots()
+	local t = {}
+	for i = 1, imt_rules.LADDER_COUNT do
+		local size = imt_rules.ladder_size(i)
+		t[i] = string.format(SPOT, i, i, i, i, size, size, i)
+	end
+	return table.concat(t, "\n")
+end
+
+function on_xml_read()
+	RegisterScriptCallback("on_xml_read", function(name, xml)
+		if name == [[gameplay\dialogs.xml]] then
+			xml:insertFromXMLString([[#include "gameplay\dialogs_imt.xml"]])
+		elseif MAP_SPOTS[name] then
+			xml:insertFromXMLString(circle_spots())
+		end
+	end)
+end

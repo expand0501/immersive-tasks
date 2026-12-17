@@ -1,0 +1,75 @@
+--------------------------------------------------------------------------------
+-- Immersive Tasks by Expand - rules as plain functions (no engine calls)
+-- Offline tests: tests\unit\rules_test.lua
+--------------------------------------------------------------------------------
+
+local floor, log, cos, sin, sqrt = math.floor, math.log, math.cos, math.sin, math.sqrt
+
+CHECK_MIN      = 6     -- game hours before a lie can come out
+LIE_BASE       = 150   -- goodwill lost for the first lie
+LIE_REPEAT     = 0.5   -- more per earlier lie, share of the base
+HEAT_FIRST     = 40    -- Contract on Your Head
+HEAT_REPEAT    = 120
+OFFSET_MAX     = 0.6   -- target's distance from the circle's centre, share of the radius
+OFFSET_MIN     = 0.15
+
+-- All "roll" arguments are random numbers from 0 to 1.
+
+-- Game hours until a rumour arrives. Swapped limits are accepted.
+function rumour_delay(min, max, roll)
+	if min > max then min, max = max, min end
+	return min + (max - min) * roll
+end
+
+function check_delay(max, roll)
+	return rumour_delay(CHECK_MIN, math.max(max, CHECK_MIN), roll)
+end
+
+function lie_penalty(earlier_lies, mult)
+	return LIE_BASE * mult * (1 + LIE_REPEAT * earlier_lies)
+end
+
+function heat_amount(earlier_lies)
+	return earlier_lies == 0 and HEAT_FIRST or HEAT_REPEAT
+end
+
+-- "pda" | "map" (refused) | "early" (refused) | "ok"
+function verdict(visited, hours, timer, with_pda)
+	if with_pda then return "pda" end
+	if not visited then return "map" end
+	if hours < timer then return "early" end
+	return "ok"
+end
+
+-- Tone of the message by goodwill before the penalty (vanilla limits: friend 1000, enemy -1000).
+function tone(goodwill)
+	if goodwill >= 1000 then return "friend" end
+	if goodwill < 0 then return "bad" end
+	return "neutral"
+end
+
+-- Centre of a circle of this radius that holds the point but is never on it.
+function circle_centre(x, z, radius, roll_dir, roll_dist)
+	local a = roll_dir * 2 * math.pi
+	local d = radius * (OFFSET_MIN + (OFFSET_MAX - OFFSET_MIN) * roll_dist)
+	return x + cos(a) * d, z + sin(a) * d
+end
+
+function distance_2d(x1, z1, x2, z2)
+	local dx, dz = x1 - x2, z1 - z2
+	return sqrt(dx * dx + dz * dz)
+end
+
+-- Circle sizes on the map. A map spot's size is fixed in XML, but the size of a metre differs per map, so the mod
+-- registers a ladder of sizes in 4 % steps and takes the first one that isn't too small.
+LADDER_FIRST, LADDER_STEP, LADDER_COUNT = 8, 1.04, 110
+
+function ladder_size(i)
+	return LADDER_FIRST * LADDER_STEP ^ (i - 1)
+end
+
+function ladder_index(size)
+	if size <= LADDER_FIRST then return 1 end
+	local i = floor(log(size / LADDER_FIRST) / log(LADDER_STEP) - 1e-6) + 2
+	return i > LADDER_COUNT and LADDER_COUNT or i
+end

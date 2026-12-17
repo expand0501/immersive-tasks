@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="windows-1251"?>
+
+<!-- Immersive Tasks by Expand -->
+<string_table>
+	<string id="ui_mcm_menu_imt">
+		<text>Immersive Tasks</text>
+	</string>
+	<string id="ui_mcm_imt_title">
+		<text>Immersive Tasks</text>
+	</string>
+	<string id="ui_mcm_imt_author">
+		<text>автор: Expand</text>
+	</string>
+	<string id="ui_mcm_imt_about">
+		<text>Заказы на убийство и зачистку дают лишь примерные сведения. Игра не сообщает, что дело сделано: решайте сами и докладывайте тому, кто дал задание.</text>
+	</string>
+	<string id="ui_mcm_imt_enabled">
+		<text>Включить Immersive Tasks</text>
+	</string>
+	<string id="ui_mcm_imt_enabled_desc">
+		<text>Выкл.: активные задания снова становятся обычными, с точными метками. Уже сданные доклады будут проверены после включения мода.</text>
+	</string>
+	<string id="ui_mcm_imt_search_title">
+		<text>Поиск</text>
+	</string>
+	<string id="ui_mcm_imt_difficulty">
+		<text>Сложность</text>
+	</string>
+	<string id="ui_mcm_imt_difficulty_desc">
+		<text>Immersive: круг на карте, внутри которого находится цель. Hardcore: только место, где цель последний раз видел дружественный или нейтральный отряд; для зачисток - круг 300 м.</text>
+	</string>
+	<string id="ui_mcm_lst_imt_circle">
+		<text>Immersive</text>
+	</string>
+	<string id="ui_mcm_lst_imt_seen">
+		<text>Hardcore</text>
+	</string>
+	<string id="ui_mcm_imt_radius">
+		<text>Радиус круга поиска (м)</text>
+	</string>
+	<string id="ui_mcm_imt_radius_desc">
+		<text>Только для Immersive. Больше = шире район поиска.</text>
+	</string>
+	<string id="ui_mcm_imt_scan_interval">
+		<text>Интервал наблюдений (с)</text>
+	</string>
+	<string id="ui_mcm_imt_scan_interval_desc">
+		<text>Только для Hardcore и активного заказа на убийство: как часто (в реальных секундах) проверяется, видит ли цель какой-нибудь отряд. Меньше = свежее сведения, чуть выше нагрузка на процессор.</text>
+	</string>
+	<string id="ui_mcm_imt_rumour_min">
+		<text>Слух: минимальная задержка (ч)</text>
+	</string>
+	<string id="ui_mcm_imt_rumour_min_desc">
+		<text>Если вашу цель убьёт кто-то другой, позже до вас дойдёт слух. Это самый ранний срок, в игровых часах после смерти. Действует на смерти после изменения настройки.</text>
+	</string>
+	<string id="ui_mcm_imt_rumour_max">
+		<text>Слух: максимальная задержка (ч)</text>
+	</string>
+	<string id="ui_mcm_imt_rumour_max_desc">
+		<text>Самый поздний срок слуха, в игровых часах после смерти. Момент выбирается случайно между двумя значениями. Если это значение меньше, они меняются местами.</text>
+	</string>
+	<string id="ui_mcm_imt_report_title">
+		<text>Доклад</text>
+	</string>
+	<string id="ui_mcm_imt_report_timer">
+		<text>Самый ранний доклад (ч)</text>
+	</string>
+	<string id="ui_mcm_imt_report_timer_desc">
+		<text>Сколько игровых часов после получения задания заказчик не поверит, что оно выполнено. Ранний доклад отклоняется без штрафа. КПК цели принимают в любое время.</text>
+	</string>
+	<string id="ui_mcm_imt_pda_bonus">
+		<text>Доплата за КПК цели (%)</text>
+	</string>
+	<string id="ui_mcm_imt_pda_bonus_desc">
+		<text>Доплата за КПК цели как доказательство, в % от награды. Такой доклад не проверяют.</text>
+	</string>
+	<string id="ui_mcm_imt_lie_title">
+		<text>Ложь</text>
+	</string>
+	<string id="ui_mcm_imt_check_max">
+		<text>Проверка: максимальная задержка (ч)</text>
+	</string>
+	<string id="ui_mcm_imt_check_max_desc">
+		<text>Заказчик проверяет доклад в случайный момент от 6 до этого числа игровых часов. Если к тому времени цель мертва, ложью это не считается.</text>
+	</string>
+	<string id="ui_mcm_imt_goodwill_mult">
+		<text>Множитель потери репутации</text>
+	</string>
+	<string id="ui_mcm_imt_goodwill_mult_desc">
+		<text>Ложь стоит 150 репутации у группировки заказчика и ещё на 50 % больше за каждую прошлую ложь. 0 = без потерь, 2 = вдвое больше.</text>
+	</string>
+	<string id="ui_mcm_imt_refuse_work">
+		<text>Лжецам не дают работу</text>
+	</string>
+	<string id="ui_mcm_imt_refuse_work_desc">
+		<text>Начиная со второй лжи одной группировке, обманутый заказчик 3 игровых дня не даёт вам заданий.</text>
+	</string>
+	<string id="ui_mcm_imt_angry_clients">
+		<text>Злые заказчики</text>
+	</string>
+	<string id="ui_mcm_imt_angry_clients_desc">
+		<text>Нужен мод Contract on Your Head: ложь ещё и приближает заказ на вашу голову. Без этого мода ничего не делает.</text>
+	</string>
+	<string id="ui_mcm_imt_debug_title">
+		<text>Отладка</text>
+	</string>
+	<string id="ui_mcm_imt_debug">
+		<text>Отладочный лог</text>
+	</string>
+	<string id="ui_mcm_imt_debug_desc">
+		<text>Пишет решения мода в лог игры ([IMT]). Выдаёт, мертвы ли цели.</text>
+	</string>
+	<string id="st_imt_descr_circle">
+		<text>Цель: $name, $faction. Где-то в отмеченном районе: $place.</text>
+	</string>
+	<string id="st_imt_descr_seen">
+		<text>Цель: $name, $faction. В последний раз замечен: $place, $time.</text>
+	</string>
+	<string id="st_imt_descr_zone">
+		<text>Нужное место где-то в отмеченном районе: $place.</text>
+	</string>
+	<string id="st_imt_news_title">
+		<text>Новые сведения</text>
+	</string>
+	<string id="st_imt_news_place">
+		<text>$name: замечен здесь: $place. Карта обновлена.</text>
+	</string>
+	<string id="st_imt_client">
+		<text>Заказчик</text>
+	</string>
+	<string id="st_imt_rumour_title">
+		<text>Слухи</text>
+	</string>
+	<string id="st_imt_rumour_1">
+		<text>Поговаривают, до тебя кто-то уже добрался: $name, мол, всё. Точно никто не знает.</text>
+	</string>
+	<string id="st_imt_rumour_2">
+		<text>Один у костра клянётся, что $name - покойник. Правда, он и розового кровососа видел.</text>
+	</string>
+	<string id="st_imt_rumour_3">
+		<text>Ходят разговоры: $name своё отбегал. Может, просто болтают.</text>
+	</string>
+	<string id="st_imt_pda_name">
+		<text>КПК цели</text>
+	</string>
+	<string id="st_imt_pda_descr">
+		<text>КПК человека, за которого вам платят. Покажите его заказчику как доказательство: вопросов не будет, а денег дадут больше.</text>
+	</string>
+	<string id="st_imt_report_open">
+		<text>Дело сделано.</text>
+	</string>
+	<string id="st_imt_report_which">
+		<text>Да ну? Рассказывай.</text>
+	</string>
+	<string id="st_imt_report_task">
+		<text>«$title»: сделано.</text>
+	</string>
+	<string id="st_imt_report_task_pda">
+		<text>«$title»: сделано. Вот КПК, как доказательство.</text>
+	</string>
+	<string id="st_imt_not_yet">
+		<text>Забудь. Я ещё не закончил.</text>
+	</string>
+	<string id="st_imt_bye">
+		<text>Бывай.</text>
+	</string>
+	<string id="st_imt_gone">
+		<text>Не понимаю, о чём ты.</text>
+	</string>
+	<string id="st_imt_refuse_map_1">
+		<text>Сделано? Да ты там даже не был. Вот побываешь - приходи.</text>
+	</string>
+	<string id="st_imt_refuse_map_2">
+		<text>Мои люди заметили бы тебя в тех местах. Не заметили. Иди работай.</text>
+	</string>
+	<string id="st_imt_refuse_map_3">
+		<text>Прямо отсюда? Длинные же у тебя руки. Сначала дойди туда.</text>
+	</string>
+	<string id="st_imt_refuse_early_1">
+		<text>Быстро ты. Слишком быстро. Приходи позже, тогда и о деньгах поговорим.</text>
+	</string>
+	<string id="st_imt_refuse_early_2">
+		<text>Уже? Я, пожалуй, немного подожду, прежде чем платить.</text>
+	</string>
+	<string id="st_imt_refuse_early_3">
+		<text>Так быстро никто не работает. Пусть пройдёт время.</text>
+	</string>
+	<string id="st_imt_accept_1">
+		<text>Хорошо. Верю на слово. Вот твоя плата.</text>
+	</string>
+	<string id="st_imt_accept_2">
+		<text>Ладно, деньги твои. Я потом попрошу проверить.</text>
+	</string>
+	<string id="st_imt_accept_3">
+		<text>Хорошая работа, если не врёшь. Забирай деньги.</text>
+	</string>
+	<string id="st_imt_accept_pda_1">
+		<text>Да, КПК тот самый. Вопросов нет. За старания накинул сверху.</text>
+	</string>
+	<string id="st_imt_accept_pda_2">
+		<text>Вот это я понимаю, доказательство. Держи, заслужил чуть больше.</text>
+	</string>
+	<string id="st_imt_accept_pda_3">
+		<text>Сразу видно профессионала. Твоя плата и немного сверху.</text>
+	</string>
+	<string id="st_imt_ask_open">
+		<text>Я кое-кого ищу.</text>
+	</string>
+	<string id="st_imt_ask_who">
+		<text>Кого?</text>
+	</string>
+	<string id="st_imt_ask_target">
+		<text>$name. Не встречал?</text>
+	</string>
+	<string id="st_imt_ask_never_mind">
+		<text>Неважно.</text>
+	</string>
+	<string id="st_imt_ask_yes_1">
+		<text>$name? Да, слышал кое-что. Поищи здесь: $place. Отмечу тебе на карте.</text>
+	</string>
+	<string id="st_imt_ask_yes_2">
+		<text>Кто-то называл это имя. Место - $place. Вот, смотри на карте.</text>
+	</string>
+	<string id="st_imt_ask_yes_3">
+		<text>Знакомая личность. $place - последнее, что я знаю.</text>
+	</string>
+	<string id="st_imt_ask_no_1">
+		<text>Впервые слышу.</text>
+	</string>
+	<string id="st_imt_ask_no_2">
+		<text>Без понятия. Спроси у других.</text>
+	</string>
+	<string id="st_imt_ask_no_3">
+		<text>Зона большая. Ничем не помогу.</text>
+	</string>
+	<string id="st_imt_lie_bounty_friend_1">
+		<text>Я тебе верил. $name жив и здоров. Не ожидал от тебя такого.</text>
+	</string>
+	<string id="st_imt_lie_bounty_friend_2">
+		<text>Мои люди сегодня наткнулись: $name, живой. И что мне теперь о тебе думать?</text>
+	</string>
+	<string id="st_imt_lie_bounty_friend_3">
+		<text>$name всё ещё ходит по Зоне. Не смог - так бы и сказал.</text>
+	</string>
+	<string id="st_imt_lie_bounty_neutral_1">
+		<text>$name жив. Ты взял мои деньги ни за что. Я это запомню.</text>
+	</string>
+	<string id="st_imt_lie_bounty_neutral_2">
+		<text>Угадай, кого сегодня видели: $name. Я расскажу об этом людям.</text>
+	</string>
+	<string id="st_imt_lie_bounty_neutral_3">
+		<text>Ты соврал мне. $name жив. На поблажки не рассчитывай.</text>
+	</string>
+	<string id="st_imt_lie_bounty_bad_1">
+		<text>$name жив, а деньги мои ты потратил. Оглядывайся почаще.</text>
+	</string>
+	<string id="st_imt_lie_bounty_bad_2">
+		<text>Думал, я не проверю? $name жив. Зря ты так.</text>
+	</string>
+	<string id="st_imt_lie_bounty_bad_3">
+		<text>Я платил за труп, а получил лжеца. Мы ещё сочтёмся.</text>
+	</string>
+	<string id="st_imt_lie_zone_friend_1">
+		<text>Мои люди сходили туда: $place. Никто ничего не зачистил. Я был о тебе лучшего мнения.</text>
+	</string>
+	<string id="st_imt_lie_zone_friend_2">
+		<text>Они все ещё там, все до одного. Мог бы сказать правду.</text>
+	</string>
+	<string id="st_imt_lie_zone_friend_3">
+		<text>Я отправил туда людей, потому что поверил тебе. Они еле ушли.</text>
+	</string>
+	<string id="st_imt_lie_zone_neutral_1">
+		<text>Место не зачищено. $place, помнишь? Ты взял деньги ни за что.</text>
+	</string>
+	<string id="st_imt_lie_zone_neutral_2">
+		<text>Я проверил. Там ничего не изменилось. Я это запомню.</text>
+	</string>
+	<string id="st_imt_lie_zone_neutral_3">
+		<text>Ты мне соврал. На поблажки не рассчитывай.</text>
+	</string>
+	<string id="st_imt_lie_zone_bad_1">
+		<text>Они всё ещё там, а моих денег нет. Оглядывайся почаще.</text>
+	</string>
+	<string id="st_imt_lie_zone_bad_2">
+		<text>Думал, я не проверю? Зря ты так.</text>
+	</string>
+	<string id="st_imt_lie_zone_bad_3">
+		<text>Я платил за работу, а получил сказку. Мы ещё сочтёмся.</text>
+	</string>
+	<string id="st_imt_why_lied">
+		<text>Взял плату за работу, которую не сделал</text>
+	</string>
+</string_table>

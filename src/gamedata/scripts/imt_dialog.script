@@ -1,0 +1,102 @@
+--------------------------------------------------------------------------------
+-- Immersive Tasks by Expand - dialogs: reporting a job, asking about a target
+-- Functions named in configs\gameplay\dialogs_imt.xml. The player's lines are the same for a truth and a lie.
+--------------------------------------------------------------------------------
+-- luacheck: globals imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
+
+local SLOTS = 5 -- tasks or targets listed at once
+local VARIANTS = 3
+
+-- "this" is the engine's table of this script's functions: the numbered phrase functions below are added to it.
+local listed = {}         -- ids behind the numbered phrases of the open dialog
+local answer = ""         -- what the person says next
+
+local function npc_of(a, b)
+	return dialogs.who_is_npc(a, b)
+end
+
+--------------------------------------------------------------------------------
+-- Reporting
+--------------------------------------------------------------------------------
+
+function can_report(a, b)
+	return #imt_core.tasks_of(npc_of(a, b)) > 0
+end
+
+function list_tasks(a, b)
+	listed = imt_core.tasks_of(npc_of(a, b))
+end
+
+local function task_text(id, n)
+	local title = listed[n] and task_manager.task_ini:r_string_ex(listed[n], "title")
+	return imt_core.text(id, { title = game.translate_string(title or "") })
+end
+
+local ANSWER = { map = "st_imt_refuse_map_", early = "st_imt_refuse_early_", ok = "st_imt_accept_", pda = "st_imt_accept_pda_" }
+
+local function report(n, with_pda)
+	local verdict = listed[n] and imt_core.report(listed[n], with_pda)
+	answer = game.translate_string(verdict and (ANSWER[verdict] .. math.random(VARIANTS)) or "st_imt_gone")
+end
+
+--------------------------------------------------------------------------------
+-- Asking around
+--------------------------------------------------------------------------------
+
+function can_ask(a, b)
+	local npc = npc_of(a, b)
+	if not IsStalker(npc) or npc:relation(db.actor) == game_object.enemy then return false end
+	return #imt_core.bounties() > 0 and imt_core.can_ask(npc)
+end
+
+function list_bounties()
+	listed = imt_core.bounties()
+end
+
+local function target_name(n)
+	local rec = listed[n] and imt_core.get_state().tasks[listed[n]]
+	return rec and rec.name
+end
+
+local function ask(npc, n)
+	local name = target_name(n)
+	if not name then
+		answer = game.translate_string("st_imt_gone")
+		return
+	end
+	local knows, place = imt_core.ask(npc, listed[n])
+	answer = imt_core.text((knows and "st_imt_ask_yes_" or "st_imt_ask_no_") .. math.random(VARIANTS),
+		{ name = name, place = place and game.translate_string(place) })
+end
+
+function get_answer()
+	return answer
+end
+
+--------------------------------------------------------------------------------
+-- Numbered phrases: has_1..5, report_1..5 and so on
+--------------------------------------------------------------------------------
+
+local function add_slot(n)
+	this["has_" .. n] = function() return listed[n] ~= nil end
+	this["has_pda_" .. n] = function() return listed[n] ~= nil and imt_core.has_pda(listed[n]) end
+	this["report_text_" .. n] = function() return task_text("st_imt_report_task", n) end
+	this["report_pda_text_" .. n] = function() return task_text("st_imt_report_task_pda", n) end
+	this["report_" .. n] = function() report(n, false) end
+	this["report_pda_" .. n] = function() report(n, true) end
+	this["ask_text_" .. n] = function() return imt_core.text("st_imt_ask_target", { name = target_name(n) or "" }) end
+	this["ask_" .. n] = function(a, b) ask(npc_of(a, b), n) end
+end
+
+for n = 1, SLOTS do add_slot(n) end
+
+-- Reporting goes to everybody who gives tasks, asking to the people of the simulation.
+local function on_dialog_list(_, list)
+	local sim = list:has("dm_sim_ordered_task_completed_dialog")
+	if sim or list:has("dm_ordered_task_completed_dialog") then list:add("imt_report") end
+	if sim then list:add("imt_ask") end
+end
+
+function on_game_start()
+	RegisterScriptCallback("on_specific_character_dialog_list", on_dialog_list)
+end

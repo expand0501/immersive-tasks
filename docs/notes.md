@@ -37,8 +37,9 @@ the reward is paid either way, but a lie found out later costs goodwill and may 
   active bounty, spread over several frames. The approval covers nothing else.
 - **Ask around:** friendly stalkers can be asked about the target and may give a new last-seen point. Needed for Hardcore;
   also offered in Immersive (proposed). Chance and cooldown per NPC: **fixed** (proposed: 35 %, one question per NPC per game day).
-- **Rumour:** if someone other than the player killed the target, a message may come 6-24 game hours later
-  (**fixed**, proposed), worded as hearsay.
+- **Rumour:** if someone other than the player killed the target, a message comes later, worded as hearsay. Delay: random between
+  two **MCM** values, shortest (default 6) and longest (default 24), each 1-24 game hours (Expand, 2026-12-17). If the
+  shortest is above the longest, the two are swapped.
 
 ## 4. Reporting
 
@@ -82,7 +83,7 @@ Expand replaced the "entered the search area" rule (2026-12-17) with **map check
 
 ## 7. Contract on Your Head (optional, detected at runtime)
 
-Archive: `D:\Gamma Files\Mods\Contract_on_Your_Head_0.12.0_beta.zip`. Not installed on 2026-12-17.
+Archive: `D:\Gamma Files\Mods\Contract_on_Your_Head_0.12.0_beta.zip`.
 
 | "Angry clients" (**MCM**, default off) | That mod | Lie found out |
 |---|---|---|
@@ -143,6 +144,12 @@ appended there shows up by itself. `grudges` is not in its `api`. Two ways:
 - **Circle size:** the engine scales a spot with the map zoom between `scale_min` and `scale_max` (`UIMap.cpp`,
   `CUILevelMap::Draw`); vanilla spots stop at 3. Pixels per metre probably differ per map, so the size must be worked
   out per map. Add spots through `on_xml_read`, don't replace `map_spots.xml`. Solve this first: it decides the marker design.
+- **Circle size, as built (verified in game 2026-12-17, 10 zoom levels on two maps):** pixels per metre at zoom 1 =
+  `global_rect` width (`game_ini()`) / `bound_rect` width (`level.ltx`, `level_map`). Spot sizes are fixed in XML, so 110
+  spot types in 4 % steps are registered and the first one that isn't too small is used (at most 4 % too big).
+- **gamma-main and gamma-dev2 (2026-12-17):** every copy of the task functions (vanilla `tasks_bounty`; `tasks_assault`
+  from two addons; QoL 463 as installed) assigns them while loading, so our
+  wrappers in `on_game_start` sit on top in both. `aaaa_script_fixes_mp` also wraps `generate_available_tasks`; we wrap its result.
 - **Death detection:** `npc_on_death_callback` fires only when the killer is a stalker or a mutant (`xr_motivator.script`).
   Also check "alive" in the status functor, and create the PDA there if it is missing.
 
