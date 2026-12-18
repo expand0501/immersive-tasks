@@ -12,13 +12,16 @@ played it yet. Design: `docs\notes.md`.
 - Difficulty **MCM**: Immersive = circle (125 m since 0.1.1, **MCM** 75-300); Hardcore = last point where a friendly or neutral squad saw
   the target. Sighting scan approved: **MCM** 10-120 s, default 30, only Hardcore with an active bounty, spread over frames.
 - The game never reveals that the target is dead.
-- Report accepted only after visiting the target's map and after a timer (**MCM**, default 1 game hour since 0.1.1). Otherwise refusal without penalty.
+- Report accepted only after a timer (**MCM**, default 1 game hour since 0.1.1); before it, refusal without penalty. No map visit
+  check (Expand, 2026-12-18).
 - Reward is always paid; a bounty's truth is checked 6-24 game hours later (**MCM**). A target dead by then = no lie. Location tasks have no truth check, only the report timer (Expand, 2026-12-18).
 - Lie: -150 goodwill (**MCM** multiplier), +50 % per repeat (**fixed**), message by goodwill.
-- Target PDA = immediate trust and +25 % money (**MCM**). Mutant part as proof: after 0.1.
+- Target PDA = immediate trust and +25 % money (**MCM**). Location tasks: on the first squad leader that dies there, at the death,
+  even before the place is clear (Expand, 2026-12-18). Mutant part as proof: after 0.1.
 - "Angry clients" (**MCM**, default off): heat in Contract on Your Head when installed; otherwise no effect. No own hit
   squads. The reason on its contract PDA is patched by us.
 - Rumour after someone else's kill: two **MCM** sliders, shortest (6) and longest (24), each 1-24 game hours.
+- The game's briefing message may name the landmark near the enemies of a location task; it stays (Expand, 2026-12-19).
 - Full rules per switch state, and values still marked "proposed": `docs\notes.md`.
 
 ## Files (`src\gamedata`)
@@ -35,15 +38,20 @@ played it yet. Design: `docs\notes.md`.
 ## Related installed mods
 
 - 463- Tasks QoL Pack - Serious: replaces `tasks_bounty.script` and `tasks_assault.script`; we wrap its functions at runtime.
+- PDA Expanded (ours, 2.6.3+): its task list calls `imt_core.task_info(task_id)`; keep that name.
 - active-task-ui-enhancements: shows a "return" state from the task stage.
 - 477- Tasks Guide Spot, 293- / 478- PDA Taskboard, dynamic-task-givers-demise: use task targets, stages or givers.
 
 ## Open items
 
 - Untested: real map change, removing the mod, mutant locations (test setup fails), profile `G.A.M.M.A`. 0.1.1 in `src` (circle 125 m), not built.
-- Second review (`docs\reviews\2026-12-18-code-review.md`): fixes in `src` 0.1.1, not run in game. New scenarios `new_giver`, `dead_time`.
+- Reviews 2 and 4 (`docs\reviews\2026-12-18-code-review.md`, `-4.md`): fixes in `src` 0.1.1, not run in game. New scenarios
+  `new_giver`, `dead_time`, `zone_pda`. Review 5 (`-5.md`): fixed in `src`, not run in game. Review 8 (`2026-12-19-code-review-8.md`): findings 1-3 fixed in `src` (squad freed when replaced, companions skip sightings, nil place), offline tests only. Review 7
+  (`2026-12-19-code-review-7.md`): findings 2, 4 and 5 fixed, not run in game. Review 9
+  (`2026-12-19-code-review-9.md`): finding 1 fixed (a known killer decides about the rumour, an earlier hit only without one), offline tests only.
+  Review 10: no new code defect. The game's own bounty gossip stays as it is (Expand, 2026-12-18).
 - PDA Expanded's taskboard calls the wrapped `generate_available_tasks`, so "no work after lies" should apply there; not seen in game.
-- A save holding an `imt_target_pda` needs the mod: the readme asks players to finish covered tasks before removal.
+- A save holding an `imt_target_pda` needs the mod: the readme asks players to finish covered tasks before removal (the mod then releases the PDA).
 - Confirm the "proposed" values with Expand.
 - Contract on Your Head 0.12.0 beta is installed in `Claude Test`: heat and reason pass the suite; its PDA page was not looked at.
 - GitHub repository: not created (needs Expand's OK, public or private).

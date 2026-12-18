@@ -33,10 +33,9 @@ function heat_amount(earlier_lies)
 	return earlier_lies == 0 and HEAT_FIRST or HEAT_REPEAT
 end
 
--- "pda" | "map" (refused) | "early" (refused) | "ok"
-function verdict(visited, hours, timer, with_pda)
+-- "pda" | "early" (refused) | "ok"
+function verdict(hours, timer, with_pda)
 	if with_pda then return "pda" end
-	if not visited then return "map" end
 	if hours < timer then return "early" end
 	return "ok"
 end

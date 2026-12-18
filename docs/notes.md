@@ -47,19 +47,17 @@ the reward is paid either way, but a lie found out later costs goodwill and may 
   truth and lie; the game never calls it a lie.
 - The vanilla "task finished" topic must not appear for covered tasks, because it would reveal the truth.
 
-Expand replaced the "entered the search area" rule (2026-12-17) with **map check + timer**:
+The timer is the only condition. Expand dropped the rule that the player must have been on the target's map (2026-12-18,
+since 0.1.1).
 
 | Situation | Giver |
 |---|---|
-| Target's map not visited since taking the task | refuses, no pay, no penalty |
-| Map visited, timer not over | refuses ("too fast"), no pay, no penalty |
-| Map visited and timer over | pays in full, truth checked later |
+| Timer not over | refuses ("too fast"), no pay, no penalty |
+| Timer over | pays in full; a bounty's truth is checked later |
 | Player hands over the target's PDA | pays at once plus bonus, no timer, no later check |
 
-- Same map as the giver: the map check passes by itself, so the timer does the work.
 - Timer: from taking the task, **MCM**, default 1 game hour since 0.1.1 (range 0-12).
 - Refusals apply to true reports too. Otherwise a refusal would tell the player the target is alive.
-- "Target's map" = any map on which the target was known to be (map of the marker at any time during the task).
 - PDA exempt from the timer: proposed, so a fast honest kill isn't punished.
 
 ## 5. Truth check
@@ -67,8 +65,7 @@ Expand replaced the "entered the search area" rule (2026-12-17) with **map check
 - Bounties only. 6-24 game hours after the report (**MCM** maximum, default 24; minimum 6 **fixed**).
 - Checked **then**, not at the report: target dead, whoever killed it = true.
 - Location tasks (Expand, 2026-12-18, since 0.1.1): no truth check. The report timer is the only test, so a lie about a
-  place can't pass as true after a load or map change, and a night hunt isn't judged at all. The `st_imt_lie_zone_*`
-  strings are unused.
+  place can't pass as true after a load or map change, and a night hunt isn't judged at all.
 - True: nothing happens. Lie: message from the giver, goodwill loss, lie counter +1, optional heat (section 7).
 - The check must survive save/load and the end of the task object: store our own record (task id, giver id, name and
   faction, target id plus name and section against id reuse, map, deadline).
@@ -114,7 +111,9 @@ appended there shows up by itself. `grudges` is not in its `api`. Two ways:
 
 - **Bounty:** the target's PDA is on the body however it died, as long as the body exists near the player. If another
   NPC loots it, only the bonus is lost.
-- **Location with stalkers:** the last squad leader killed there carries one.
+- **Location with stalkers:** the first squad leader that dies there (within 100 m) carries one, put on the body at the death,
+  even if the place isn't clear yet (Expand, 2026-12-18). Another leader gets one only if that PDA no longer exists.
+  A squad's leader is its first living member, so the last member of a squad is always a leader.
 - **Bonus:** +25 % money, **MCM** 0-100 %.
 - Own item section (prefix `imt_`), can't be sold; record which task it belongs to. Remove it when the task ends.
 - **Mutants: no proof in 0.1.** Later: a body part as proof. Expand pointed to "at least one mutant part" in
@@ -123,6 +122,8 @@ appended there shows up by itself. `grudges` is not in its `api`. Two ways:
 
 ## 9. Technical findings
 
+- **`force_online`:** the assault status function sets it on the squad at the place and never clears it. `free_squad` does,
+  in the task callback before the original, which clears the task's saved data.
 - **Hooks:** modded exes `axr_main.on_game_start` loads every script first, then calls each `on_game_start`. QoL assigns its
   bounty and assault functions while loading, so wrapping them in our `on_game_start` is safe in both profiles
   (`Claude Test`, `G.A.M.M.A`; QoL is the only mod there that replaces them). Wrap, never ship copies. On an error in our
@@ -153,7 +154,8 @@ appended there shows up by itself. `grudges` is not in its `api`. Two ways:
   from two addons; QoL 463 as installed) assigns them while loading, so our
   wrappers in `on_game_start` sit on top in both. `aaaa_script_fixes_mp` also wraps `generate_available_tasks`; we wrap its result.
 - **Death detection:** `npc_on_death_callback` fires only when the killer is a stalker or a mutant (`xr_motivator.script`).
-  Also check "alive" in the status functor, and create the PDA there if it is missing.
+  Also check "alive" in the status functor, and create the PDA there if it is missing. The victim has already left its squad by
+  then; squad and leader are known only in `squad_on_npc_death`.
 
 ## 10. Compatibility
 
@@ -162,6 +164,8 @@ appended there shows up by itself. `grudges` is not in its `api`. Two ways:
 - Check: active-task-ui-enhancements (enabled in `Claude Test`; shows a "return" state from the stage),
   PDA Taskboard and My Tasks mods (may show or turn in finished tasks), Tasks Guide Spot,
   dynamic-task-givers-demise (dead giver).
+- PDA Expanded's task list can't read the engine task's description (no getter) and shows `current_descr`, which the game
+  resets. So it asks `imt_core.task_info(task_id)`: the search text, or nil (not covered, mod off, no marker yet).
 - Also grep `reference\repos\gamma-dev2\` for `tasks_bounty`, `tasks_assault`, `bounty_task`.
 - Removing the mod mid-game: active tasks must work as vanilla again. Leave no altered stage behind.
 
@@ -170,7 +174,7 @@ appended there shows up by itself. `grudges` is not in its `api`. Two ways:
 1. Circle proof of concept: size and zoom on two maps of different size.
 2. Task layer: wrappers, hidden completion, own records, save/load.
 3. Markers for both difficulties, sighting scan.
-4. Report topic with map check and timer; payout.
+4. Report topic with timer; payout.
 5. Truth check, goodwill, messages.
 6. Target PDA and bonus.
 7. Ask around, rumours, refusal of work.

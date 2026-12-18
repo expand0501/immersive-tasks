@@ -32,11 +32,16 @@ local function task_text(id, n)
 	return imt_core.text(id, { title = game.translate_string(title or "") })
 end
 
-local ANSWER = { map = "st_imt_refuse_map_", early = "st_imt_refuse_early_", ok = "st_imt_accept_", pda = "st_imt_accept_pda_" }
+local ANSWER = { early = "st_imt_refuse_early_", ok = "st_imt_accept_", pda = "st_imt_accept_pda_" }
 
 local function report(n, with_pda)
+	local rec = listed[n] and imt_core.get_state().tasks[listed[n]]
+	local zone = rec and rec.kind == "zone"
 	local verdict = listed[n] and imt_core.report(listed[n], with_pda)
-	answer = game.translate_string(verdict and (ANSWER[verdict] .. math.random(VARIANTS)) or "st_imt_gone")
+	local id = verdict and (ANSWER[verdict] .. math.random(VARIANTS)) or "st_imt_gone"
+	-- line 2 announces a check, which locations never get
+	if zone and id == "st_imt_accept_2" then id = "st_imt_accept_zone_2" end
+	answer = game.translate_string(id)
 end
 
 --------------------------------------------------------------------------------

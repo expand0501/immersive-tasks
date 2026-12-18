@@ -81,7 +81,7 @@
 		<text>Truth check: longest delay (h)</text>
 	</string>
 	<string id="ui_mcm_imt_check_max_desc">
-		<text>The client checks a report at a random moment between 6 and this many game hours later. A target that is dead by then doesn't count as a lie.</text>
+		<text>Bounties only: the client checks a report at a random moment between 6 and this many game hours later. A target that is dead by then doesn't count as a lie.</text>
 	</string>
 	<string id="ui_mcm_imt_goodwill_mult">
 		<text>Goodwill loss multiplier</text>
@@ -167,15 +167,6 @@
 	<string id="st_imt_gone">
 		<text>I don't know what you're talking about.</text>
 	</string>
-	<string id="st_imt_refuse_map_1">
-		<text>Done? You haven't even been there. Come back when you have.</text>
-	</string>
-	<string id="st_imt_refuse_map_2">
-		<text>My people would have seen you around there. They didn't. Go and do it.</text>
-	</string>
-	<string id="st_imt_refuse_map_3">
-		<text>From here? You must have very long arms. Go there first.</text>
-	</string>
 	<string id="st_imt_refuse_early_1">
 		<text>That was fast. Too fast. Come back later, then we'll talk about money.</text>
 	</string>
@@ -190,6 +181,9 @@
 	</string>
 	<string id="st_imt_accept_2">
 		<text>All right, the money is yours. I'll have someone look into it.</text>
+	</string>
+	<string id="st_imt_accept_zone_2">
+		<text>All right, the money is yours. One less thing to worry about.</text>
 	</string>
 	<string id="st_imt_accept_3">
 		<text>Good work, if it's true. Take your money.</text>
@@ -259,33 +253,6 @@
 	</string>
 	<string id="st_imt_lie_bounty_bad_3">
 		<text>I paid for a corpse and got a liar. We'll settle this.</text>
-	</string>
-	<string id="st_imt_lie_zone_friend_1">
-		<text>My people went there: $place. Nothing has been cleared. I thought better of you.</text>
-	</string>
-	<string id="st_imt_lie_zone_friend_2">
-		<text>They are still there, every one of them. You could have told me the truth.</text>
-	</string>
-	<string id="st_imt_lie_zone_friend_3">
-		<text>I sent people there because I believed you. They barely got out.</text>
-	</string>
-	<string id="st_imt_lie_zone_neutral_1">
-		<text>That place isn't cleared. $place, remember? You took money for nothing.</text>
-	</string>
-	<string id="st_imt_lie_zone_neutral_2">
-		<text>I had it checked. Nothing has changed there. I'll remember that.</text>
-	</string>
-	<string id="st_imt_lie_zone_neutral_3">
-		<text>You lied to me. Don't expect any favours.</text>
-	</string>
-	<string id="st_imt_lie_zone_bad_1">
-		<text>They're still there, and my money is gone. Watch your back.</text>
-	</string>
-	<string id="st_imt_lie_zone_bad_2">
-		<text>You thought I wouldn't check? That was a mistake.</text>
-	</string>
-	<string id="st_imt_lie_zone_bad_3">
-		<text>I paid for a job and got a fairy tale. We'll settle this.</text>
 	</string>
 	<string id="st_imt_why_lied">
 		<text>Took pay for a job never done</text>

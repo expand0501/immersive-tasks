@@ -20,7 +20,7 @@ local SIGHT_MOVE   = 30    -- metres the target must have moved before the marke
 local SIGHT_NEWS   = 100   -- metres for a message about a sighting...
 local SIGHT_HOURS  = 1     -- ...or this many game hours since the last one
 local SCAN_SQUADS  = 25    -- squads checked per frame during a sighting scan
-local KILL_DIST    = 100   -- metres from the location within which a killed enemy counts as one of its defenders
+local KILL_DIST    = 100   -- metres from the location within which a killed squad leader counts as one of its defenders
 local ASK_CHANCE   = 0.35
 local ASK_HOURS    = 24    -- one question per person in this time
 local REFUSE_HOURS = 72    -- no work after a repeated lie
@@ -168,7 +168,6 @@ local function move_marker(rec, with_news)
 	map.drop_marker(rec, state.trash)
 	rec.marker, rec.x, rec.z, rec.level = id, x, z, rec.plevel
 	rec.mode = cfg.difficulty
-	rec.levels[rec.level] = true
 	rec.seen = time_text() -- the time of the news, also for a dead target: an old time would give the death away
 	rec.new_text = true
 	map.show_circle(rec, radius)
@@ -244,7 +243,6 @@ local function fill_zone(rec)
 	local smart = var and var.smart_id and alife_object(var.smart_id)
 	if not smart then return false end
 	rec.smart, rec.factions = var.smart_id, assault_factions(rec.id, var.is_enemy)
-	rec.scripted = var.scripted or nil -- scripted squads count as defenders too
 	rec.mutants = true
 	for fac in pairs(rec.factions) do
 		if not is_squad_monster[fac] then rec.mutants = false end
@@ -269,7 +267,7 @@ local function set_giver(rec, tsk)
 end
 
 local function new_record(tsk, kind)
-	local rec = { id = tsk.id, kind = kind, levels = {}, visited = {} }
+	local rec = { id = tsk.id, kind = kind }
 	local filled
 	if kind == "bounty" then filled = fill_bounty(rec) else filled = fill_zone(rec) end
 	if not (filled and rec.plevel) then return end
@@ -279,6 +277,11 @@ local function new_record(tsk, kind)
 	state.tasks[tsk.id] = rec
 	dbg("%s: covered (%s), giver %s of %s", tsk.id, kind, rec.giver, rec.faction)
 	return rec
+end
+
+local function pda_alive(rec)
+	local se = rec.pda and alife_object(rec.pda)
+	return se ~= nil and se:section_name() == PDA_SECTION
 end
 
 local function drop_pda(rec)
@@ -328,17 +331,12 @@ end
 
 local function killed_by_player(rec)
 	local st = rec.target and db.storage[rec.target]
-	return rec.by_player or (st and st.tagged_by_actor) or false
+	-- A known killer decides; the tag of an earlier hit counts only when the killer is unknown (by_player == nil).
+	if rec.by_player ~= nil then return rec.by_player end
+	return (st and st.tagged_by_actor) or false
 end
 
-local function put_pda(rec)
-	local body
-	if rec.kind == "bounty" then
-		body = bounty_target(rec)
-	elseif not rec.mutants and rec.last_kill then
-		body = alife_object(rec.last_kill)
-		if body and not (IsStalker(nil, body:clsid()) and body:section_name() == rec.last_kill_sec) then body = nil end
-	end
+local function put_pda(rec, body)
 	if not body or body:alive() then return end
 	local se = alife_create_item(PDA_SECTION, body)
 	rec.pda = se and se.id or nil
@@ -348,25 +346,37 @@ end
 local function set_done(rec)
 	rec.done = true
 	dbg("%s: done", rec.id)
-	put_pda(rec)
-	if rec.kind == "bounty" and not killed_by_player(rec) then
+	if rec.kind ~= "bounty" then return end
+	put_pda(rec, bounty_target(rec))
+	if not killed_by_player(rec) then
 		local delay = rules.rumour_delay(cfg.rumour_min, cfg.rumour_max, random())
 		rec.rumour = now_h() + delay
 		dbg("%s: rumour in %.1f h", rec.id, delay)
 	end
 end
 
--- What the player knows, in the task description and in the marker's hint.
-local function describe(rec, tsk)
-	if not rec.new_text or not tsk.t then return end
-	rec.new_text = nil
+-- What the player knows.
+local function known_text(rec)
 	local id = "st_imt_descr_circle"
 	if rec.kind == "zone" then
 		id = "st_imt_descr_zone"
 	elseif cfg.difficulty == imt_mcm.MODE_SEEN then
 		id = "st_imt_descr_seen"
 	end
-	local info = text(id, { name = rec.name, faction = rec.enemy and tr(rec.enemy), place = rec.level and tr(rec.level), time = rec.seen })
+	return text(id, { name = rec.name, faction = rec.enemy and tr(rec.enemy), place = rec.level and tr(rec.level), time = rec.seen })
+end
+
+-- For other mods (PDA Expanded's task list): the same text, or nil when the task isn't covered.
+function task_info(task_id)
+	local rec = cfg.enabled and state.tasks[task_id]
+	return rec and rec.marker and known_text(rec) or nil
+end
+
+-- Puts it in the task description and in the marker's hint.
+local function describe(rec, tsk)
+	if not rec.new_text or not tsk.t then return end
+	rec.new_text = nil
+	local info = known_text(rec)
 	tsk.t:set_description(tr(tsk.current_descr or "") .. "\\n \\n" .. info)
 	if rec.marker and tsk.spot and level.map_has_object_spot(rec.marker, tsk.spot) ~= 0 then
 		level.map_change_spot_hint(rec.marker, tsk.spot, info)
@@ -390,6 +400,25 @@ local function target_functor(name)
 	end
 end
 
+-- The original status function forces the squad that holds the place online and never ends that: it expects the squad to
+-- be dead when the task ends. Here the task can be reported before. Another task at the same squad forces it again
+-- at its next check (3 s).
+local function free_squad(rec, squad_id)
+	local squad = squad_id and alife_object(squad_id)
+	if not (squad and is_squad(squad) and squad.force_online) then return end
+	squad.force_online = nil
+	dbg("%s: squad %s no longer forced online", rec.id, squad.id)
+end
+
+-- The original clears the task's squad at every check and sets it again for the squad that holds the place, so the
+-- squad can change or vanish between two checks: free the one remembered in the record as soon as it is replaced.
+local function track_squad(rec)
+	local var = load_var(db.actor, rec.id)
+	local now = var and var.squad_id or nil
+	if rec.squad and rec.squad ~= now then free_squad(rec, rec.squad) end
+	rec.squad = now
+end
+
 local function status_functor(name)
 	local orig = orig_status[name]
 	return function(tsk, task_id)
@@ -407,6 +436,7 @@ local function status_functor(name)
 		if rec.done then return end
 
 		local result = orig(tsk, task_id)
+		if rec.kind == "zone" then track_squad(rec) end
 		if tsk.stage == 1 or result == "fail" then
 			-- "fail" here means the target or the location is gone. Showing that would give the answer away.
 			tsk.stage = 0
@@ -441,6 +471,10 @@ local function wrap_task_callback()
 		local rec = state.tasks[tsk:get_id()]
 		if not rec or (st ~= task.completed and st ~= task.fail) then return orig(tsk, st, ...) end
 
+		if rec.kind == "zone" then -- first: the original clears the task's saved data
+			local var = load_var(db.actor, rec.id)
+			free_squad(rec, var and var.squad_id or rec.squad)
+		end
 		if st == task.completed and rec.reported == "pda" then
 			paid = paid or 0
 			CreateTimeEvent("imt", "bonus", 0, pay_bonus)
@@ -498,27 +532,20 @@ function has_pda(task_id)
 	return parent and parent:id() == AC_ID or false
 end
 
-local function been_there(rec)
-	for name in pairs(rec.levels) do
-		if rec.visited[name] then return true end
-	end
-	return false
-end
-
 -- An honest job makes up for one lie.
 local function honest(faction)
 	local n = (state.lies[faction] or 0) - 1
 	state.lies[faction] = n > 0 and n or nil
 end
 
--- Returns "pda", "ok", or the reason of the refusal ("map", "early"); nil when the task is gone.
+-- Returns "pda", "ok" or "early" (refused); nil when the task is gone.
 function report(task_id, with_pda)
 	local rec = state.tasks[task_id]
 	if not (rec and is_running(rec)) then return end
 	local hours = now_h() - rec.start
-	local verdict = rules.verdict(been_there(rec), hours, cfg.report_timer, with_pda and has_pda(task_id))
+	local verdict = rules.verdict(hours, cfg.report_timer, with_pda and has_pda(task_id))
 	dbg("%s: report after %.1f h: %s", task_id, hours, verdict)
-	if verdict == "map" or verdict == "early" then return verdict end
+	if verdict == "early" then return verdict end
 
 	rec.reported = verdict
 	if verdict == "pda" then
@@ -527,7 +554,7 @@ function report(task_id, with_pda)
 	elseif rec.kind == "bounty" then -- a location report is judged by the report timer alone
 		local delay = rules.check_delay(cfg.check_max, random())
 		state.checks[#state.checks + 1] = {
-			id = rec.id, kind = rec.kind, due = now_h() + delay,
+			id = rec.id, due = now_h() + delay,
 			done = rec.done, name = rec.name, name_id = rec.name_id, target = rec.target, target_sec = rec.target_sec,
 			level = rec.level, faction = rec.faction,
 			giver = rec.giver, giver_sec = rec.giver_sec, giver_name = rec.giver_name, giver_icon = rec.giver_icon,
@@ -572,8 +599,13 @@ local function sighting(rec)
 	move_marker(rec, news)
 end
 
+local function companion_squad(id)
+	local list = axr_companions and axr_companions.companion_squads
+	return list and list[id] ~= nil or false
+end
+
 local function squad_sees(squad, level_id, target)
-	if squad.id == target.squad or is_squad_monster[squad.player_id] or squad:npc_count() == 0 then return false end
+	if squad.id == target.squad or companion_squad(squad.id) or is_squad_monster[squad.player_id] or squad:npc_count() == 0 then return false end
 	if level_id ~= target.level_id or squad.position:distance_to_sqr(target.pos) > SIGHT_DIST * SIGHT_DIST then return false end
 	local relation = game_relations.get_squad_goodwill_to_actor_by_id(squad.id)
 	return relation == "neutral" or relation == "friend"
@@ -681,8 +713,8 @@ local function punish(check)
 	state.lies[faction] = earlier + 1
 
 	local tone = rules.tone(relation_registry.community_goodwill(faction, AC_ID))
-	local id = string.format("st_imt_lie_%s_%s_%d", check.kind, tone, random(VARIANTS))
-	tip(check.giver_name or tr("st_imt_client"), text(id, { name = check.name, place = tr(check.level) }), check.giver_icon)
+	local id = string.format("st_imt_lie_bounty_%s_%d", tone, random(VARIANTS))
+	tip(check.giver_name or tr("st_imt_client"), text(id, { name = check.name, place = check.level and tr(check.level) }), check.giver_icon)
 
 	local loss = rules.lie_penalty(earlier, cfg.goodwill_mult)
 	if loss > 0 then xr_effects.fail_task_dec_goodwill(db.actor, nil, { loss, faction }) end
@@ -697,7 +729,6 @@ local function run_checks()
 	local now = now_h()
 	for i = #state.checks, 1, -1 do
 		local check = state.checks[i]
-		-- A location is judged once, at the deadline: defenders who left on their own by then also count as cleared.
 		if now >= check.due then
 			table.remove(state.checks, i)
 			if is_true(check) then
@@ -750,15 +781,24 @@ local function send_rumours()
 	end
 end
 
+-- The PDA of a location task goes on the first leader of its defenders that dies there, whether the place is clear or not.
+-- Not in the death callback: the game sorts out the dead person's items after it.
+local function put_leader_pda(rec)
+	local id, sec = rec.leader, rec.leader_sec
+	if not id then return end
+	rec.leader, rec.leader_sec = nil, nil
+	local body = alife_object(id)
+	if body and IsStalker(nil, body:clsid()) and body:section_name() == sec then put_pda(rec, body) end
+end
+
 local function tick()
 	ResetTimeEvent("imt", "tick", TICK)
 	if not db.actor then return false end
 	map.empty_trash(state.trash)
 	if not cfg.enabled then return false end
 
-	local here = level.name()
 	for _, rec in pairs(state.tasks) do
-		rec.visited[here] = true
+		put_leader_pda(rec)
 		if rec.marker and rec.mode == cfg.difficulty then map.show_circle(rec, circle_radius(rec)) end
 	end
 	send_rumours()
@@ -772,23 +812,29 @@ local function is_player_side(who)
 	return who:id() == AC_ID or (IsStalker(who) and who:has_info("npcx_is_companion")) or false
 end
 
--- Remembers whose body gets the PDA of a location task; a leader's is kept over a later ordinary member's.
-local function zone_kill(rec, npc)
-	local squad = get_object_squad(npc)
-	local smart = squad and rec.factions[squad.player_id] and rec.plevel == level.name() and alife_object(rec.smart)
-	if not smart or smart.position:distance_to(npc:position()) > KILL_DIST then return end
-	local leader = squad:commander_id() == npc:id()
-	if leader or not rec.last_is_leader then
-		rec.last_kill, rec.last_kill_sec, rec.last_is_leader = npc:id(), npc:section(), leader
+local function npc_on_death_callback(npc, who)
+	-- No killer, or the victim reported as its own killer (e.g. wounds): unknown, so the hit tag decides later.
+	local nid = npc:id()
+	if not who or who:id() == nid then return end
+	local side = is_player_side(who)
+	for _, rec in pairs(state.tasks) do
+		if rec.target == nid then rec.by_player = side end
 	end
 end
 
-local function npc_on_death_callback(npc, who)
+-- Sent before the dead member leaves the squad; in npc_on_death_callback it has no squad any more. An offline body is
+-- removed at once, so only online ones count. Also when the place already counts as clear: enemies can come back, and a
+-- missing PDA would give that away.
+local function squad_on_npc_death(squad, se_npc)
+	if not se_npc.online or squad:commander_id() ~= se_npc.id then return end
 	for _, rec in pairs(state.tasks) do
-		if rec.target == npc:id() then
-			rec.by_player = is_player_side(who)
-		elseif rec.kind == "zone" and not rec.mutants and not rec.done then
-			zone_kill(rec, npc)
+		if rec.kind == "zone" and not (rec.mutants or rec.reported or rec.leader)
+			and rec.factions[squad.player_id] and rec.plevel == map.level_of(se_npc)
+			and not pda_alive(rec) then
+			local smart = alife_object(rec.smart)
+			if smart and smart.position:distance_to(se_npc.position) <= KILL_DIST then
+				rec.leader, rec.leader_sec = se_npc.id, se_npc:section_name()
+			end
 		end
 	end
 end
@@ -850,5 +896,6 @@ function on_game_start()
 	RegisterScriptCallback("load_state", load_state)
 	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
 	RegisterScriptCallback("npc_on_death_callback", npc_on_death_callback)
+	RegisterScriptCallback("squad_on_npc_death", squad_on_npc_death)
 	RegisterScriptCallback("on_option_change", imt_mcm.load_settings)
 end

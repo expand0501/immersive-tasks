@@ -81,7 +81,7 @@
 		<text>Проверка: максимальная задержка (ч)</text>
 	</string>
 	<string id="ui_mcm_imt_check_max_desc">
-		<text>Заказчик проверяет доклад в случайный момент от 6 до этого числа игровых часов. Если к тому времени цель мертва, ложью это не считается.</text>
+		<text>Только заказы на убийство: заказчик проверяет доклад в случайный момент от 6 до этого числа игровых часов. Если к тому времени цель мертва, ложью это не считается.</text>
 	</string>
 	<string id="ui_mcm_imt_goodwill_mult">
 		<text>Множитель потери репутации</text>
@@ -167,15 +167,6 @@
 	<string id="st_imt_gone">
 		<text>Не понимаю, о чём ты.</text>
 	</string>
-	<string id="st_imt_refuse_map_1">
-		<text>Сделано? Да ты там даже не был. Вот побываешь - приходи.</text>
-	</string>
-	<string id="st_imt_refuse_map_2">
-		<text>Мои люди заметили бы тебя в тех местах. Не заметили. Иди работай.</text>
-	</string>
-	<string id="st_imt_refuse_map_3">
-		<text>Прямо отсюда? Длинные же у тебя руки. Сначала дойди туда.</text>
-	</string>
 	<string id="st_imt_refuse_early_1">
 		<text>Быстро ты. Слишком быстро. Приходи позже, тогда и о деньгах поговорим.</text>
 	</string>
@@ -190,6 +181,9 @@
 	</string>
 	<string id="st_imt_accept_2">
 		<text>Ладно, деньги твои. Я потом попрошу проверить.</text>
+	</string>
+	<string id="st_imt_accept_zone_2">
+		<text>Ладно, деньги твои. Одной заботой меньше.</text>
 	</string>
 	<string id="st_imt_accept_3">
 		<text>Хорошая работа, если не врёшь. Забирай деньги.</text>
@@ -259,33 +253,6 @@
 	</string>
 	<string id="st_imt_lie_bounty_bad_3">
 		<text>Я платил за труп, а получил лжеца. Мы ещё сочтёмся.</text>
-	</string>
-	<string id="st_imt_lie_zone_friend_1">
-		<text>Мои люди сходили туда: $place. Никто ничего не зачистил. Я был о тебе лучшего мнения.</text>
-	</string>
-	<string id="st_imt_lie_zone_friend_2">
-		<text>Они все ещё там, все до одного. Мог бы сказать правду.</text>
-	</string>
-	<string id="st_imt_lie_zone_friend_3">
-		<text>Я отправил туда людей, потому что поверил тебе. Они еле ушли.</text>
-	</string>
-	<string id="st_imt_lie_zone_neutral_1">
-		<text>Место не зачищено. $place, помнишь? Ты взял деньги ни за что.</text>
-	</string>
-	<string id="st_imt_lie_zone_neutral_2">
-		<text>Я проверил. Там ничего не изменилось. Я это запомню.</text>
-	</string>
-	<string id="st_imt_lie_zone_neutral_3">
-		<text>Ты мне соврал. На поблажки не рассчитывай.</text>
-	</string>
-	<string id="st_imt_lie_zone_bad_1">
-		<text>Они всё ещё там, а моих денег нет. Оглядывайся почаще.</text>
-	</string>
-	<string id="st_imt_lie_zone_bad_2">
-		<text>Думал, я не проверю? Зря ты так.</text>
-	</string>
-	<string id="st_imt_lie_zone_bad_3">
-		<text>Я платил за работу, а получил сказку. Мы ещё сочтёмся.</text>
 	</string>
 	<string id="st_imt_why_lied">
 		<text>Взял плату за работу, которую не сделал</text>
