@@ -33,14 +33,14 @@ Expand. Profile `Claude Test`, save `claude_test`, `Anomaly QUARK`, live link, s
 
 | Run | Result |
 |---|---|
-| 20261217-081306 | PASS: `basics` (default 125), `kill`; FAIL: `circle` (zoom clicks), `dialog` (ask offered only for a living target: test order), `mutant_zone` (test setup) |
+| 20261217-081306 | PASS: `basics` (default 125), `kill`; FAIL: `circle` (zoom clicks), `dialog` (that person had already been asked: test order), `mutant_zone` (test setup) |
 | 20261217-082214 | PASS: `dialog` (real clicks), `pda`, `lie`, `late_kill`, `rumour`, `hardcore`, `zone`, `disabled`, `talk`, `saveload`; FAIL: `circle` zoom counts, `mutant_zone` |
 | 20261217-083212, -083536, -083751 | `mutant_zone` FAIL / UNCLEAR: test setup |
 
 - **Circle at 125 m, verified:** Cordon and Jupiter at the default zoom, circle / true diameter 1.007, centred. Other zooms
   not measured: clicks on the 3D PDA's zoom buttons didn't zoom (the PDA lowers on left click); computer use has no numpad key.
 - **Dialog clicks, verified:** "I'm looking for someone" lists the bounties and asking moves that marker; "The job is done" >
-  task > reward paid > bye. The ask line is offered only while the target lives (inference from the run: absent after the kill).
+  task > reward paid > bye. The ask line was absent after the kill because that person had already been asked (one question per 24 game hours), not because the target was dead.
 - **Mutant locations: still untested.** Every task was "done" within seconds although a mutant squad stood at the place. A
   spawned squad gets a script target (1458) from its section and the task ignores such squads; clearing it and setting
   arrival by hand did not change the verdict; the save has no mutant squad holding a Cordon location. The verdict comes from

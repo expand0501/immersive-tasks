@@ -3,8 +3,15 @@
 ## 0.1.1
 
 - Search circle smaller: default radius 125 m instead of 150 m (MCM range 75-300 unchanged; a value saved in MCM stays).
-- Location tasks: a report is judged once, at the truth check. Before, one empty moment at any time before the check
-  (for example a squad on the move) made a false report pass.
+- Location tasks: no truth check any more. The report timer is the only check, so a report right after a load or map change can't be judged by a half-loaded world.
+- Report timer: default 1 game hour (was 2), so short night tasks can be reported before they fail.
+- Fixed: a task from the PDA taskboard couldn't be reported after its giver died and the squad's leader took it over.
+- Fixed: in Hardcore an answer about a dead target showed the time of its death. "Last seen" is now the time of the news.
+- A target can't be asked about itself. Up to 10 bounties can be asked about (was 5).
+- Mod switched off in MCM: active tasks get their normal description and "task updated" messages back.
+- A lie no longer passes as true when the game language was changed before the truth check (tasks taken from now on).
+- Contract on Your Head: an unknown save format of that mod is left alone.
+- The fixes of the second code review (2026-12-18, the points above) are not tested in game yet.
 - Automatic in-game tests 2026-12-17: suite passes except the circle at other zoom levels (not measured) and mutant
   locations (test setup); dialog lines tested with real clicks (`docs/history.md`). Not played by hand yet.
 

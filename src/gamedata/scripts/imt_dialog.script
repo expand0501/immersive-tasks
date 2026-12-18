@@ -4,7 +4,7 @@
 --------------------------------------------------------------------------------
 -- luacheck: globals imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
 
-local SLOTS = 5 -- tasks or targets listed at once
+local SLOTS = 10 -- numbered functions; dialogs_imt.xml lists up to 5 tasks of one person and up to 10 targets
 local VARIANTS = 3
 
 -- "this" is the engine's table of this script's functions: the numbered phrase functions below are added to it.
@@ -46,11 +46,11 @@ end
 function can_ask(a, b)
 	local npc = npc_of(a, b)
 	if not IsStalker(npc) or npc:relation(db.actor) == game_object.enemy then return false end
-	return #imt_core.bounties() > 0 and imt_core.can_ask(npc)
+	return #imt_core.bounties(npc) > 0 and imt_core.can_ask(npc)
 end
 
-function list_bounties()
-	listed = imt_core.bounties()
+function list_bounties(a, b)
+	listed = imt_core.bounties(npc_of(a, b))
 end
 
 local function target_name(n)
@@ -74,7 +74,7 @@ function get_answer()
 end
 
 --------------------------------------------------------------------------------
--- Numbered phrases: has_1..5, report_1..5 and so on
+-- Numbered phrases: has_1..10, report_1..10 and so on
 --------------------------------------------------------------------------------
 
 local function add_slot(n)

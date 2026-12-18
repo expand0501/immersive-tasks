@@ -133,9 +133,11 @@ end
 -- The target itself; nil also when its id was given to something else meanwhile.
 local function bounty_target(rec)
 	local se = rec.target and alife_object(rec.target)
-	if se and IsStalker(nil, se:clsid()) and se:section_name() == rec.target_sec and se:character_name() == rec.name then
-		return se
-	end
+	if not (se and IsStalker(nil, se:clsid()) and se:section_name() == rec.target_sec) then return end
+	-- name_id doesn't depend on the game language. Records saved by 0.1.0 have only the translated name.
+	local same
+	if rec.name_id then same = se:character_name_str() == rec.name_id else same = se:character_name() == rec.name end
+	return same and se or nil
 end
 
 local function covered_kind(tsk)
@@ -167,7 +169,7 @@ local function move_marker(rec, with_news)
 	rec.marker, rec.x, rec.z, rec.level = id, x, z, rec.plevel
 	rec.mode = cfg.difficulty
 	rec.levels[rec.level] = true
-	rec.seen = rec.ptime
+	rec.seen = time_text() -- the time of the news, also for a dead target: an old time would give the death away
 	rec.new_text = true
 	map.show_circle(rec, radius)
 	if with_news then
@@ -183,7 +185,7 @@ local function store_position(rec, se)
 	local pos = se.position
 	rec.px, rec.py, rec.pz = pos.x, pos.y, pos.z
 	rec.lvid, rec.gvid = se.m_level_vertex_id, se.m_game_vertex_id
-	rec.plevel, rec.ptime = level_name, time_text()
+	rec.plevel = level_name
 end
 
 -- A dead or missing target must look exactly like one that stays where it is: nothing changes for it.
@@ -211,6 +213,7 @@ local function fill_bounty(rec)
 	local se = id and alife_object(id)
 	if not (se and IsStalker(nil, se:clsid()) and se:alive()) then return false end
 	rec.target, rec.target_sec = id, se:section_name()
+	rec.name_id = se:character_name_str()
 	rec.name, rec.icon, rec.enemy = se:character_name(), se:character_icon(), alife_character_community(se)
 	store_position(rec, se)
 	return true
@@ -241,6 +244,7 @@ local function fill_zone(rec)
 	local smart = var and var.smart_id and alife_object(var.smart_id)
 	if not smart then return false end
 	rec.smart, rec.factions = var.smart_id, assault_factions(rec.id, var.is_enemy)
+	rec.scripted = var.scripted or nil -- scripted squads count as defenders too
 	rec.mutants = true
 	for fac in pairs(rec.factions) do
 		if not is_squad_monster[fac] then rec.mutants = false end
@@ -253,19 +257,24 @@ local function fill_zone(rec)
 	return true
 end
 
+-- Returns the person behind the giver.
+local function set_giver(rec, tsk)
+	local id = tsk.task_giver_id
+	local giver, person = id and alife_object(id), giver_person(id)
+	rec.giver, rec.giver_sec = id, giver and giver:section_name()
+	if person and IsStalker(nil, person:clsid()) then
+		rec.giver_name, rec.giver_icon = person:character_name(), person:character_icon()
+	end
+	return person
+end
+
 local function new_record(tsk, kind)
 	local rec = { id = tsk.id, kind = kind, levels = {}, visited = {} }
 	local filled
 	if kind == "bounty" then filled = fill_bounty(rec) else filled = fill_zone(rec) end
 	if not (filled and rec.plevel) then return end
 
-	local person = giver_person(tsk.task_giver_id)
-	local giver = tsk.task_giver_id and alife_object(tsk.task_giver_id)
-	rec.giver, rec.giver_sec = tsk.task_giver_id, giver and giver:section_name()
-	if person and IsStalker(nil, person:clsid()) then
-		rec.giver_name, rec.giver_icon = person:character_name(), person:character_icon()
-	end
-	rec.faction = giver_faction(tsk.id, person)
+	rec.faction = giver_faction(tsk.id, set_giver(rec, tsk))
 	rec.start = tsk.inited_time and to_hours(tsk.inited_time) or now_h()
 	state.tasks[tsk.id] = rec
 	dbg("%s: covered (%s), giver %s of %s", tsk.id, kind, rec.giver, rec.faction)
@@ -287,6 +296,8 @@ end
 -- Mod switched off: the task goes on as a vanilla one.
 local function hand_back(rec, tsk)
 	if rec.done then tsk.stage = 1 end
+	if tsk.t then tsk.t:set_description(tr(tsk.current_descr or "")) end
+	tsk.dont_send_update_news = task_manager.task_ini:r_bool_ex(tsk.id, "dont_send_update_news", false)
 	drop_record(rec)
 	dbg("%s: handed back to the game", rec.id)
 end
@@ -295,9 +306,16 @@ end
 local function get_record(tsk)
 	local rec = state.tasks[tsk.id]
 	if rec then
-		if cfg.enabled or rec.reported then return rec end
-		hand_back(rec, tsk)
-		return
+		if not (cfg.enabled or rec.reported) then
+			hand_back(rec, tsk)
+			return
+		end
+		-- The giver died and the game passed the task on to the leader of the squad (axr_task_manager).
+		if not rec.reported and tsk.task_giver_id and tsk.task_giver_id ~= rec.giver then
+			set_giver(rec, tsk)
+			dbg("%s: new giver %s", rec.id, rec.giver)
+		end
+		return rec
 	end
 	if not cfg.enabled or tsk.status ~= "selected" or tsk.stage ~= 0 then return end
 	local kind = covered_kind(tsk)
@@ -348,7 +366,7 @@ local function describe(rec, tsk)
 	elseif cfg.difficulty == imt_mcm.MODE_SEEN then
 		id = "st_imt_descr_seen"
 	end
-	local info = text(id, { name = rec.name, faction = rec.enemy and tr(rec.enemy), place = tr(rec.level), time = rec.seen })
+	local info = text(id, { name = rec.name, faction = rec.enemy and tr(rec.enemy), place = rec.level and tr(rec.level), time = rec.seen })
 	tsk.t:set_description(tr(tsk.current_descr or "") .. "\\n \\n" .. info)
 	if rec.marker and tsk.spot and level.map_has_object_spot(rec.marker, tsk.spot) ~= 0 then
 		level.map_change_spot_hint(rec.marker, tsk.spot, info)
@@ -427,8 +445,11 @@ local function wrap_task_callback()
 			paid = paid or 0
 			CreateTimeEvent("imt", "bonus", 0, pay_bonus)
 		end
-		orig(tsk, st, ...)
-		drop_record(rec)
+		local function finish(...)
+			drop_record(rec)
+			return ...
+		end
+		return finish(orig(tsk, st, ...))
 	end
 end
 
@@ -464,8 +485,10 @@ function tasks_of(npc)
 	return sorted_ids(function(rec) return same_person(npc, rec.giver) end)
 end
 
-function bounties()
-	return sorted_ids(function(rec) return rec.kind == "bounty" end)
+-- Ids of the bounties this person can be asked about: everyone's but the one on their own head.
+function bounties(npc)
+	local id = npc:id()
+	return sorted_ids(function(rec) return rec.kind == "bounty" and rec.target ~= id end)
 end
 
 function has_pda(task_id)
@@ -501,12 +524,12 @@ function report(task_id, with_pda)
 	if verdict == "pda" then
 		drop_pda(rec)
 		honest(rec.faction)
-	else
+	elseif rec.kind == "bounty" then -- a location report is judged by the report timer alone
 		local delay = rules.check_delay(cfg.check_max, random())
 		state.checks[#state.checks + 1] = {
 			id = rec.id, kind = rec.kind, due = now_h() + delay,
-			done = rec.done, name = rec.name, target = rec.target, target_sec = rec.target_sec,
-			smart = rec.smart, factions = rec.factions, level = rec.level, faction = rec.faction,
+			done = rec.done, name = rec.name, name_id = rec.name_id, target = rec.target, target_sec = rec.target_sec,
+			level = rec.level, faction = rec.faction,
 			giver = rec.giver, giver_sec = rec.giver_sec, giver_name = rec.giver_name, giver_icon = rec.giver_icon,
 		}
 		dbg("%s: truth check in %.1f h", task_id, delay)
@@ -541,7 +564,7 @@ end
 local function sighting(rec)
 	local same_level = rec.level == rec.plevel
 	if same_level and rules.distance_2d(rec.x, rec.z, rec.px, rec.pz) <= SIGHT_MOVE then
-		rec.seen, rec.new_text = rec.ptime, true
+		rec.seen, rec.new_text = time_text(), true
 		return
 	end
 	local news = not same_level or not rec.news_h or now_h() - rec.news_h >= SIGHT_HOURS
@@ -574,7 +597,10 @@ end
 -- Time event, runs every frame until all squads are checked.
 local function scan_step()
 	local s = scan
-	if not (s and db.actor) then return true end
+	if not (s and db.actor) then
+		scan = nil
+		return true
+	end
 	local gg = game_graph()
 	for i = s.i, math.min(s.i + SCAN_SQUADS - 1, #s.squads) do
 		local squad = alife_object(s.squads[i])
@@ -611,23 +637,8 @@ end
 -- Truth check and consequences
 --------------------------------------------------------------------------------
 
--- Same test as assault_task_status_functor: no enemy squad holds the place.
-local function zone_is_clear(check)
-	local smrt = SIMBOARD.smarts[check.smart]
-	if not smrt then return true end
-	for id in pairs(smrt.squads) do
-		local squad = alife_object(id)
-		if squad and check.factions[squad.player_id] and squad.current_target_id == check.smart
-		and squad.current_action == 1 and tasks_assault.is_legit_mutant_squad(squad) then
-			return false
-		end
-	end
-	return true
-end
-
 local function is_true(check)
 	if check.done then return true end
-	if check.kind == "zone" then return zone_is_clear(check) end
 	local se = bounty_target(check)
 	return not (se and se:alive())
 end
@@ -649,6 +660,10 @@ local function raise_heat(faction, earlier)
 	local grudges = data and data.grudges
 	if type(grudges) ~= "table" then return end
 	local g = grudges[faction]
+	if g ~= nil and (type(g) ~= "table" or (g.events ~= nil and type(g.events) ~= "table")) then
+		printf("[IMT] ! Contract on Your Head: unknown save format, no reason written")
+		return
+	end
 	if not g then
 		g = { kills = 0, story = {}, events = {} }
 		grudges[faction] = g

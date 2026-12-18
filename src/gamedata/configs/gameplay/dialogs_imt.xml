@@ -108,6 +108,11 @@
 			<next>13</next>
 			<next>14</next>
 			<next>15</next>
+			<next>16</next>
+			<next>17</next>
+			<next>18</next>
+			<next>19</next>
+			<next>20</next>
 			<next>9</next>
 		</phrase>
 		<phrase id="11">
@@ -138,6 +143,36 @@
 			<script_text>imt_dialog.ask_text_5</script_text>
 			<precondition>imt_dialog.has_5</precondition>
 			<action>imt_dialog.ask_5</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="16">
+			<script_text>imt_dialog.ask_text_6</script_text>
+			<precondition>imt_dialog.has_6</precondition>
+			<action>imt_dialog.ask_6</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="17">
+			<script_text>imt_dialog.ask_text_7</script_text>
+			<precondition>imt_dialog.has_7</precondition>
+			<action>imt_dialog.ask_7</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="18">
+			<script_text>imt_dialog.ask_text_8</script_text>
+			<precondition>imt_dialog.has_8</precondition>
+			<action>imt_dialog.ask_8</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="19">
+			<script_text>imt_dialog.ask_text_9</script_text>
+			<precondition>imt_dialog.has_9</precondition>
+			<action>imt_dialog.ask_9</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="20">
+			<script_text>imt_dialog.ask_text_10</script_text>
+			<precondition>imt_dialog.has_10</precondition>
+			<action>imt_dialog.ask_10</action>
 			<next>30</next>
 		</phrase>
 		<phrase id="9">

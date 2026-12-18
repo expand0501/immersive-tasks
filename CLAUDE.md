@@ -12,9 +12,8 @@ played it yet. Design: `docs\notes.md`.
 - Difficulty **MCM**: Immersive = circle (125 m since 0.1.1, **MCM** 75-300); Hardcore = last point where a friendly or neutral squad saw
   the target. Sighting scan approved: **MCM** 10-120 s, default 30, only Hardcore with an active bounty, spread over frames.
 - The game never reveals that the target is dead.
-- Report accepted only after visiting the target's map and after a timer (**MCM**). Otherwise refusal without penalty.
-- Reward is always paid; truth is checked 6-24 game hours later (**MCM**). A target dead by then = no lie. A location is
-  judged once, at the check (no enemy squad there, or cleared by the game's rule before the report); defenders are not held there.
+- Report accepted only after visiting the target's map and after a timer (**MCM**, default 1 game hour since 0.1.1). Otherwise refusal without penalty.
+- Reward is always paid; a bounty's truth is checked 6-24 game hours later (**MCM**). A target dead by then = no lie. Location tasks have no truth check, only the report timer (Expand, 2026-12-18).
 - Lie: -150 goodwill (**MCM** multiplier), +50 % per repeat (**fixed**), message by goodwill.
 - Target PDA = immediate trust and +25 % money (**MCM**). Mutant part as proof: after 0.1.
 - "Angry clients" (**MCM**, default off): heat in Contract on Your Head when installed; otherwise no effect. No own hit
@@ -42,7 +41,8 @@ played it yet. Design: `docs\notes.md`.
 ## Open items
 
 - Untested: real map change, removing the mod, mutant locations (test setup fails), profile `G.A.M.M.A`. 0.1.1 in `src` (circle 125 m), not built.
-- PDA Expanded's own taskboard calls neither wrapped offer function: "no work after lies" probably doesn't apply there.
+- Second review (`docs\reviews\2026-12-18-code-review.md`): fixes in `src` 0.1.1, not run in game. New scenarios `new_giver`, `dead_time`.
+- PDA Expanded's taskboard calls the wrapped `generate_available_tasks`, so "no work after lies" should apply there; not seen in game.
 - A save holding an `imt_target_pda` needs the mod: the readme asks players to finish covered tasks before removal.
 - Confirm the "proposed" values with Expand.
 - Contract on Your Head 0.12.0 beta is installed in `Claude Test`: heat and reason pass the suite; its PDA page was not looked at.
