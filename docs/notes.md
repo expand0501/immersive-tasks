@@ -57,21 +57,21 @@ Expand replaced the "entered the search area" rule (2026-12-17) with **map check
 | Player hands over the target's PDA | pays at once plus bonus, no timer, no later check |
 
 - Same map as the giver: the map check passes by itself, so the timer does the work.
-- Timer: from taking the task, **MCM**, default 2 game hours (proposed; range 0-12).
+- Timer: from taking the task, **MCM**, default 1 game hour since 0.1.1 (range 0-12).
 - Refusals apply to true reports too. Otherwise a refusal would tell the player the target is alive.
 - "Target's map" = any map on which the target was known to be (map of the marker at any time during the task).
 - PDA exempt from the timer: proposed, so a fast honest kill isn't punished.
 
 ## 5. Truth check
 
-- 6-24 game hours after the report (**MCM** maximum, default 24; minimum 6 **fixed**).
-- Checked **then**, not at the report. Bounty: target dead, whoever killed it = true. Location (Expand, 2026-12-17,
-  since 0.1.1): cleared when the game's own rule said so before the report, or no enemy squad holds the place at the
-  check = true; defenders who left on their own by then also count. A player can still report first and finish the
-  job afterwards, but a squad that moves in before the check makes it a lie. The defenders are not held at the place.
+- Bounties only. 6-24 game hours after the report (**MCM** maximum, default 24; minimum 6 **fixed**).
+- Checked **then**, not at the report: target dead, whoever killed it = true.
+- Location tasks (Expand, 2026-12-18, since 0.1.1): no truth check. The report timer is the only test, so a lie about a
+  place can't pass as true after a load or map change, and a night hunt isn't judged at all. The `st_imt_lie_zone_*`
+  strings are unused.
 - True: nothing happens. Lie: message from the giver, goodwill loss, lie counter +1, optional heat (section 7).
 - The check must survive save/load and the end of the task object: store our own record (task id, giver id, name and
-  faction, target id plus name and section against id reuse, smart id and enemy factions, map, deadline).
+  faction, target id plus name and section against id reuse, map, deadline).
 - If the giver is dead at the check: no message, no penalty (proposed).
 
 ## 6. Consequences
