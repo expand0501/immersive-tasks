@@ -3,7 +3,7 @@
 Goal: kill tasks without exact markers or kill confirmation. The player searches with approximate information, reports the
 job to the giver, and may lie about it, at the risk of losing goodwill later.
 
-State: 1.0.0 published as a stable GitHub release (2026-12-19, github.com/expand0501/immersive-tasks, public; same code as 0.1.2). All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
+State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
 played it yet. Design: `docs\notes.md`.
 
 ## Decisions (Expand, 2026-12-17)
@@ -22,7 +22,7 @@ played it yet. Design: `docs\notes.md`.
   squads. The reason on its contract PDA is patched by us.
 - Rumour after someone else's kill: two **MCM** sliders, shortest (6) and longest (24), each 1-24 game hours.
 - The game's briefing message may name the landmark near the enemies of a location task; it stays (Expand, 2026-12-19).
-- Remote report from PDA Expanded (Expand, 2026-12-20; coded in `src`, offline tests pass, not run in game, no version yet): **MCM** `remote_report`, default On; same timer, pay, truth check and
+- Remote report from PDA Expanded (Expand, 2026-12-20; released in 1.1.0, offline tests only, not run in game): **MCM** `remote_report`, default On; same timer, pay, truth check and
   lie rules; no target-PDA bonus remotely; works with Better Tasklist alone (reports at once) or with Contacts (conversation). `docs\notes.md`, section 12.
 - Full rules per switch state, and values still marked "proposed": `docs\notes.md`.
 
