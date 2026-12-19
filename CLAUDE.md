@@ -22,6 +22,8 @@ played it yet. Design: `docs\notes.md`.
   squads. The reason on its contract PDA is patched by us.
 - Rumour after someone else's kill: two **MCM** sliders, shortest (6) and longest (24), each 1-24 game hours.
 - The game's briefing message may name the landmark near the enemies of a location task; it stays (Expand, 2026-12-19).
+- Remote report from PDA Expanded (Expand, 2026-12-20; coded in `src`, offline tests pass, not run in game, no version yet): **MCM** `remote_report`, default On; same timer, pay, truth check and
+  lie rules; no target-PDA bonus remotely; works with Better Tasklist alone (reports at once) or with Contacts (conversation). `docs\notes.md`, section 12.
 - Full rules per switch state, and values still marked "proposed": `docs\notes.md`.
 
 ## Files (`src\gamedata`)
@@ -38,7 +40,7 @@ played it yet. Design: `docs\notes.md`.
 ## Related installed mods
 
 - 463- Tasks QoL Pack - Serious: replaces `tasks_bounty.script` and `tasks_assault.script`; we wrap its functions at runtime.
-- PDA Expanded (ours, 2.6.3+): its task list calls `imt_core.task_info(task_id)`; keep that name.
+- PDA Expanded (ours, 2.6.3+): its task list calls `imt_core.task_info(task_id)`; since the remote report (not released) also `remote_mode`, `report_remote`, `announce`; keep these names. `answer_text` is shared with `imt_dialog`.
 - active-task-ui-enhancements: shows a "return" state from the task stage.
 - 477- Tasks Guide Spot, 293- / 478- PDA Taskboard, dynamic-task-givers-demise: use task targets, stages or givers.
 

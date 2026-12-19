@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+Not tested in game (offline unit tests only).
+
+- New: report a covered task from the PDA (bounties and "clear the location" tasks), with PDA Expanded's Better Tasklist (Turn in button; with Better Contacts it is a conversation with the giver, without it an instant report and a message). New MCM switch "Report jobs from the PDA", on by default.
+- The same rules as in person: report timer (too early: the giver refuses, no penalty), truth check of bounties, lie penalty. The button looks the same whatever happened to the target.
+- The target's PDA can't be handed over this way: no bonus and no instant trust.
+- PDA Expanded's reduced PDA reward applies to such a report. Without PDA Expanded nothing changes.
+
 ## 1.0.0
 
 - First stable release. Same code as 0.1.2; only the version label changes.

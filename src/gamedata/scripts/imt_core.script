@@ -565,6 +565,46 @@ function report(task_id, with_pda)
 	return verdict
 end
 
+local ANSWER = { early = "st_imt_refuse_early_", ok = "st_imt_accept_", pda = "st_imt_accept_pda_" }
+
+-- The giver's line for a verdict of report(); a nil verdict means the task is gone.
+function answer_text(kind, verdict)
+	local id = verdict and (ANSWER[verdict] .. random(VARIANTS)) or "st_imt_gone"
+	-- line 2 announces a check, which locations never get
+	if kind == "zone" and id == "st_imt_accept_2" then id = "st_imt_accept_zone_2" end
+	return tr(id)
+end
+
+--------------------------------------------------------------------------------
+-- Report from the PDA (PDA Expanded's task list and Contacts)
+--------------------------------------------------------------------------------
+
+-- "on": the task can be reported from the PDA, from the moment it is taken (the button says nothing about the target);
+-- "off": only to the giver in person (MCM); nil: not a covered task.
+function remote_mode(task_id)
+	local rec = cfg.enabled and state.tasks[task_id]
+	if not (rec and is_running(rec)) then return end
+	return cfg.remote_report and "on" or "off"
+end
+
+-- Same report as to the giver in person, but the target's PDA can't be handed over: no proof, no bonus.
+-- Returns the verdict ("ok", "early" or nil when the task is gone) and the giver's answer: { text, name, icon }.
+function report_remote(task_id)
+	if remote_mode(task_id) ~= "on" then return nil, { text = tr("st_imt_gone") } end
+	local rec = state.tasks[task_id]
+	local verdict = report(task_id, false)
+	return verdict, {
+		text = answer_text(rec.kind, verdict),
+		name = rec.giver_name or tr("st_imt_client"),
+		icon = rec.giver_icon,
+	}
+end
+
+-- The answer as a message, for a window without a conversation.
+function announce(answer)
+	if answer and answer.text then tip(answer.name or tr("st_imt_client"), answer.text, answer.icon) end
+end
+
 --------------------------------------------------------------------------------
 -- Asking around
 --------------------------------------------------------------------------------

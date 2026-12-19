@@ -18,6 +18,7 @@ defaults = {
 	goodwill_mult = 1,
 	refuse_work   = true,
 	pda_bonus     = 25,   -- percent
+	remote_report = true, -- report from PDA Expanded's task list or Contacts
 	angry_clients = false,
 	debug         = false,
 }
@@ -65,6 +66,7 @@ function on_mcm_load()
 			track("rumour_max", 1, 24, 1),
 
 			title("report_title"),
+			check("remote_report"),
 			track("report_timer", 0, 12, 1),
 			track("pda_bonus", 0, 100, 5),
 

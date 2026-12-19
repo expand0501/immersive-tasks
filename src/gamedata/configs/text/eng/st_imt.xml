@@ -68,11 +68,17 @@
 	<string id="ui_mcm_imt_report_timer_desc">
 		<text>Game hours after taking a task before the client believes that it is done. Earlier reports are refused without a penalty. The target's PDA is accepted at any time.</text>
 	</string>
+	<string id="ui_mcm_imt_remote_report">
+		<text>Report jobs from the PDA</text>
+	</string>
+	<string id="ui_mcm_imt_remote_report_desc">
+		<text>Lets you report bounties and location tasks from the PDA, without going to the client. Same rules: report timer, truth check, lie penalty. The target's PDA can't be handed over this way, so there is no bonus.</text>
+	</string>
 	<string id="ui_mcm_imt_pda_bonus">
 		<text>Bonus for the target's PDA (%)</text>
 	</string>
 	<string id="ui_mcm_imt_pda_bonus_desc">
-		<text>Extra money for handing over the target's PDA as proof, in % of the reward. Such a report is never checked.</text>
+		<text>Extra money for handing over the target's PDA as proof, in % of the reward. Such a report is never checked. Not paid for reports from the PDA.</text>
 	</string>
 	<string id="ui_mcm_imt_lie_title">
 		<text>Lies</text>

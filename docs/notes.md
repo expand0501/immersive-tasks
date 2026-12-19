@@ -183,3 +183,23 @@ appended there shows up by itself. `grudges` is not in its `api`. Two ways:
 
 In-game tests must cover: target killed by the player, by an NPC and offline; report before and after the kill; lie found out;
 save/load in every state; map change; removing the mod with an active task.
+
+## 12. Remote report from the PDA (Expand, 2026-12-20; rules agreed, coded, not run in game)
+
+Covered tasks (bounty, location) can be reported from PDA Expanded, not only to the giver in person.
+
+- **MCM** `remote_report`, default **On**. Off = today: PDA Expanded refuses with reason `imt_in_person`. Without PDA Expanded the switch does nothing.
+- API (as built): `imt_core.remote_mode(task_id)` = "on" / "off" / nil (not covered), `imt_core.report_remote(task_id)` = verdict + the giver's answer
+  `{ text, name, icon }` (it calls `report(task_id, false)`), `imt_core.announce(answer)` shows the answer as a message. PDA Expanded asks them when
+  `imt_core` exists (`pdax_tasks.can_turn_in`, `turn_in`, `is_remote_report`); without it nothing changes. The giver's lines come from `imt_core.answer_text`,
+  the same function the dialog uses.
+- The Turn in button shows for every running covered task from the start, whatever the target's state (else it would reveal the truth).
+- Two ways in, both work alone:
+  - Better Tasklist with Better Contacts: the report is a Contacts conversation with the giver. The giver must be alive; every giver is reachable from the PDA, whatever the real distance (Expand).
+  - Better Tasklist without Better Contacts: the button reports at once (as its other buttons do). A refusal ("too fast") comes as a
+    PDA message from the giver.
+- Unchanged: report timer (**MCM**), refusal without penalty, pay in full, truth check (bounties), lie penalty, `giver_dead` and `pda_tier` refusals.
+- PDA Expanded's reduced PDA reward (`compensation_percent`) applies to covered tasks too (Expand: acceptable).
+- Target PDA: **no** +25 % bonus and no instant trust on a remote report (it can't be handed over); the PDA is released with the task record.
+- Refusal lines are the same as in person; never worded as a lie verdict.
+- Tests: offline rules in `tests\unit`; a remote scenario in suite `imt`, with and without Better Contacts.

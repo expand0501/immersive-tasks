@@ -1,4 +1,4 @@
-Immersive Tasks 1.0.0 by Expand
+Immersive Tasks 1.1.0 by Expand
 
 Bounties and "clear the location" tasks no longer show you the exact target and no longer tell you that it is done.
 You get a search area, look for the target yourself, return to the client and report the job. You can also lie. The
@@ -9,7 +9,8 @@ HOW IT WORKS
 - Hardcore: the last place where a neutral or friendly squad saw the target.
 - Nothing tells you that the target is dead. If somebody else killed it, a rumour may reach you hours later.
 - You can ask people about a target. They may know where it was seen.
-- Reporting: talk to the client. Some time must have passed since you took the job.
+- Reporting: talk to the client, or report from the PDA with PDA Expanded (Turn in button; switch in MCM). Some time must have
+  passed since you took the job. The target's PDA can't be handed over from the PDA, so there is no bonus then.
 - Proof: a human target's PDA is on the body. In "clear the location" tasks it is on the first squad leader killed there.
   Show it to be trusted at once and get a bonus.
 - Bounties: without the PDA the client checks your story some hours later. If the target is still alive then, you lose
