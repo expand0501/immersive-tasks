@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0
+
+- First stable release. Same code as 0.1.2; only the version label changes.
+- Debug log in MCM is off by default.
+- Tested by the automatic in-game suite only (see 0.1.1 and 0.1.0 below); not played by hand yet.
+
 ## 0.1.2
 
 - First public pre-release. Contains everything listed under 0.1.1 below (0.1.1 was never published).
