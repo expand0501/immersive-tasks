@@ -15,7 +15,7 @@ local function setup(rec, squad)
 		w.order[#w.order + 1] = squad and squad.force_online or "free"
 		w.vars[tsk:get_id()] = nil -- the game clears the task's saved data here
 		return "original"
-	end }
+	end, get_task_manager = function() return { task_info = {} } end }
 	-- the game's status function: it clears the task's squad and sets it again for the squad that holds the place
 	local function orig_status(tsk)
 		local var = w.vars[tsk.id]
@@ -118,6 +118,39 @@ T.test("task_info: the search text, nil when there is nothing to show", function
 	T.eq(w.env.task_info("a"), "Vasya, bandit, Cordon.")
 end)
 
+-- Circles from saves of 1.1.0 and older: only one that sticks out of its level is placed again, once.
+T.test("old save: a cut circle is placed again, a whole one stays; a new MCM radius places it again", function()
+	for _, case in ipairs({ { x = -150, moved = true }, { x = 0, moved = false } }) do
+		local rec = { id = "a", kind = "zone", marker = 5, mode = 1, level = "L", plevel = "L",
+			x = case.x, z = 0, px = case.x, py = 0, pz = 0 }
+		local w = setup(rec)
+		local env, created, shown = w.env, 0, nil
+		env.imt_map.level_map = function() return { k = 1, x1 = -200, z1 = -200, x2 = 200, z2 = 200 } end
+		env.imt_map.create_marker = function() created = created + 1 return 5 + created end
+		env.imt_map.show_circle = function(_, radius) shown = radius end
+		for k, v in pairs(T.load_script("imt_rules")) do env.imt_rules[k] = v end
+		w.cfg.radius = 125
+		env.game.get_game_time = function() return { get = function() return 2012, 1, 1, 0, 0 end } end
+		env.db.actor.get_task = function() return true end
+		env.task_manager.get_task_manager = function() return { task_info = { a = true } } end
+		w.callbacks.actor_on_first_update()
+		T.eq(rec.radius, 125, "drawn as before until it is placed again")
+
+		local tsk = { id = "a", status_functor = "assault_task_status_functor", status = "x", stage = 0 }
+		local target = env.task_functor.assault_task_target_functor
+		target("a", "target", nil, tsk)
+		target("a", "target", nil, tsk)
+		T.eq(created, case.moved and 1 or 0)
+		T.ok(env.imt_rules.circle_fits(rec.x, rec.z, rec.radius * 0.9999, env.imt_map.level_map()))
+
+		w.cfg.radius = 75
+		target("a", "target", nil, tsk)
+		target("a", "target", nil, tsk)
+		T.eq(created, case.moved and 2 or 1)
+		T.eq(shown, 75)
+	end
+end)
+
 -- Kills a bounty target and tells whether a rumour follows. tagged = the player hit it earlier; killer = "actor",
 -- "companion", "npc", "monster", "self" (the victim reported as its own killer), "none" or nil (no death callback).
 local function rumour_after(tagged, killer)
@@ -143,6 +176,7 @@ local function rumour_after(tagged, killer)
 		dialogs = { relocate_money = function() end },
 		alife_object = function() return nil end,
 		IsStalker = function(obj) return obj.stalker end,
+		character_community = function() return "csky" end,
 		RegisterScriptCallback = function(name, fn) callbacks[name] = fn end,
 		CreateTimeEvent = function() end,
 		printf = function() end,
@@ -163,9 +197,9 @@ local function rumour_after(tagged, killer)
 	return rec.rumour ~= nil
 end
 
-T.test("rumour: someone else's kill, also when the player hit the target before", function()
+T.test("someone else's kill is reported to the giver, but not when the player hit the target before", function()
 	for _, killer in ipairs({ "npc", "monster" }) do
-		T.eq(rumour_after(true, killer), true, killer)
+		T.eq(rumour_after(true, killer), false, killer)
 		T.eq(rumour_after(nil, killer), true, killer)
 	end
 end)

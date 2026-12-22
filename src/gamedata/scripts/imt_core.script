@@ -4,7 +4,7 @@
 -- A covered task keeps stage 0 until it is reported. The original status function still decides when the target is
 -- dead or the place is cleared, but the result goes into our record instead of the task's stage.
 --------------------------------------------------------------------------------
--- luacheck: globals imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
+-- luacheck: globals imt_advance imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
 
 local rules, map = imt_rules, imt_map
 local cfg = imt_mcm.cfg
@@ -48,6 +48,8 @@ local function new_state()
 		lies    = {}, -- faction -> lies found out
 		refuse  = {}, -- giver id -> game hour until which it has no work
 		asked   = {}, -- npc id -> game hour of the last question
+		debts   = {}, -- advances of cancelled tasks that must be paid back (imt_advance)
+		debt_n  = 0,  -- number of the last debt
 		trash   = {}, -- old markers to release
 	}
 end
@@ -97,7 +99,7 @@ function text(id, values)
 	return (string.gsub(tr(id), "%$(%a+)", function(key) return values[key] end))
 end
 
-local function tip(header, msg, icon)
+function tip(header, msg, icon)
 	dynamic_news_helper.send_tip(msg, header, nil, 12, icon or "default", "news", icon and "npc" or "gr")
 end
 
@@ -106,7 +108,7 @@ local function is_squad(se)
 end
 
 -- The person behind a task giver id, which can be a squad.
-local function giver_person(id)
+function giver_person(id)
 	local se = id and alife_object(id)
 	if se and is_squad(se) then
 		return se:npc_count() > 0 and alife_object(se:commander_id()) or nil
@@ -114,7 +116,7 @@ local function giver_person(id)
 	return se
 end
 
-local function giver_alive(rec)
+function giver_alive(rec)
 	local se = rec.giver and alife_object(rec.giver)
 	if not (se and se:section_name() == rec.giver_sec) then return false end
 	if is_squad(se) then return se:npc_count() > 0 end
@@ -140,6 +142,11 @@ local function bounty_target(rec)
 	return same and se or nil
 end
 
+-- The giver is dead. Not the same as a task that never had one (some from the taskboard).
+local function giver_gone(rec)
+	return rec.giver ~= nil and not giver_alive(rec)
+end
+
 local function covered_kind(tsk)
 	local kind = KIND_BY_STATUS[tsk.status_functor or ""]
 	if not kind or tsk.storyline or tsk.target_functor ~= TARGET_FUNCTOR[kind] then return end
@@ -151,6 +158,7 @@ end
 -- Markers
 --------------------------------------------------------------------------------
 
+-- Full radius for the current settings; the circle on the map (rec.radius) can be smaller near the level's border.
 local function circle_radius(rec)
 	if cfg.difficulty == imt_mcm.MODE_CIRCLE then return cfg.radius end
 	return rec.kind == "zone" and ZONE_RADIUS or nil
@@ -158,16 +166,17 @@ end
 
 -- Puts the marker for the target's last known position (rec.p*).
 local function move_marker(rec, with_news)
-	local x, z, radius = rec.px, rec.pz, circle_radius(rec)
-	if radius then
-		x, z = rules.circle_centre(x, z, radius, random(), random())
+	local x, z, full = rec.px, rec.pz, circle_radius(rec)
+	local radius
+	if full then
+		x, z, radius = rules.place_circle(x, z, full, map.level_map(rec.plevel) or nil, random)
 	end
 	local id = map.create_marker(x, rec.py, z, rec.lvid, rec.gvid)
 	if not id then return end
 
 	map.drop_marker(rec, state.trash)
 	rec.marker, rec.x, rec.z, rec.level = id, x, z, rec.plevel
-	rec.mode = cfg.difficulty
+	rec.mode, rec.radius, rec.full_radius = cfg.difficulty, radius, full
 	rec.seen = time_text() -- the time of the news, also for a dead target: an old time would give the death away
 	rec.new_text = true
 	map.show_circle(rec, radius)
@@ -187,17 +196,28 @@ local function store_position(rec, se)
 	rec.plevel = level_name
 end
 
+-- Circles saved by 1.1.0 and older have no radius. One that sticks out of its level keeps full_radius = nil, so
+-- update_marker places it again.
+local function adopt_circle(rec)
+	if not rec.marker or rec.full_radius or rec.mode ~= cfg.difficulty then return end
+	local radius = circle_radius(rec)
+	if not radius then return end
+	rec.radius = radius
+	local borders = map.level_map(rec.level)
+	if not borders or rules.circle_fits(rec.x, rec.z, radius, borders) then rec.full_radius = radius end
+end
+
 -- A dead or missing target must look exactly like one that stays where it is: nothing changes for it.
 local function update_marker(rec)
 	if rec.kind == "bounty" and not rec.done then
 		local se = bounty_target(rec)
 		if se and se:alive() then store_position(rec, se) end
 	end
-	if not rec.marker or rec.mode ~= cfg.difficulty then
+	if not rec.marker or rec.mode ~= cfg.difficulty or rec.full_radius ~= circle_radius(rec) then
 		move_marker(rec, false)
 		return
 	end
-	local radius = circle_radius(rec)
+	local radius = rec.radius
 	if radius and (rec.level ~= rec.plevel or rules.distance_2d(rec.x, rec.z, rec.px, rec.pz) > radius) then
 		move_marker(rec, rec.kind == "bounty")
 	end
@@ -309,7 +329,7 @@ end
 local function get_record(tsk)
 	local rec = state.tasks[tsk.id]
 	if rec then
-		if not (cfg.enabled or rec.reported) then
+		if not (cfg.enabled or rec.reported or rec.closed) then
 			hand_back(rec, tsk)
 			return
 		end
@@ -331,9 +351,8 @@ end
 
 local function killed_by_player(rec)
 	local st = rec.target and db.storage[rec.target]
-	-- A known killer decides; the tag of an earlier hit counts only when the killer is unknown (by_player == nil).
-	if rec.by_player ~= nil then return rec.by_player end
-	return (st and st.tagged_by_actor) or false
+	-- An earlier hit by the player's side counts as the kill, whoever finished the target: the job is lost otherwise.
+	return rec.by_player or (st and st.tagged_by_actor) or false
 end
 
 local function put_pda(rec, body)
@@ -355,6 +374,14 @@ local function set_done(rec)
 	end
 end
 
+-- Ends a task without the game's own penalty, as cancelled. why: "late" (someone else killed the target), "giver" (dead),
+-- "default" (advance never paid back), "keep" (the same, but the target is dead).
+function end_task(rec, why)
+	rec.closed = why
+	task_manager.get_task_manager():set_task_cancelled(rec.id)
+	dbg("%s: closed (%s)", rec.id, why)
+end
+
 -- What the player knows.
 local function known_text(rec)
 	local id = "st_imt_descr_circle"
@@ -363,7 +390,8 @@ local function known_text(rec)
 	elseif cfg.difficulty == imt_mcm.MODE_SEEN then
 		id = "st_imt_descr_seen"
 	end
-	return text(id, { name = rec.name, faction = rec.enemy and tr(rec.enemy), place = rec.level and tr(rec.level), time = rec.seen })
+	local info = text(id, { name = rec.name, faction = rec.enemy and tr(rec.enemy), place = rec.level and tr(rec.level), time = rec.seen })
+	return rec.adv and info .. " " .. imt_advance.status_text(rec) or info
 end
 
 -- For other mods (PDA Expanded's task list): the same text, or nil when the task isn't covered.
@@ -424,7 +452,7 @@ local function status_functor(name)
 	return function(tsk, task_id)
 		local rec = tsk and db.actor and tsk.stage <= 1 and get_record(tsk)
 		if not rec then return orig(tsk, task_id) end
-		if rec.reported then return end
+		if rec.reported or rec.closed then return end
 		describe(rec, tsk)
 
 		-- axr_task_manager's death callback sets the stage by itself
@@ -432,7 +460,11 @@ local function status_functor(name)
 			tsk.stage = 0
 			if not rec.done then set_done(rec) end
 		end
-		if rec.kind == "bounty" and not axr_task_manager.is_task_giver_valid(tsk) then return "fail" end
+		-- "fail" would cost goodwill for a death that isn't the player's fault
+		if giver_gone(rec) or (rec.kind == "bounty" and not axr_task_manager.is_task_giver_valid(tsk)) then
+			end_task(rec, "giver")
+			return
+		end
 		if rec.done then return end
 
 		local result = orig(tsk, task_id)
@@ -447,15 +479,31 @@ local function status_functor(name)
 	end
 end
 
--- Proof bonus: the pay is counted until the next frame, because another mod (Yellow Stash Chance) holds it back until
--- the whole task callback is over, and the engine changes the player's money only later.
-local paid -- nil = not counting
-local function pay_bonus()
-	local bonus = math.floor((paid or 0) * cfg.pda_bonus / 100)
-	paid = nil
-	if bonus > 0 and db.actor then dialogs.relocate_money(db.actor, bonus, "in") end
+-- Proof bonus and advance: the pay is counted until the next frame, because another mod (Yellow Stash Chance) holds it
+-- back until the whole task callback is over, and the engine changes the player's money only later.
+local paid        -- nil = not counting
+local with_bonus  -- the counted pay gets the proof bonus
+local held = 0    -- advances and fees to take from the counted pay
+local function settle_pay()
+	local got, bonus, owed = paid or 0, 0, held
+	if with_bonus then bonus = math.floor(got * cfg.pda_bonus / 100) end
+	paid, with_bonus, held = nil, nil, 0
+	if not db.actor then return true end
+	if bonus > 0 then dialogs.relocate_money(db.actor, bonus, "in") end
 	dbg("bonus %s", bonus)
+	owed = math.min(owed, got)
+	if owed > 0 then
+		imt_advance.take_money(owed)
+		dbg("held back %s of %s", owed, got)
+	end
 	return true
+end
+local function start_settling(rec)
+	if rec.reported ~= "pda" and not rec.adv then return end
+	paid = paid or 0
+	with_bonus = with_bonus or rec.reported == "pda"
+	if rec.adv then held = held + rec.adv.sum + rec.adv.fee end
+	CreateTimeEvent("imt", "bonus", 0, settle_pay)
 end
 local function wrap_money()
 	local orig = dialogs.relocate_money
@@ -463,6 +511,41 @@ local function wrap_money()
 		if paid and direction == "in" then paid = paid + (tonumber(num) or 0) end
 		return orig(victim, num, direction, ...)
 	end
+end
+
+local PENALTY = {
+	fail_task_dec_goodwill = true, dec_goodwill = true, dec_goodwill_by_tasker_id = true, dec_goodwill_by_tasker_comm = true,
+	dec_faction_goodwill = true, dec_faction_goodwill_to_actor = true, decrease_rep = true,
+}
+
+-- Copy of a parsed condlist ({ section, conditions, { { effect, kind, params }, ... } }) without the effects that cost goodwill.
+-- Parsed condlists are shared between tasks, so never change one in place.
+function without_penalty(condlist)
+	if not condlist then return end
+	local out = {}
+	for i, entry in ipairs(condlist) do
+		local effects = {}
+		for _, effect in ipairs(entry[3] or {}) do
+			if not PENALTY[effect[1]] then effects[#effects + 1] = effect end
+		end
+		out[i] = { entry[1], entry[2], effects }
+	end
+	return out
+end
+
+-- The task ends without a success. Returns the task object and its own on_cancel when that was swapped.
+local function before_fail(rec)
+	local tsk = task_manager.get_task_manager().task_info[rec.id]
+	if not tsk then return end
+	if not (rec.closed or giver_gone(rec)) then
+		if rec.adv and tsk.cancelled_by_actor then imt_advance.open_debt(rec) end
+		return
+	end
+	-- Nobody's fault, or punished by us: runs on_fail's cleanup (the giver can offer work again) without its goodwill loss.
+	local own = tsk.on_cancel
+	tsk.on_cancel = without_penalty(own or tsk.on_fail)
+	tsk.cancelled_by_actor = true
+	return tsk, own
 end
 
 local function wrap_task_callback()
@@ -475,11 +558,10 @@ local function wrap_task_callback()
 			local var = load_var(db.actor, rec.id)
 			free_squad(rec, var and var.squad_id or rec.squad)
 		end
-		if st == task.completed and rec.reported == "pda" then
-			paid = paid or 0
-			CreateTimeEvent("imt", "bonus", 0, pay_bonus)
-		end
+		local swapped, own
+		if st == task.completed then start_settling(rec) else swapped, own = before_fail(rec) end
 		local function finish(...)
+			if swapped then swapped.on_cancel = own end
 			drop_record(rec)
 			return ...
 		end
@@ -491,7 +573,7 @@ end
 -- Reporting (imt_dialog.script)
 --------------------------------------------------------------------------------
 
-local function same_person(npc, id)
+function same_person(npc, id)
 	if not id then return false end
 	local npc_id = npc:id()
 	if npc_id == id then return true end
@@ -501,7 +583,7 @@ end
 
 local function is_running(rec)
 	local tsk = task_manager.get_task_manager().task_info[rec.id]
-	return tsk and not rec.reported and db.actor:get_task(rec.id, true) ~= nil
+	return tsk and not rec.reported and not rec.closed and db.actor:get_task(rec.id, true) ~= nil
 end
 
 local function sorted_ids(filter)
@@ -512,6 +594,12 @@ local function sorted_ids(filter)
 	end
 	table.sort(t)
 	return t
+end
+
+-- The record of a covered task that can still be reported.
+function running(task_id)
+	local rec = cfg.enabled and state.tasks[task_id]
+	return rec and is_running(rec) and rec or nil
 end
 
 -- Ids of the covered tasks this person gave.
@@ -709,7 +797,7 @@ end
 -- Truth check and consequences
 --------------------------------------------------------------------------------
 
-local function is_true(check)
+function is_true(check)
 	if check.done then return true end
 	local se = bounty_target(check)
 	return not (se and se:alive())
@@ -747,18 +835,20 @@ local function raise_heat(faction, earlier)
 	g.events[#g.events + 1] = "st_imt_why_lied"
 end
 
-local function punish(check)
+-- check: a reported bounty, a debt or a running task's record. unpaid = an advance that was never paid back, else a lie.
+function punish(check, unpaid)
 	local faction = check.faction
 	local earlier = state.lies[faction] or 0
 	state.lies[faction] = earlier + 1
 
 	local tone = rules.tone(relation_registry.community_goodwill(faction, AC_ID))
 	local id = string.format("st_imt_lie_bounty_%s_%d", tone, random(VARIANTS))
+	if unpaid then id = "st_imt_adv_default_" .. random(VARIANTS) end
 	tip(check.giver_name or tr("st_imt_client"), text(id, { name = check.name, place = check.level and tr(check.level) }), check.giver_icon)
 
 	local loss = rules.lie_penalty(earlier, cfg.goodwill_mult)
 	if loss > 0 then xr_effects.fail_task_dec_goodwill(db.actor, nil, { loss, faction }) end
-	if cfg.refuse_work and earlier + 1 >= REFUSE_FROM then
+	if cfg.refuse_work and check.giver and earlier + 1 >= REFUSE_FROM then
 		state.refuse[check.giver] = now_h() + REFUSE_HOURS
 	end
 	raise_heat(faction, earlier)
@@ -811,12 +901,16 @@ end
 -- Time event and callbacks
 --------------------------------------------------------------------------------
 
-local function send_rumours()
+-- Someone else killed the target: the giver has heard of it and calls the job off. An advance is kept.
+local function call_off()
 	for _, rec in pairs(state.tasks) do
-		if rec.rumour and not rec.reported and now_h() >= rec.rumour then
+		if rec.rumour and not rec.reported and not rec.closed and now_h() >= rec.rumour and not giver_gone(rec) then
 			rec.rumour = nil
-			tip(tr("st_imt_rumour_title"), text("st_imt_rumour_" .. random(VARIANTS), { name = rec.name }))
-			dbg("%s: rumour sent", rec.id)
+			local id = rec.killer and "st_imt_late_by_" or "st_imt_late_"
+			local msg = text(id .. random(VARIANTS), { name = rec.name, faction = rec.killer and tr(rec.killer) })
+			if rec.adv then msg = msg .. " " .. tr("st_imt_late_adv_" .. random(VARIANTS)) end
+			tip(rec.giver_name or tr("st_imt_client"), msg, rec.giver_icon)
+			end_task(rec, "late")
 		end
 	end
 end
@@ -835,14 +929,18 @@ local function tick()
 	ResetTimeEvent("imt", "tick", TICK)
 	if not db.actor then return false end
 	map.empty_trash(state.trash)
-	if not cfg.enabled then return false end
+	if not cfg.enabled then
+		imt_advance.write_off()
+		return false
+	end
 
 	for _, rec in pairs(state.tasks) do
 		put_leader_pda(rec)
-		if rec.marker and rec.mode == cfg.difficulty then map.show_circle(rec, circle_radius(rec)) end
+		if rec.marker and rec.mode == cfg.difficulty then map.show_circle(rec, rec.radius) end
 	end
-	send_rumours()
+	call_off()
 	run_checks()
+	imt_advance.tick()
 	start_scan()
 	return false
 end
@@ -858,7 +956,10 @@ local function npc_on_death_callback(npc, who)
 	if not who or who:id() == nid then return end
 	local side = is_player_side(who)
 	for _, rec in pairs(state.tasks) do
-		if rec.target == nid then rec.by_player = side end
+		if rec.target == nid then
+			rec.by_player = side
+			rec.killer = not side and IsStalker(who) and character_community(who) or nil
+		end
 	end
 end
 
@@ -904,8 +1005,10 @@ local function actor_on_first_update()
 	for id, rec in pairs(state.tasks) do
 		if info[id] and db.actor:get_task(id, true) then
 			rec.new_text = true
+			adopt_circle(rec)
 			-- saved between the report and the engine's answer: the forced status isn't in the save
 			if rec.reported then task_manager.get_task_manager():set_task_completed(id) end
+			if rec.closed then task_manager.get_task_manager():set_task_cancelled(id) end
 		else
 			dbg("%s: task is gone, record removed", id)
 			drop_record(rec)

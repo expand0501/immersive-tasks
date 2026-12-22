@@ -24,7 +24,7 @@ the reward is paid either way, but a lie found out later costs goodwill and may 
 |---|---|---|
 | Bounty | circle that holds the target | "last seen" point with the time of the sighting |
 | Location task | circle around the location | 300 m circle (**fixed**) |
-| Radius | 125 m (**MCM** 75-300; 150 m until 0.1.0) | - |
+| Radius | 100 m (**MCM** 75-300; 125 m until 1.1.0) | - |
 | Offset | random, centre never exactly on the target (**fixed**) | exact place of the sighting |
 | Update | only when the target leaves the circle or changes map, with a "new information" message | only on a new sighting, with a message |
 | Target dead | marker stays unchanged | marker stays unchanged |
@@ -33,12 +33,12 @@ the reward is paid either way, but a lie found out later costs goodwill and may 
 - The task description keeps the target's name, faction and last known map.
 - **Sighting (Hardcore):** a living squad friendly or neutral to the player is near the living target on the same map.
   Distance 100 m (**fixed**, proposed). First point = the target's position when the task is taken.
-- **Scan interval:** **MCM** 10-120 s, default 30. Expand approved this scan on 2026-12-17: only in Hardcore, only with an
+- **Scan interval:** **MCM** 10-120 s, default 15 (30 until 1.1.0). Expand approved this scan on 2026-12-17: only in Hardcore, only with an
   active bounty, spread over several frames. The approval covers nothing else.
 - **Ask around:** friendly stalkers can be asked about the target and may give a new last-seen point. Needed for Hardcore;
   also offered in Immersive (proposed). Chance and cooldown per NPC: **fixed** (proposed: 35 %, one question per NPC per game day).
-- **Rumour:** if someone other than the player killed the target, a message comes later, worded as hearsay. Delay: random between
-  two **MCM** values, shortest (default 6) and longest (default 24), each 1-24 game hours (Expand, 2026-12-17). If the
+- **Rumour (until 1.1.0; now the giver calls the job off, section 14):** if someone other than the player killed the target, a message comes later, worded as hearsay. Delay: random between
+  two **MCM** values, shortest (default 1; 6 until 1.1.0) and longest (default 24), each 1-24 game hours (Expand, 2026-12-17). If the
   shortest is above the longest, the two are swapped.
 
 ## 4. Reporting
@@ -56,7 +56,7 @@ since 0.1.1).
 | Timer over | pays in full; a bounty's truth is checked later |
 | Player hands over the target's PDA | pays at once plus bonus, no timer, no later check |
 
-- Timer: from taking the task, **MCM**, default 1 game hour since 0.1.1 (range 0-12).
+- Timer: from taking the task, **MCM**, default 1 game hour (range 0-12).
 - Refusals apply to true reports too. Otherwise a refusal would tell the player the target is alive.
 - PDA exempt from the timer: proposed, so a fast honest kill isn't punished.
 
@@ -84,7 +84,7 @@ since 0.1.1).
 
 Archive: `D:\Gamma Files\Mods\Contract_on_Your_Head_0.12.0_beta.zip`.
 
-| "Angry clients" (**MCM**, default off) | That mod | Lie found out |
+| "Angry clients" (**MCM**, default on; off until 1.1.0) | That mod | Lie found out |
 |---|---|---|
 | Off | any | message + goodwill only |
 | On | missing | same as off |
@@ -150,6 +150,11 @@ appended there shows up by itself. `grudges` is not in its `api`. Two ways:
 - **Circle size, as built (verified in game 2026-12-17, 10 zoom levels on two maps):** pixels per metre at zoom 1 =
   `global_rect` width (`game_ini()`) / `bound_rect` width (`level.ltx`, `level_map`). Spot sizes are fixed in XML, so 110
   spot types in 4 % steps are registered and the first one that isn't too small is used (at most 4 % too big).
+- **Circle cut at the level border (2026-12-22, from the engine source, not run in game):** each level is a tile of the global map
+  and its spots are its children, so a neighbouring tile drawn later covers what sticks out. Tile order = address of the level
+  name (`GameMaps`, a map keyed by `shared_str`), so it differs per session; Lua can't change it. `imt_rules.place_circle` keeps the
+  circle inside `bound_rect` instead: target up to 0.9 of the radius from the centre, then shrinking in 5 % steps down to 0.5 (all
+  **fixed**). `rec.radius` = drawn, `rec.full_radius` = wanted; records of 1.1.0 and older have neither (`adopt_circle`).
 - **gamma-main and gamma-dev2 (2026-12-17):** every copy of the task functions (vanilla `tasks_bounty`; `tasks_assault`
   from two addons; QoL 463 as installed) assigns them while loading, so our
   wrappers in `on_game_start` sit on top in both. `aaaa_script_fixes_mp` also wraps `generate_available_tasks`; we wrap its result.
@@ -203,3 +208,82 @@ Covered tasks (bounty, location) can be reported from PDA Expanded, not only to 
 - Target PDA: **no** +25 % bonus and no instant trust on a remote report (it can't be handed over); the PDA is released with the task record.
 - Refusal lines are the same as in person; never worded as a lie verdict.
 - Tests: offline rules in `tests\unit`; a remote scenario in suite `imt`, with and without Better Contacts.
+
+## 13. Advance payment (Expand, 2026-12-22; built in 1.2.0, offline tests only)
+
+The player can ask the giver of a covered task for part of the pay up front. It costs part of the total, sets a deadline and
+has to be paid back when the job isn't done. Today a covered task has no deadline and cancelling costs nothing, so without
+these rules an advance would be free money.
+
+**Asking**
+- Once per task, any time before the report; in person (new line in our report dialog) or by message (Better Contacts).
+- Amount = share of the lowest pay in the task's `on_complete` (`reward_random_money`, `reward_money`, times the economy factor), rounded
+  down to 50. Goodwill >= 1000: the full **MCM** share; 0-999: half of it (**fixed**); below 0: refused.
+- Also refused (**fixed**): the faction has a lie on record (`state.lies`), or another advance from it is still open. No readable money = no offer.
+- The giver names the sum, what is held back later and the deadline before the player agrees.
+
+**Settling:** `owed` = advance + fee. At the report the game pays in full, then `owed` is taken in the next frame (same way as the
+PDA bonus, so Yellow Stash Chance and PDA Expanded still see the normal payment). Truth check, timer and target PDA stay as they are.
+
+| What happens | Result |
+|---|---|
+| Reported in time | pay minus `owed` |
+| Deadline missed | message: finish the job or return `owed` within 24 game hours (**fixed**); the job can still be reported |
+| Player cancels | the same message and 24 hours; paid back in person or in Contacts |
+| 24 hours over, target alive / place not clear | default: job withdrawn, counted as a lie (goodwill -150 with the multiplier, +50 % per repeat, no work, heat) |
+| 24 hours over, target dead or place clear, whoever did it | no penalty, the advance is kept, message |
+| Someone else killed the target | bounty: the giver closes the job, the advance is kept (section 14) |
+| Giver dead (whole squad, for a squad) | debt gone, money kept, no penalty |
+
+- The message at the deadline is the same whether the target is alive or dead, so it gives nothing away.
+- Cancelled bounty: the target is checked at the end of the 24 hours (`is_true`). Location: "clear" is copied from the record at the cancel.
+- **Giver's death:** until 1.1.0 a bounty failed through its status function and `on_fail` took goodwill
+  (dynamic-task-givers-demise can't see such failures); a location task stayed open. Now both end as cancelled, also without an
+  advance. `on_fail` runs without its goodwill effects (`without_penalty`), because its cleanup lets the giver offer work again.
+
+**Settings** (section "Advance payment")
+
+| **MCM** | Default | Range |
+|---|---|---|
+| `advance` switch | On | |
+| `advance_share`, % of the pay | 40 | 10-50 |
+| `advance_fee`, % of the advance | 20 | 0-50 |
+| `advance_days`, game days to finish | 3 | 1-7 |
+
+| Switch state | Advance |
+|---|---|
+| `advance` off | no new ones; open ones go on by the rules above |
+| `enabled` off | open ones are written off (the tasks go back to the game) |
+| `remote_report` off | asking and paying back only in person |
+| `refuse_work` / `angry_clients` off | a default has no refusal of work / no heat, as for a lie |
+
+**PDA Expanded** (optional, own version of that mod)
+- API: script `imt_advance` (`remote_mode`, `remote_debts`, `ask_line`, `offer_text`, `take`, `pay_line`, `pay`); rules and texts stay here.
+- Contacts: button "Advance" in the task row (row 476 wide, four buttons need 458); conversation with the giver's offer, then agree / decline
+  (`MAX_REPLIES` = 3). A cancelled task has no row any more, so the giver gets a debt row with "Pay back" and stays in the list while the debt is open.
+- Fatal Error's low-tier PDA (`pda_tier`) blocks both, as it blocks turning in.
+- Better Tasklist: sum and deadline come with `task_info`, no change there.
+- Without PDA Expanded: dialog in person, reminders as normal messages.
+
+- Cancelling from PDA Expanded costs the game's normal goodwill (it runs `on_fail`), with or without an advance.
+
+Not checked: `on_complete` of tasks changed by the taskboard; paying back in person after the giver's squad changed its leader.
+
+## 14. Bounty target killed by someone else (Expand, 2026-12-22; built in 1.2.0, offline tests only)
+
+Expand's rule: some time after the death the giver writes that somebody else got the target, and the job is cancelled. No pay, no
+penalty, an advance is kept. The relation between killer and giver plays no role (dropped as too complicated).
+
+Details:
+- Replaces the rumour (section 3): same trigger and timer (`rec.rumour`), but the message comes from the giver and the task ends
+  (`set_task_cancelled`; the covered tasks have no `on_cancel`). The two rumour sliders (**MCM**) set the delay under a new name
+  (default 1-24 game hours, Expand).
+- Until the message comes the job can still be reported: full pay, the truth check passes. The target's PDA works as always.
+- A target the player or a companion hit before counts as the player's kill, also when someone else finished it: the job stays open.
+- The message names the killer's faction when known (`npc_on_death_callback`), else a general text; one more line when an advance was
+  paid. Three variants each (**fixed**).
+- A target that vanished without a known killer ends the same way.
+- Only bounties. A location records only that it is clear, not who cleared it, so it is reported and paid as today.
+- Any open debt of the task is cleared, also after a missed deadline or a cancel.
+- Giver dead: no message, the task ends without a penalty (section 13).
+- `enabled` off: nothing happens, the task is a vanilla one. `advance` off: same rule, without the line about the advance.

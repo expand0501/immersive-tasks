@@ -1,12 +1,12 @@
 --------------------------------------------------------------------------------
 -- Immersive Tasks by Expand - search markers on the PDA map
 --------------------------------------------------------------------------------
--- luacheck: globals imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
+-- luacheck: globals imt_advance imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
 
 local MARKER_SECTION = "space_restrictor"
 local TRASH_TICKS = 3 -- ticks of imt_core before an old marker is released
 
-local px_per_metre = {} -- level name -> size of a metre on the global map at zoom 1; false = unknown
+local level_maps = {} -- level name -> { k = size of a metre on the global map at zoom 1, x1, z1, x2, z2 = borders }; false = unknown
 
 local function numbers(str)
 	local t = {}
@@ -17,7 +17,7 @@ local function numbers(str)
 end
 
 -- Map width on the global map / level width in metres: the engine's own formula (CUILevelMap, CUICustomMap).
-local function read_scale(level_name)
+local function read_level_map(level_name)
 	local rect = game_ini():line_exist(level_name, "global_rect") and numbers(game_ini():r_string(level_name, "global_rect"))
 	if not (rect and rect[3]) then return false end
 
@@ -26,22 +26,31 @@ local function read_scale(level_name)
 	local ini = ini_file("", 1, 1, 0, fs:update_path("$game_levels$", file))
 	if not (ini and ini:section_exist("level_map") and ini:line_exist("level_map", "bound_rect")) then return false end
 	local bound = numbers(ini:r_string("level_map", "bound_rect"))
-	if not (bound[3] and bound[3] > bound[1]) then return false end
-	return (rect[3] - rect[1]) / (bound[3] - bound[1])
+	if not (bound[4] and bound[3] > bound[1] and bound[4] > bound[2]) then return false end
+	return {
+		k = (rect[3] - rect[1]) / (bound[3] - bound[1]),
+		x1 = bound[1], z1 = bound[2], x2 = bound[3], z2 = bound[4],
+	}
 end
 
-function scale(level_name)
-	local k = px_per_metre[level_name]
-	if k == nil then
-		k = read_scale(level_name)
-		px_per_metre[level_name] = k
-		if k then
-			imt_core.dbg("map %s: %.4f px per metre", level_name, k)
+-- Scale and borders of a level's map, or false.
+function level_map(level_name)
+	local info = level_maps[level_name]
+	if info == nil then
+		info = read_level_map(level_name)
+		level_maps[level_name] = info
+		if info then
+			imt_core.dbg("map %s: %.4f px per metre", level_name, info.k)
 		else
 			printf("[IMT] ! no map size for level %s, its search circles are not drawn", level_name)
 		end
 	end
-	return k
+	return info
+end
+
+function scale(level_name)
+	local info = level_map(level_name)
+	return info and info.k
 end
 
 function level_of(se_obj)

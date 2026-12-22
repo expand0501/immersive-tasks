@@ -39,7 +39,7 @@
 		<text>Радиус круга поиска (м)</text>
 	</string>
 	<string id="ui_mcm_imt_radius_desc">
-		<text>Только для Immersive. Больше = шире район поиска.</text>
+		<text>Только для Immersive. Больше = шире район поиска. У края карты круг может быть меньше.</text>
 	</string>
 	<string id="ui_mcm_imt_scan_interval">
 		<text>Интервал наблюдений (с)</text>
@@ -48,16 +48,16 @@
 		<text>Только для Hardcore и активного заказа на убийство: как часто (в реальных секундах) проверяется, видит ли цель какой-нибудь отряд. Меньше = свежее сведения, чуть выше нагрузка на процессор.</text>
 	</string>
 	<string id="ui_mcm_imt_rumour_min">
-		<text>Слух: минимальная задержка (ч)</text>
+		<text>Цель убили другие: минимальная задержка (ч)</text>
 	</string>
 	<string id="ui_mcm_imt_rumour_min_desc">
-		<text>Если вашу цель убьёт кто-то другой, позже до вас дойдёт слух. Это самый ранний срок, в игровых часах после смерти. Действует на смерти после изменения настройки.</text>
+		<text>Если вашу цель убьёт кто-то другой, заказчик позже узнает об этом и отменит задание: без оплаты и без штрафа. Это самый ранний срок, в игровых часах после смерти. До этого задание ещё можно сдать. Действует на смерти после изменения настройки.</text>
 	</string>
 	<string id="ui_mcm_imt_rumour_max">
-		<text>Слух: максимальная задержка (ч)</text>
+		<text>Цель убили другие: максимальная задержка (ч)</text>
 	</string>
 	<string id="ui_mcm_imt_rumour_max_desc">
-		<text>Самый поздний срок слуха, в игровых часах после смерти. Момент выбирается случайно между двумя значениями. Если это значение меньше, они меняются местами.</text>
+		<text>Самый поздний срок отмены задания, в игровых часах после смерти. Момент выбирается случайно между двумя значениями. Если это значение меньше, они меняются местами.</text>
 	</string>
 	<string id="ui_mcm_imt_report_title">
 		<text>Доклад</text>
@@ -69,16 +69,43 @@
 		<text>Сколько игровых часов после получения задания заказчик не поверит, что оно выполнено. Ранний доклад отклоняется без штрафа. КПК цели принимают в любое время.</text>
 	</string>
 	<string id="ui_mcm_imt_remote_report">
-		<text>Сдача заданий через КПК</text>
+		<text>Доклады и авансы через КПК</text>
 	</string>
 	<string id="ui_mcm_imt_remote_report_desc">
-		<text>Позволяет сдавать убийства и зачистки через КПК, не приходя к заказчику. Правила те же: таймер, проверка правды, штраф за ложь. КПК цели так не передать, поэтому доплаты нет.</text>
+		<text>Нужен PDA Expanded. Позволяет сдавать убийства и зачистки через КПК, а в его контактах - просить аванс и возвращать его, не приходя к заказчику. Правила те же. КПК цели так не передать, поэтому доплаты нет.</text>
 	</string>
 	<string id="ui_mcm_imt_pda_bonus">
 		<text>Доплата за КПК цели (%)</text>
 	</string>
 	<string id="ui_mcm_imt_pda_bonus_desc">
 		<text>Доплата за КПК цели как доказательство, в % от награды. Такой доклад не проверяют. Не выплачивается при сдаче через КПК.</text>
+	</string>
+	<string id="ui_mcm_imt_advance_title">
+		<text>Аванс</text>
+	</string>
+	<string id="ui_mcm_imt_advance">
+		<text>Аванс</text>
+	</string>
+	<string id="ui_mcm_imt_advance_desc">
+		<text>У заказчика убийства или зачистки можно попросить часть оплаты вперёд. За это берут комиссию и назначают срок. Выключено: новых авансов нет, но по уже взятым всё равно придётся рассчитаться.</text>
+	</string>
+	<string id="ui_mcm_imt_advance_share">
+		<text>Размер аванса (%)</text>
+	</string>
+	<string id="ui_mcm_imt_advance_share_desc">
+		<text>Доля от минимальной оплаты задания. Полная доля - от 1000 репутации у группировки заказчика, ниже - половина. Аванса нет при репутации ниже 0, после лжи и пока не закрыт другой аванс этой группировки.</text>
+	</string>
+	<string id="ui_mcm_imt_advance_fee">
+		<text>Комиссия (%)</text>
+	</string>
+	<string id="ui_mcm_imt_advance_fee_desc">
+		<text>Цена аванса, в % от него. Удерживается из оплаты вместе с авансом или платится при возврате денег.</text>
+	</string>
+	<string id="ui_mcm_imt_advance_days">
+		<text>Срок (игровые дни)</text>
+	</string>
+	<string id="ui_mcm_imt_advance_days_desc">
+		<text>Сколько времени есть на задание после получения аванса. Когда срок вышел или вы отменили задание, на возврат денег даётся 24 игровых часа. Потом это считается ложью. Действует на новые авансы.</text>
 	</string>
 	<string id="ui_mcm_imt_lie_title">
 		<text>Ложь</text>
@@ -105,7 +132,7 @@
 		<text>Злые заказчики</text>
 	</string>
 	<string id="ui_mcm_imt_angry_clients_desc">
-		<text>Нужен мод Contract on Your Head: ложь ещё и приближает заказ на вашу голову. Без этого мода ничего не делает.</text>
+		<text>Нужен мод Contract on Your Head: ложь или невозвращённый аванс ещё и приближают заказ на вашу голову. Без этого мода ничего не делает.</text>
 	</string>
 	<string id="ui_mcm_imt_debug_title">
 		<text>Отладка</text>
@@ -133,18 +160,6 @@
 	</string>
 	<string id="st_imt_client">
 		<text>Заказчик</text>
-	</string>
-	<string id="st_imt_rumour_title">
-		<text>Слухи</text>
-	</string>
-	<string id="st_imt_rumour_1">
-		<text>Поговаривают, до тебя кто-то уже добрался: $name, мол, всё. Точно никто не знает.</text>
-	</string>
-	<string id="st_imt_rumour_2">
-		<text>Один у костра клянётся, что $name - покойник. Правда, он и розового кровососа видел.</text>
-	</string>
-	<string id="st_imt_rumour_3">
-		<text>Ходят разговоры: $name своё отбегал. Может, просто болтают.</text>
 	</string>
 	<string id="st_imt_pda_name">
 		<text>КПК цели</text>
@@ -261,6 +276,135 @@
 		<text>Я платил за труп, а получил лжеца. Мы ещё сочтёмся.</text>
 	</string>
 	<string id="st_imt_why_lied">
-		<text>Взял плату за работу, которую не сделал</text>
+		<text>Взял деньги за работу, которую не сделал</text>
+	</string>
+	<string id="st_imt_late_1">
+		<text>$name - покойник, и убил его не ты. Задание отменяется.</text>
+	</string>
+	<string id="st_imt_late_2">
+		<text>До цели добрались раньше тебя. $name мёртв. Забудь про задание.</text>
+	</string>
+	<string id="st_imt_late_3">
+		<text>Только что узнал: $name мёртв. Не твоя работа, так что платить не за что.</text>
+	</string>
+	<string id="st_imt_late_by_1">
+		<text>$name мёртв. Не твоя работа: $faction. Задание отменяется.</text>
+	</string>
+	<string id="st_imt_late_by_2">
+		<text>Опоздал ты, $name уже мёртв. Говорят, чьих рук дело: $faction. Забудь про задание.</text>
+	</string>
+	<string id="st_imt_late_by_3">
+		<text>Тебя опередили, $name мёртв. $faction, как я слышал. Раз не ты - платить не за что.</text>
+	</string>
+	<string id="st_imt_late_adv_1">
+		<text>Аванс оставь себе, за беспокойство.</text>
+	</string>
+	<string id="st_imt_late_adv_2">
+		<text>Аванс твой, вины твоей тут нет.</text>
+	</string>
+	<string id="st_imt_late_adv_3">
+		<text>Аванс возвращать не надо.</text>
+	</string>
+	<string id="st_imt_adv_status">
+		<text>Взят аванс: $sum, из оплаты удержат $owed. Срок: $time.</text>
+	</string>
+	<string id="st_imt_adv_status_demand">
+		<text>Срок вышел. Сдайте задание или верните $owed до $time.</text>
+	</string>
+	<string id="st_imt_adv_open">
+		<text>Поговорим о деньгах.</text>
+	</string>
+	<string id="st_imt_adv_go">
+		<text>Слушаю.</text>
+	</string>
+	<string id="st_imt_adv_ask">
+		<text>«$title»: мне нужна часть оплаты вперёд.</text>
+	</string>
+	<string id="st_imt_adv_pay">
+		<text>«$title»: возвращаю деньги, $owed.</text>
+	</string>
+	<string id="st_imt_adv_accept">
+		<text>По рукам.</text>
+	</string>
+	<string id="st_imt_adv_decline">
+		<text>Нет, спасибо. Подожду полной оплаты.</text>
+	</string>
+	<string id="st_imt_adv_offer_1">
+		<text>Могу дать $sum сейчас. Тогда из оплаты удержу $owed, а дело должно быть сделано до $time.</text>
+	</string>
+	<string id="st_imt_adv_offer_2">
+		<text>$sum, прямо сейчас. В конце вычту $owed. Управься до $time, иначе вернёшь деньги.</text>
+	</string>
+	<string id="st_imt_adv_offer_3">
+		<text>Ладно, $sum. Но даром ничего не бывает: в конце минус $owed, и дольше чем до $time я ждать не стану.</text>
+	</string>
+	<string id="st_imt_adv_taken_1">
+		<text>Держи. Не подведи.</text>
+	</string>
+	<string id="st_imt_adv_taken_2">
+		<text>Деньги твои. А теперь за дело.</text>
+	</string>
+	<string id="st_imt_adv_taken_3">
+		<text>Бери. И следи за временем.</text>
+	</string>
+	<string id="st_imt_adv_no_goodwill">
+		<text>Деньги вперёд? Тебе? Нет. Сначала сделай дело.</text>
+	</string>
+	<string id="st_imt_adv_no_lies">
+		<text>После того, что ты выкинул в прошлый раз? Деньги увидишь, когда всё сделаешь.</text>
+	</string>
+	<string id="st_imt_adv_no_open">
+		<text>Ты уже должен нашим за другое дело. Сначала рассчитайся.</text>
+	</string>
+	<string id="st_imt_adv_no_none">
+		<text>Тут не те деньги, чтобы платить вперёд.</text>
+	</string>
+	<string id="st_imt_adv_short">
+		<text>Тут не всё. Мне нужно $owed.</text>
+	</string>
+	<string id="st_imt_adv_returned_1">
+		<text>Всё на месте. Мы в расчёте.</text>
+	</string>
+	<string id="st_imt_adv_returned_2">
+		<text>Хорошо. Люблю тех, кто отдаёт долги.</text>
+	</string>
+	<string id="st_imt_adv_returned_3">
+		<text>Ладно. Без обид.</text>
+	</string>
+	<string id="st_imt_adv_late_1">
+		<text>Твоё время вышло. Доложи, что дело сделано, или верни $owed до $time.</text>
+	</string>
+	<string id="st_imt_adv_late_2">
+		<text>Я достаточно ждал. Или работа, или деньги: $owed, до $time.</text>
+	</string>
+	<string id="st_imt_adv_late_3">
+		<text>Мы договаривались о сроке. Жду доклада до $time или свои $owed обратно.</text>
+	</string>
+	<string id="st_imt_adv_cancelled_1">
+		<text>Передумал? Дело твоё. Но $owed верни до $time.</text>
+	</string>
+	<string id="st_imt_adv_cancelled_2">
+		<text>Нет работы - нет и аванса. $owed, до $time.</text>
+	</string>
+	<string id="st_imt_adv_cancelled_3">
+		<text>Ладно, найду другого. Вернуть $owed нужно до $time.</text>
+	</string>
+	<string id="st_imt_adv_keep_1">
+		<text>Слышал, вопрос всё-таки решился. Аванс оставь себе, дело закрыто.</text>
+	</string>
+	<string id="st_imt_adv_keep_2">
+		<text>Проблемы больше нет, кто бы её ни решил. Мы в расчёте.</text>
+	</string>
+	<string id="st_imt_adv_keep_3">
+		<text>В итоге всё обошлось. Забудь о долге.</text>
+	</string>
+	<string id="st_imt_adv_default_1">
+		<text>Ни работы, ни денег. Я всем расскажу, чего стоит твоё слово.</text>
+	</string>
+	<string id="st_imt_adv_default_2">
+		<text>Взял мои деньги и пропал. Больше на поблажки не рассчитывай.</text>
+	</string>
+	<string id="st_imt_adv_default_3">
+		<text>Время вышло. Теперь ты для меня вор.</text>
 	</string>
 </string_table>

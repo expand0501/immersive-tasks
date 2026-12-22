@@ -1,7 +1,7 @@
 --------------------------------------------------------------------------------
 -- Immersive Tasks by Expand - adds the dialogs and the map circles to the game's XML
 --------------------------------------------------------------------------------
--- luacheck: globals imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
+-- luacheck: globals imt_advance imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
 
 -- The game loads one of these, depending on the screen ratio.
 local MAP_SPOTS = {

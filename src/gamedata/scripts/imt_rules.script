@@ -12,6 +12,10 @@ HEAT_FIRST     = 40    -- Contract on Your Head
 HEAT_REPEAT    = 120
 OFFSET_MAX     = 0.6   -- target's distance from the circle's centre, share of the radius
 OFFSET_MIN     = 0.15
+OFFSET_EDGE    = 0.9   -- the same limit as OFFSET_MAX when the circle has to move away from the level's border
+FIT_MIN        = 0.5   -- a circle that doesn't fit into the level shrinks to this share of its radius at most
+FIT_STEP       = 0.05
+FIT_ROLLS      = 10
 
 -- All "roll" arguments are random numbers from 0 to 1.
 
@@ -40,6 +44,42 @@ function verdict(hours, timer, with_pda)
 	return "ok"
 end
 
+-- Lowest money pay in a task's on_complete, for the economy factor of the difficulty; 0 = no money that can be read.
+-- The same rounding as xr_effects.reward_random_money. A text with several branches counts by its lowest paid one.
+function lowest_pay(on_complete, factor)
+	local lowest = 0
+	for branch in string.gmatch(on_complete or "", "[^,]+") do
+		local pay = 0
+		for min in string.gmatch(branch, "=reward_random_money%(%s*(%d+)") do pay = pay + math.ceil(min * factor / 50) * 50 end
+		for sum in string.gmatch(branch, "=reward_money%(%s*(%d+)") do pay = pay + floor(sum * factor) end
+		if pay > 0 and (lowest == 0 or pay < lowest) then lowest = pay end
+	end
+	return lowest
+end
+
+-- Advance and fee for a pay; share and fee in percent. No advance below 0 goodwill, half of it below 1000 (friend).
+function advance(pay, goodwill, share, fee)
+	if goodwill < 0 then return 0, 0 end
+	if goodwill < 1000 then share = share / 2 end
+	local sum = floor(pay * share / 100 / 50) * 50
+	return sum, floor(sum * fee / 100)
+end
+
+local MONTHS = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
+-- Date of a game hour (0 = 1 January 2012), written like the time of a sighting.
+function date_text(hours)
+	local minutes = floor(hours * 60 + 0.5)
+	local day, year, month = floor(minutes / 1440), 2012, 1
+	while true do
+		local leap = year % 4 == 0 and (year % 100 ~= 0 or year % 400 == 0)
+		local n = MONTHS[month] + (month == 2 and leap and 1 or 0)
+		if day < n then break end
+		day, month = day - n, month + 1
+		if month > 12 then year, month = year + 1, 1 end
+	end
+	return string.format("%02d.%02d, %02d:%02d", day + 1, month, floor(minutes / 60) % 24, minutes % 60)
+end
+
 -- Tone of the message by goodwill before the penalty (vanilla limits: friend 1000, enemy -1000).
 function tone(goodwill)
 	if goodwill >= 1000 then return "friend" end
@@ -57,6 +97,50 @@ end
 function distance_2d(x1, z1, x2, z2)
 	local dx, dz = x1 - x2, z1 - z2
 	return sqrt(dx * dx + dz * dz)
+end
+
+local function clamp(v, lo, hi)
+	if lo > hi then return (lo + hi) / 2 end -- the level is narrower than the circle
+	return v < lo and lo or v > hi and hi or v
+end
+
+-- Nearest centre at which the drawn circle stays inside the level. It is drawn up to one ladder step too big.
+local function clamp_centre(x, z, radius, b)
+	local r = radius * LADDER_STEP
+	return clamp(x, b.x1 + r, b.x2 - r), clamp(z, b.z1 + r, b.z2 - r)
+end
+
+function circle_fits(x, z, radius, b)
+	local r = radius * LADDER_STEP
+	return x - r >= b.x1 and x + r <= b.x2 and z - r >= b.z1 and z + r <= b.z2
+end
+
+-- Centre and radius of a search circle for the point. The PDA draws the neighbouring levels over whatever sticks out of
+-- the level (b = its borders, nil = unknown), so the circle moves inside, and shrinks when moving isn't enough.
+-- shortcut: a point right at the border still gets a cut circle; a smaller one would give the target away.
+function place_circle(x, z, radius, b, roll)
+	if not b then
+		local cx, cz = circle_centre(x, z, radius, roll(), roll())
+		return cx, cz, radius
+	end
+	for i = 0, floor((1 - FIT_MIN) / FIT_STEP + 0.5) do
+		local r = radius * (1 - i * FIT_STEP)
+		local nx, nz = clamp_centre(x, z, r, b)
+		if circle_fits(nx, nz, r, b) and distance_2d(nx, nz, x, z) <= r * OFFSET_EDGE then
+			for _ = 1, FIT_ROLLS do
+				local cx, cz = circle_centre(x, z, r, roll(), roll())
+				cx, cz = clamp_centre(cx, cz, r, b)
+				local d = distance_2d(cx, cz, x, z)
+				if d >= r * OFFSET_MIN and d <= r * OFFSET_EDGE then return cx, cz, r end
+			end
+			return nx, nz, r
+		end
+	end
+	local r = radius * FIT_MIN
+	local nx, nz = clamp_centre(x, z, r, b)
+	local d = distance_2d(nx, nz, x, z)
+	local k = d > r * OFFSET_EDGE and r * OFFSET_EDGE / d or 1
+	return x + (nx - x) * k, z + (nz - z) * k, r
 end
 
 -- Circle sizes on the map. A map spot's size is fixed in XML, but the size of a metre differs per map, so the mod

@@ -2,7 +2,7 @@
 -- Immersive Tasks by Expand - dialogs: reporting a job, asking about a target
 -- Functions named in configs\gameplay\dialogs_imt.xml. The player's lines are the same for a truth and a lie.
 --------------------------------------------------------------------------------
--- luacheck: globals imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
+-- luacheck: globals imt_advance imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
 
 local SLOTS = 10 -- numbered functions; dialogs_imt.xml lists up to 5 tasks of one person and up to 10 targets
 local VARIANTS = 3
@@ -73,6 +73,47 @@ function get_answer()
 end
 
 --------------------------------------------------------------------------------
+-- Advance payment: asking for it and paying it back
+--------------------------------------------------------------------------------
+
+local askable, payable = {}, {} -- behind the numbered phrases of the open dialog
+local offered -- task id of the offer the person has just made
+
+function can_talk_money(a, b)
+	local npc = npc_of(a, b)
+	return #imt_advance.askable(npc) > 0 or #imt_advance.payable(npc) > 0
+end
+
+function list_money(a, b)
+	local npc = npc_of(a, b)
+	askable, payable, offered = imt_advance.askable(npc), imt_advance.payable(npc), nil
+end
+
+local function ask_advance(n)
+	local ok
+	ok, answer = imt_advance.offer_text(askable[n])
+	offered = ok and askable[n] or nil
+end
+
+function has_offer()
+	return offered ~= nil
+end
+
+function no_offer()
+	return offered == nil
+end
+
+function take_advance()
+	local _
+	_, answer = imt_advance.take(offered)
+end
+
+local function pay_back(n)
+	local _
+	_, answer = imt_advance.pay(payable[n])
+end
+
+--------------------------------------------------------------------------------
 -- Numbered phrases: has_1..10, report_1..10 and so on
 --------------------------------------------------------------------------------
 
@@ -85,6 +126,12 @@ local function add_slot(n)
 	this["report_pda_" .. n] = function() report(n, true) end
 	this["ask_text_" .. n] = function() return imt_core.text("st_imt_ask_target", { name = target_name(n) or "" }) end
 	this["ask_" .. n] = function(a, b) ask(npc_of(a, b), n) end
+	this["adv_has_" .. n] = function() return askable[n] ~= nil end
+	this["adv_text_" .. n] = function() return imt_advance.ask_line(askable[n]) end
+	this["adv_ask_" .. n] = function() ask_advance(n) end
+	this["debt_has_" .. n] = function() return payable[n] ~= nil end
+	this["debt_text_" .. n] = function() return imt_advance.pay_line(payable[n]) end
+	this["debt_pay_" .. n] = function() pay_back(n) end
 end
 
 for n = 1, SLOTS do add_slot(n) end
@@ -92,7 +139,10 @@ for n = 1, SLOTS do add_slot(n) end
 -- Reporting goes to everybody who gives tasks, asking to the people of the simulation.
 local function on_dialog_list(_, list)
 	local sim = list:has("dm_sim_ordered_task_completed_dialog")
-	if sim or list:has("dm_ordered_task_completed_dialog") then list:add("imt_report") end
+	if sim or list:has("dm_ordered_task_completed_dialog") then
+		list:add("imt_report")
+		list:add("imt_money")
+	end
 	if sim then list:add("imt_ask") end
 end
 

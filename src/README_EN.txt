@@ -1,4 +1,4 @@
-Immersive Tasks 1.1.0 by Expand
+Immersive Tasks 1.2.0 by Expand
 
 Bounties and "clear the location" tasks no longer show you the exact target and no longer tell you that it is done.
 You get a search area, look for the target yourself, return to the client and report the job. You can also lie. The
@@ -7,7 +7,8 @@ client pays at once; a bounty is checked later.
 HOW IT WORKS
 - Immersive (default): a search circle on the PDA map. The target is somewhere inside it.
 - Hardcore: the last place where a neutral or friendly squad saw the target.
-- Nothing tells you that the target is dead. If somebody else killed it, a rumour may reach you hours later.
+- Nothing tells you that the target is dead. If somebody else killed it, the client hears of it some hours later and calls
+  the job off: no pay, no penalty. Until then you can still report it. A target you hit before counts as your kill.
 - You can ask people about a target. They may know where it was seen.
 - Reporting: talk to the client, or report from the PDA with PDA Expanded (Turn in button; switch in MCM). Some time must have
   passed since you took the job. The target's PDA can't be handed over from the PDA, so there is no bonus then.
@@ -15,10 +16,14 @@ HOW IT WORKS
   Show it to be trusted at once and get a bonus.
 - Bounties: without the PDA the client checks your story some hours later. If the target is still alive then, you lose
   goodwill with that faction. From the second lie on, that client gives you no work for 3 days.
+- Advance: ask the client for part of the pay up front, in person or in PDA Expanded's Contacts. It costs a fee and sets a
+  deadline. If you miss it or cancel the job, you have 24 game hours to return the money, or it counts as a lie. If the
+  client is dead or somebody else did the job, you keep the money.
+- If the client dies, the job is cancelled without a penalty.
 - Fetch, delivery and story tasks are unchanged.
 
 SETTINGS
-MCM > Immersive Tasks: difficulty, circle size, rumour time (shortest and longest, 1-24 game hours), report timer,
+MCM > Immersive Tasks: difficulty, circle size, how soon the client hears of a target killed by others (1-24 game hours), advance (size, fee, deadline), report timer,
 proof bonus, time of the truth check, goodwill loss and more.
 
 INSTALL
@@ -31,4 +36,4 @@ INCOMPATIBLE
 Disable these, they change the same tasks: Bounty Task Rework, Fair Autocomplete Tasks.
 
 OPTIONAL
-Contract on Your Head: with "Angry clients" switched on in MCM, a lie also raises that faction's heat.
+Contract on Your Head: with "Angry clients" switched on in MCM, a lie or an unpaid advance also raises that faction's heat.

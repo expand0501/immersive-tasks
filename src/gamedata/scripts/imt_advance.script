@@ -1,0 +1,261 @@
+--------------------------------------------------------------------------------
+-- Immersive Tasks by Expand - advance payment: part of the pay up front, deadline, debts
+--
+-- A running task keeps its advance in its record: rec.adv = { sum, fee, due, demand }. due = the deadline; demand = until when
+-- the giver wants the money back after a missed deadline. A cancelled task leaves a debt in state.debts.
+-- "ref" below: a task id (running task) or a debt's number.
+--------------------------------------------------------------------------------
+-- luacheck: globals imt_advance imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
+
+local rules = imt_rules
+local cfg = imt_mcm.cfg
+local random, pairs = math.random, pairs
+local tr = game.translate_string
+
+local GRACE    = 24 -- game hours to pay back after a missed deadline or a cancelled job
+local VARIANTS = 3
+
+local function debts()
+	return imt_core.get_state().debts
+end
+
+local function owed(adv)
+	return adv.sum + adv.fee
+end
+
+local function message(rec, id, values)
+	imt_core.tip(rec.giver_name or tr("st_imt_client"), imt_core.text(id .. random(VARIANTS), values), rec.giver_icon)
+end
+
+local function task_title(task_id)
+	return tr(task_manager.task_ini:r_string_ex(task_id, "title") or "")
+end
+
+function take_money(sum)
+	db.actor:give_money(-sum)
+	news_manager.relocate_money(db.actor, "out", sum)
+end
+
+-- Line in the task's description
+function status_text(rec)
+	local adv = rec.adv
+	return imt_core.text(adv.demand and "st_imt_adv_status_demand" or "st_imt_adv_status",
+		{ sum = adv.sum, owed = owed(adv), time = rules.date_text(adv.demand or adv.due) })
+end
+
+--------------------------------------------------------------------------------
+-- Asking
+--------------------------------------------------------------------------------
+
+local function may_ask(rec)
+	return cfg.advance and rec.giver ~= nil and not rec.adv and not rec.adv_over
+end
+
+-- One open advance per faction, debts included
+local function faction_owes(faction)
+	for _, rec in pairs(imt_core.get_state().tasks) do
+		if rec.adv and rec.faction == faction then return true end
+	end
+	for _, debt in pairs(debts()) do
+		if debt.faction == faction then return true end
+	end
+	return false
+end
+
+-- Returns sum and fee, or nil and the end of the refusal's string id.
+local function offer(rec)
+	local goodwill = relation_registry.community_goodwill(rec.faction, AC_ID)
+	if goodwill < 0 then return nil, "goodwill" end
+	if imt_core.get_state().lies[rec.faction] then return nil, "lies" end
+	if faction_owes(rec.faction) then return nil, "open" end
+	local pay = rules.lowest_pay(task_manager.task_ini:r_string_ex(rec.id, "on_complete"), game_difficulties.get_eco_factor("rewards") or 1)
+	local sum, fee = rules.advance(pay, goodwill, cfg.advance_share, cfg.advance_fee)
+	if sum <= 0 then return nil, "none" end
+	return sum, fee
+end
+
+local function offer_of(task_id)
+	local rec = task_id and imt_core.running(task_id)
+	if not (rec and may_ask(rec)) then return end
+	return rec, offer(rec)
+end
+
+-- Returns true when an offer was made, and the giver's words.
+function offer_text(task_id)
+	local rec, sum, fee = offer_of(task_id)
+	if not rec then return false, tr("st_imt_gone") end
+	if not sum then return false, tr("st_imt_adv_no_" .. fee) end
+	local due = imt_core.now_h() + cfg.advance_days * 24
+	return true, imt_core.text("st_imt_adv_offer_" .. random(VARIANTS), { sum = sum, owed = sum + fee, time = rules.date_text(due) })
+end
+
+-- The player agrees. The offer is worked out again: something can have changed since.
+function take(task_id)
+	local rec, sum, fee = offer_of(task_id)
+	if not rec then return false, tr("st_imt_gone") end
+	if not sum then return false, tr("st_imt_adv_no_" .. fee) end
+	rec.adv = { sum = sum, fee = fee, due = imt_core.now_h() + cfg.advance_days * 24 }
+	rec.new_text = true
+	dialogs.relocate_money(db.actor, sum, "in")
+	imt_core.dbg("%s: advance %s, fee %s", rec.id, sum, fee)
+	return true, tr("st_imt_adv_taken_" .. random(VARIANTS))
+end
+
+--------------------------------------------------------------------------------
+-- Paying back
+--------------------------------------------------------------------------------
+
+-- Returns the advance or debt, the record it belongs to and the debt's place in the list.
+local function find(ref)
+	if type(ref) == "number" then
+		for i, debt in ipairs(debts()) do
+			if debt.n == ref then return debt, debt, i end
+		end
+		return
+	end
+	local rec = ref and imt_core.running(ref)
+	if rec and rec.adv and rec.adv.demand then return rec.adv, rec end
+end
+
+-- Returns true when it is paid, and the giver's words.
+function pay(ref)
+	local adv, rec, i = find(ref)
+	if not adv then return false, tr("st_imt_gone") end
+	local sum = owed(adv)
+	if db.actor:money() < sum then return false, imt_core.text("st_imt_adv_short", { owed = sum }) end
+	take_money(sum)
+	if i then
+		table.remove(debts(), i)
+	else
+		rec.adv, rec.adv_over, rec.new_text = nil, true, true -- the job goes on without a deadline, and without another advance
+	end
+	imt_core.dbg("%s: %s paid back", rec.id, sum)
+	return true, tr("st_imt_adv_returned_" .. random(VARIANTS))
+end
+
+-- The player cancelled a task with an advance.
+function open_debt(rec)
+	local state = imt_core.get_state()
+	state.debt_n = state.debt_n + 1
+	local debt = {
+		n = state.debt_n, id = rec.id, kind = rec.kind, sum = rec.adv.sum, fee = rec.adv.fee,
+		till = imt_core.now_h() + GRACE,
+		done = rec.done, name = rec.name, name_id = rec.name_id, target = rec.target, target_sec = rec.target_sec,
+		level = rec.level, faction = rec.faction,
+		giver = rec.giver, giver_sec = rec.giver_sec, giver_name = rec.giver_name, giver_icon = rec.giver_icon,
+	}
+	state.debts[#state.debts + 1] = debt
+	message(debt, "st_imt_adv_cancelled_", { owed = owed(debt), time = rules.date_text(debt.till) })
+	imt_core.dbg("%s: debt %s of %s", rec.id, debt.n, owed(debt))
+end
+
+--------------------------------------------------------------------------------
+-- Deadlines
+--------------------------------------------------------------------------------
+
+-- The target is dead or the place is clear, whoever did it: nothing to pay back.
+local function job_done(rec)
+	return rec.done or (rec.kind == "bounty" and imt_core.is_true(rec)) or false
+end
+
+-- The time to pay back is over. Returns "keep" or "default".
+local function judge(rec)
+	if job_done(rec) then
+		message(rec, "st_imt_adv_keep_")
+		return "keep"
+	end
+	imt_core.punish(rec, true)
+	return "default"
+end
+
+function tick()
+	local now = imt_core.now_h()
+	for _, rec in pairs(imt_core.get_state().tasks) do
+		local adv = rec.adv
+		if adv and not (rec.reported or rec.closed) and imt_core.giver_alive(rec) then -- a dead giver's task ends by itself
+			if not adv.demand and now >= adv.due then
+				-- the same words whether the target is alive or not
+				adv.demand, rec.new_text = now + GRACE, true
+				message(rec, "st_imt_adv_late_", { owed = owed(adv), time = rules.date_text(adv.demand) })
+				imt_core.dbg("%s: advance is due", rec.id)
+			elseif adv.demand and now >= adv.demand then
+				imt_core.end_task(rec, judge(rec))
+			end
+		end
+	end
+	local list = debts()
+	for i = #list, 1, -1 do
+		local debt = list[i]
+		if not imt_core.giver_alive(debt) then
+			table.remove(list, i)
+			imt_core.dbg("%s: debt %s gone with the giver", debt.id, debt.n)
+		elseif now >= debt.till then
+			table.remove(list, i)
+			imt_core.dbg("%s: debt %s over: %s", debt.id, debt.n, judge(debt))
+		end
+	end
+end
+
+-- Mod switched off in MCM
+function write_off()
+	local list = debts()
+	for i = #list, 1, -1 do list[i] = nil end
+end
+
+--------------------------------------------------------------------------------
+-- In person (imt_dialog)
+--------------------------------------------------------------------------------
+
+function askable(npc)
+	local t = {}
+	for _, id in ipairs(imt_core.tasks_of(npc)) do
+		if may_ask(imt_core.running(id)) then t[#t + 1] = id end
+	end
+	return t
+end
+
+function payable(npc)
+	local t = {}
+	if not cfg.enabled then return t end
+	for _, id in ipairs(imt_core.tasks_of(npc)) do
+		if find(id) then t[#t + 1] = id end
+	end
+	for _, debt in ipairs(debts()) do
+		if imt_core.same_person(npc, debt.giver) then t[#t + 1] = debt.n end
+	end
+	return t
+end
+
+function ask_line(task_id)
+	return imt_core.text("st_imt_adv_ask", { title = task_id and task_title(task_id) or "" })
+end
+
+function pay_line(ref)
+	local adv, rec = find(ref)
+	if not adv then return tr("st_imt_gone") end
+	return imt_core.text("st_imt_adv_pay", { title = task_title(rec.id), owed = owed(adv) })
+end
+
+--------------------------------------------------------------------------------
+-- By message (PDA Expanded's Contacts); follows the switch "Report jobs from the PDA"
+--------------------------------------------------------------------------------
+
+-- What the player can write about a running task: "ask", "pay" or nil.
+function remote_mode(task_id)
+	if imt_core.remote_mode(task_id) ~= "on" then return end
+	if find(task_id) then return "pay" end
+	return may_ask(imt_core.running(task_id)) and "ask" or nil
+end
+
+-- Debts of cancelled tasks: { ref, person = id of the giver, title, owed, time }
+function remote_debts()
+	local t = {}
+	if not (cfg.enabled and cfg.remote_report) then return t end
+	for _, debt in ipairs(debts()) do
+		local person = imt_core.giver_alive(debt) and imt_core.giver_person(debt.giver)
+		if person then
+			t[#t + 1] = { ref = debt.n, person = person.id, title = task_title(debt.id), owed = owed(debt), time = rules.date_text(debt.till) }
+		end
+	end
+	return t
+end

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.0
+
+Not tested in game (offline unit tests only).
+
+- New: advance payment. Ask the client of a bounty or location task for part of the pay up front, in person or in PDA Expanded's Contacts (needs 2.10.0). It costs a fee and sets a deadline. After a missed deadline or a cancelled job you have 24 game hours to pay it back; otherwise it counts as a lie. MCM: switch, size (40 %), fee (20 %), deadline (3 game days).
+- New: if someone else kills a bounty target, the client hears of it after 1-24 game hours (the former rumour settings) and calls the job off: no pay, no penalty, an advance is yours. Until then the job can still be reported. This replaces the rumour.
+- A target you or a companion hit before counts as your kill, whoever finished it.
+- If the client dies, the job is cancelled without a goodwill loss. Before, a bounty failed and cost goodwill, and a location task stayed open for good.
+
+- Fixed: the search circle was cut off in a straight line where the next level's map begins. It is now placed inside the level; when it can't fit there, it is smaller for that task (at least half of the radius set in MCM). Only a target right at the edge of a map can still have a slightly cut circle.
+- Cut circles in existing saves are placed again once after loading. Whole ones stay where they are.
+- A new circle radius in MCM now places the circles again instead of only resizing them, so they always hold the target.
+- New MCM defaults: search circle 100 m (was 125), sighting interval 15 s (was 30), shortest rumour delay 1 game hour (was 6), "Angry clients" on (was off; it only does something with Contract on Your Head). Values already saved in MCM stay as they are.
+
 ## 1.1.0
 
 Not tested in game (offline unit tests only).

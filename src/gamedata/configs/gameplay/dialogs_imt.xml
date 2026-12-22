@@ -187,3 +187,117 @@
 		</phrase>
 	</phrase_list>
 </dialog>
+<dialog id="imt_money">
+	<precondition>imt_dialog.can_talk_money</precondition>
+	<phrase_list>
+		<phrase id="0">
+			<text>st_imt_adv_open</text>
+			<action>imt_dialog.list_money</action>
+			<next>1</next>
+		</phrase>
+		<phrase id="1">
+			<text>st_imt_adv_go</text>
+			<next>21</next>
+			<next>22</next>
+			<next>23</next>
+			<next>24</next>
+			<next>25</next>
+			<next>11</next>
+			<next>12</next>
+			<next>13</next>
+			<next>14</next>
+			<next>15</next>
+			<next>9</next>
+		</phrase>
+		<phrase id="21">
+			<script_text>imt_dialog.debt_text_1</script_text>
+			<precondition>imt_dialog.debt_has_1</precondition>
+			<action>imt_dialog.debt_pay_1</action>
+			<next>40</next>
+		</phrase>
+		<phrase id="11">
+			<script_text>imt_dialog.adv_text_1</script_text>
+			<precondition>imt_dialog.adv_has_1</precondition>
+			<action>imt_dialog.adv_ask_1</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="22">
+			<script_text>imt_dialog.debt_text_2</script_text>
+			<precondition>imt_dialog.debt_has_2</precondition>
+			<action>imt_dialog.debt_pay_2</action>
+			<next>40</next>
+		</phrase>
+		<phrase id="12">
+			<script_text>imt_dialog.adv_text_2</script_text>
+			<precondition>imt_dialog.adv_has_2</precondition>
+			<action>imt_dialog.adv_ask_2</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="23">
+			<script_text>imt_dialog.debt_text_3</script_text>
+			<precondition>imt_dialog.debt_has_3</precondition>
+			<action>imt_dialog.debt_pay_3</action>
+			<next>40</next>
+		</phrase>
+		<phrase id="13">
+			<script_text>imt_dialog.adv_text_3</script_text>
+			<precondition>imt_dialog.adv_has_3</precondition>
+			<action>imt_dialog.adv_ask_3</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="24">
+			<script_text>imt_dialog.debt_text_4</script_text>
+			<precondition>imt_dialog.debt_has_4</precondition>
+			<action>imt_dialog.debt_pay_4</action>
+			<next>40</next>
+		</phrase>
+		<phrase id="14">
+			<script_text>imt_dialog.adv_text_4</script_text>
+			<precondition>imt_dialog.adv_has_4</precondition>
+			<action>imt_dialog.adv_ask_4</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="25">
+			<script_text>imt_dialog.debt_text_5</script_text>
+			<precondition>imt_dialog.debt_has_5</precondition>
+			<action>imt_dialog.debt_pay_5</action>
+			<next>40</next>
+		</phrase>
+		<phrase id="15">
+			<script_text>imt_dialog.adv_text_5</script_text>
+			<precondition>imt_dialog.adv_has_5</precondition>
+			<action>imt_dialog.adv_ask_5</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="9">
+			<text>st_imt_ask_never_mind</text>
+		</phrase>
+		<phrase id="30">
+			<script_text>imt_dialog.get_answer</script_text>
+			<next>31</next>
+			<next>32</next>
+			<next>33</next>
+		</phrase>
+		<phrase id="31">
+			<text>st_imt_adv_accept</text>
+			<precondition>imt_dialog.has_offer</precondition>
+			<action>imt_dialog.take_advance</action>
+			<next>40</next>
+		</phrase>
+		<phrase id="32">
+			<text>st_imt_adv_decline</text>
+			<precondition>imt_dialog.has_offer</precondition>
+		</phrase>
+		<phrase id="33">
+			<text>st_imt_bye</text>
+			<precondition>imt_dialog.no_offer</precondition>
+		</phrase>
+		<phrase id="40">
+			<script_text>imt_dialog.get_answer</script_text>
+			<next>41</next>
+		</phrase>
+		<phrase id="41">
+			<text>st_imt_bye</text>
+		</phrase>
+	</phrase_list>
+</dialog>

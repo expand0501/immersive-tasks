@@ -39,7 +39,7 @@
 		<text>Search circle radius (m)</text>
 	</string>
 	<string id="ui_mcm_imt_radius_desc">
-		<text>Immersive only. Higher = a bigger area to search.</text>
+		<text>Immersive only. Higher = a bigger area to search. The circle can be smaller near the edge of a map.</text>
 	</string>
 	<string id="ui_mcm_imt_scan_interval">
 		<text>Sighting interval (s)</text>
@@ -48,16 +48,16 @@
 		<text>Hardcore only, with an active bounty: how often, in real seconds, the mod checks whether a squad sees the target. Lower = fresher information, slightly more CPU load.</text>
 	</string>
 	<string id="ui_mcm_imt_rumour_min">
-		<text>Rumour: shortest delay (h)</text>
+		<text>Killed by others: shortest delay (h)</text>
 	</string>
 	<string id="ui_mcm_imt_rumour_min_desc">
-		<text>If someone else kills your target, a rumour about it reaches you later. This is the earliest it can come, in game hours after the death. Applies to deaths after the change.</text>
+		<text>If someone else kills your target, the client hears of it later and calls the job off: no pay, no penalty. This is the earliest moment, in game hours after the death. Until then you can still report the job. Applies to deaths after the change.</text>
 	</string>
 	<string id="ui_mcm_imt_rumour_max">
-		<text>Rumour: longest delay (h)</text>
+		<text>Killed by others: longest delay (h)</text>
 	</string>
 	<string id="ui_mcm_imt_rumour_max_desc">
-		<text>The latest a rumour can come, in game hours after the death. The moment is random between the two values. If this one is lower, the two are swapped.</text>
+		<text>The latest the client calls the job off, in game hours after the death. The moment is random between the two values. If this one is lower, the two are swapped.</text>
 	</string>
 	<string id="ui_mcm_imt_report_title">
 		<text>Reporting</text>
@@ -69,16 +69,43 @@
 		<text>Game hours after taking a task before the client believes that it is done. Earlier reports are refused without a penalty. The target's PDA is accepted at any time.</text>
 	</string>
 	<string id="ui_mcm_imt_remote_report">
-		<text>Report jobs from the PDA</text>
+		<text>Reports and advances from the PDA</text>
 	</string>
 	<string id="ui_mcm_imt_remote_report_desc">
-		<text>Lets you report bounties and location tasks from the PDA, without going to the client. Same rules: report timer, truth check, lie penalty. The target's PDA can't be handed over this way, so there is no bonus.</text>
+		<text>Needs PDA Expanded. Lets you report bounties and location tasks from the PDA, and ask for an advance or pay it back in its Contacts, without going to the client. The rules are the same. The target's PDA can't be handed over this way, so there is no bonus.</text>
 	</string>
 	<string id="ui_mcm_imt_pda_bonus">
 		<text>Bonus for the target's PDA (%)</text>
 	</string>
 	<string id="ui_mcm_imt_pda_bonus_desc">
 		<text>Extra money for handing over the target's PDA as proof, in % of the reward. Such a report is never checked. Not paid for reports from the PDA.</text>
+	</string>
+	<string id="ui_mcm_imt_advance_title">
+		<text>Advance payment</text>
+	</string>
+	<string id="ui_mcm_imt_advance">
+		<text>Advance payment</text>
+	</string>
+	<string id="ui_mcm_imt_advance_desc">
+		<text>You can ask the client of a bounty or location task for part of the pay up front. It costs a fee and sets a deadline. Off: no new advances; the ones you already took still have to be settled.</text>
+	</string>
+	<string id="ui_mcm_imt_advance_share">
+		<text>Size of the advance (%)</text>
+	</string>
+	<string id="ui_mcm_imt_advance_share_desc">
+		<text>Share of the job's lowest pay. The full share needs 1000 goodwill with the client's faction, below that you get half. Nothing below 0 goodwill, after a lie, or while another advance from that faction is open.</text>
+	</string>
+	<string id="ui_mcm_imt_advance_fee">
+		<text>Fee (%)</text>
+	</string>
+	<string id="ui_mcm_imt_advance_fee_desc">
+		<text>What an advance costs, in % of the advance. It is held back from your pay together with the advance, or paid when you return the money.</text>
+	</string>
+	<string id="ui_mcm_imt_advance_days">
+		<text>Deadline (game days)</text>
+	</string>
+	<string id="ui_mcm_imt_advance_days_desc">
+		<text>Time to finish a job after taking an advance. When it is over, or when you cancel the job, you have 24 game hours to pay the money back. After that it counts as a lie. Applies to new advances.</text>
 	</string>
 	<string id="ui_mcm_imt_lie_title">
 		<text>Lies</text>
@@ -105,7 +132,7 @@
 		<text>Angry clients</text>
 	</string>
 	<string id="ui_mcm_imt_angry_clients_desc">
-		<text>Needs the mod Contract on Your Head: a lie also brings you closer to a contract on your life. Without that mod it does nothing.</text>
+		<text>Needs the mod Contract on Your Head: a lie or an advance you never paid back also brings you closer to a contract on your life. Without that mod it does nothing.</text>
 	</string>
 	<string id="ui_mcm_imt_debug_title">
 		<text>Debug</text>
@@ -133,18 +160,6 @@
 	</string>
 	<string id="st_imt_client">
 		<text>Client</text>
-	</string>
-	<string id="st_imt_rumour_title">
-		<text>Rumours</text>
-	</string>
-	<string id="st_imt_rumour_1">
-		<text>They say someone got to $name before you. Nobody can say for sure.</text>
-	</string>
-	<string id="st_imt_rumour_2">
-		<text>A guy by the campfire swears that $name is dead. He also swears he saw a pink bloodsucker.</text>
-	</string>
-	<string id="st_imt_rumour_3">
-		<text>Talk is that $name ran out of luck. Could be just talk.</text>
 	</string>
 	<string id="st_imt_pda_name">
 		<text>Target's PDA</text>
@@ -261,6 +276,135 @@
 		<text>I paid for a corpse and got a liar. We'll settle this.</text>
 	</string>
 	<string id="st_imt_why_lied">
-		<text>Took pay for a job never done</text>
+		<text>Took money for a job never done</text>
+	</string>
+	<string id="st_imt_late_1">
+		<text>$name is dead, and it wasn't you. The job is off.</text>
+	</string>
+	<string id="st_imt_late_2">
+		<text>Someone got to $name before you. Forget the job.</text>
+	</string>
+	<string id="st_imt_late_3">
+		<text>I've just heard that $name is dead. Not your work, so there's nothing to pay for.</text>
+	</string>
+	<string id="st_imt_late_by_1">
+		<text>$name is dead. Not your work: $faction. The job is off.</text>
+	</string>
+	<string id="st_imt_late_by_2">
+		<text>You're too late, $name is already dead. They say who did it: $faction. Forget the job.</text>
+	</string>
+	<string id="st_imt_late_by_3">
+		<text>Someone beat you to $name. $faction, from what I hear. Not your kill, not your pay.</text>
+	</string>
+	<string id="st_imt_late_adv_1">
+		<text>Keep the advance, for your trouble.</text>
+	</string>
+	<string id="st_imt_late_adv_2">
+		<text>The advance is yours, it's not your fault.</text>
+	</string>
+	<string id="st_imt_late_adv_3">
+		<text>I don't want the advance back.</text>
+	</string>
+	<string id="st_imt_adv_status">
+		<text>Advance taken: $sum, $owed will be held back from the pay. Deadline: $time.</text>
+	</string>
+	<string id="st_imt_adv_status_demand">
+		<text>The deadline is over. Report the job or pay back $owed by $time.</text>
+	</string>
+	<string id="st_imt_adv_open">
+		<text>Let's talk about money.</text>
+	</string>
+	<string id="st_imt_adv_go">
+		<text>I'm listening.</text>
+	</string>
+	<string id="st_imt_adv_ask">
+		<text>'$title': I need part of the pay up front.</text>
+	</string>
+	<string id="st_imt_adv_pay">
+		<text>'$title': here's your money back, $owed.</text>
+	</string>
+	<string id="st_imt_adv_accept">
+		<text>Deal.</text>
+	</string>
+	<string id="st_imt_adv_decline">
+		<text>No, thanks. I'll wait for the full pay.</text>
+	</string>
+	<string id="st_imt_adv_offer_1">
+		<text>I can give you $sum now. Then I'll keep $owed of your pay, and the job has to be done by $time.</text>
+	</string>
+	<string id="st_imt_adv_offer_2">
+		<text>$sum, right away. It'll cost you $owed at the end. Be done by $time, or bring the money back.</text>
+	</string>
+	<string id="st_imt_adv_offer_3">
+		<text>All right, $sum. But nothing is free: minus $owed at the end, and I won't wait longer than $time.</text>
+	</string>
+	<string id="st_imt_adv_taken_1">
+		<text>Here. Don't let me down.</text>
+	</string>
+	<string id="st_imt_adv_taken_2">
+		<text>The money is yours. Now get to work.</text>
+	</string>
+	<string id="st_imt_adv_taken_3">
+		<text>Take it. And watch the time.</text>
+	</string>
+	<string id="st_imt_adv_no_goodwill">
+		<text>Money up front? For you? No. Finish the job first.</text>
+	</string>
+	<string id="st_imt_adv_no_lies">
+		<text>After what you did last time? You'll see money when the job is done.</text>
+	</string>
+	<string id="st_imt_adv_no_open">
+		<text>You already owe our people for another job. Settle that first.</text>
+	</string>
+	<string id="st_imt_adv_no_none">
+		<text>There's not enough money in this job to pay you up front.</text>
+	</string>
+	<string id="st_imt_adv_short">
+		<text>That's not all of it. I need $owed.</text>
+	</string>
+	<string id="st_imt_adv_returned_1">
+		<text>All there. We're even.</text>
+	</string>
+	<string id="st_imt_adv_returned_2">
+		<text>Good. I like people who pay their debts.</text>
+	</string>
+	<string id="st_imt_adv_returned_3">
+		<text>Fine. No hard feelings.</text>
+	</string>
+	<string id="st_imt_adv_late_1">
+		<text>Your time is up. Tell me that the job is done, or bring back $owed by $time.</text>
+	</string>
+	<string id="st_imt_adv_late_2">
+		<text>I've waited long enough. The job or the money: $owed, by $time.</text>
+	</string>
+	<string id="st_imt_adv_late_3">
+		<text>We had a deadline. I want to hear from you by $time, or see my $owed again.</text>
+	</string>
+	<string id="st_imt_adv_cancelled_1">
+		<text>Changed your mind? Your choice. But I want $owed back by $time.</text>
+	</string>
+	<string id="st_imt_adv_cancelled_2">
+		<text>No job, no advance. $owed, by $time.</text>
+	</string>
+	<string id="st_imt_adv_cancelled_3">
+		<text>Fine, I'll find someone else. You have until $time to return $owed.</text>
+	</string>
+	<string id="st_imt_adv_keep_1">
+		<text>I hear the matter is settled after all. Keep the advance, the job is closed.</text>
+	</string>
+	<string id="st_imt_adv_keep_2">
+		<text>The problem is gone, whoever took care of it. We're even.</text>
+	</string>
+	<string id="st_imt_adv_keep_3">
+		<text>It turned out well in the end. Forget the debt.</text>
+	</string>
+	<string id="st_imt_adv_default_1">
+		<text>No job and no money. I'll tell everybody what your word is worth.</text>
+	</string>
+	<string id="st_imt_adv_default_2">
+		<text>You took my money and disappeared. Don't ask us for favours again.</text>
+	</string>
+	<string id="st_imt_adv_default_3">
+		<text>The time is over. From now on you're a thief to me.</text>
 	</string>
 </string_table>

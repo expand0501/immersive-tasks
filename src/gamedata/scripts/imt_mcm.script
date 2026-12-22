@@ -2,16 +2,16 @@
 -- Immersive Tasks by Expand - MCM menu and settings
 -- One defaults table: the menu and the mod read the same values.
 --------------------------------------------------------------------------------
--- luacheck: globals imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
+-- luacheck: globals imt_advance imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
 
 MODE_CIRCLE, MODE_SEEN = 1, 2 -- difficulty: Immersive, Hardcore
 
 defaults = {
 	enabled       = true,
 	difficulty    = MODE_CIRCLE,
-	radius        = 125,  -- metres
-	scan_interval = 30,   -- real seconds
-	rumour_min    = 6,    -- game hours
+	radius        = 100,  -- metres
+	scan_interval = 15,   -- real seconds
+	rumour_min    = 1,    -- game hours
 	rumour_max    = 24,   -- game hours
 	report_timer  = 1,    -- game hours
 	check_max     = 24,   -- game hours
@@ -19,7 +19,11 @@ defaults = {
 	refuse_work   = true,
 	pda_bonus     = 25,   -- percent
 	remote_report = true, -- report from PDA Expanded's task list or Contacts
-	angry_clients = false,
+	advance       = true, -- part of the pay up front
+	advance_share = 40,   -- percent of the pay
+	advance_fee   = 20,   -- percent of the advance
+	advance_days  = 3,    -- game days to finish the job
+	angry_clients = true,
 	debug         = false,
 }
 
@@ -69,6 +73,12 @@ function on_mcm_load()
 			check("remote_report"),
 			track("report_timer", 0, 12, 1),
 			track("pda_bonus", 0, 100, 5),
+
+			title("advance_title"),
+			check("advance"),
+			track("advance_share", 10, 50, 5),
+			track("advance_fee", 0, 50, 5),
+			track("advance_days", 1, 7, 1),
 
 			title("lie_title"),
 			track("check_max", 6, 24, 1),

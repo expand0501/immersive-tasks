@@ -3,24 +3,28 @@
 Goal: kill tasks without exact markers or kill confirmation. The player searches with approximate information, reports the
 job to the giver, and may lie about it, at the risk of losing goodwill later.
 
-State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
+State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). 1.2.0 (2026-12-22) is built and committed, not published. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
 played it yet. Design: `docs\notes.md`.
 
 ## Decisions (Expand, 2026-12-17)
 
 - Covered: bounties and "clear the location" tasks, mutants included. Fetch, delivery, story and unknown tasks stay vanilla.
-- Difficulty **MCM**: Immersive = circle (125 m since 0.1.1, **MCM** 75-300); Hardcore = last point where a friendly or neutral squad saw
-  the target. Sighting scan approved: **MCM** 10-120 s, default 30, only Hardcore with an active bounty, spread over frames.
+- Difficulty **MCM**: Immersive = circle (default 100 m, **MCM** 75-300); Hardcore = last point where a friendly or neutral squad saw
+  the target. Sighting scan approved: **MCM** 10-120 s, default 15, only Hardcore with an active bounty, spread over frames.
+- The circle stays inside its level: moved first, then smaller for that task (Expand, 2026-12-22), at least half the radius (**fixed**, proposed).
 - The game never reveals that the target is dead.
-- Report accepted only after a timer (**MCM**, default 1 game hour since 0.1.1); before it, refusal without penalty. No map visit
+- Report accepted only after a timer (**MCM**, default 1 game hour); before it, refusal without penalty. No map visit
   check (Expand, 2026-12-18).
 - Reward is always paid; a bounty's truth is checked 6-24 game hours later (**MCM**). A target dead by then = no lie. Location tasks have no truth check, only the report timer (Expand, 2026-12-18).
 - Lie: -150 goodwill (**MCM** multiplier), +50 % per repeat (**fixed**), message by goodwill.
 - Target PDA = immediate trust and +25 % money (**MCM**). Location tasks: on the first squad leader that dies there, at the death,
   even before the place is clear (Expand, 2026-12-18). Mutant part as proof: after 0.1.
-- "Angry clients" (**MCM**, default off): heat in Contract on Your Head when installed; otherwise no effect. No own hit
+- "Angry clients" (**MCM**, default on): heat in Contract on Your Head when installed; otherwise no effect. No own hit
   squads. The reason on its contract PDA is patched by us.
-- Rumour after someone else's kill: two **MCM** sliders, shortest (6) and longest (24), each 1-24 game hours.
+- Someone else killed a bounty target (Expand, 2026-12-22): after a delay (two **MCM** sliders `rumour_min` 1, `rumour_max` 24 game hours) the giver calls the job off:
+  no pay, no penalty, an advance is kept. Until then it can be reported. Replaced the rumour. An earlier hit by the player or a companion = own kill. `docs\notes.md`, section 14.
+- Advance payment (Expand, 2026-12-22): **MCM** `advance` (on), `advance_share` 40 %, `advance_fee` 20 %, `advance_days` 3; 24 h to pay back (**fixed**), then it counts as a lie. Section 13.
+- A dead giver ends the task as cancelled, without a penalty (Expand, 2026-12-22).
 - The game's briefing message may name the landmark near the enemies of a location task; it stays (Expand, 2026-12-19).
 - Remote report from PDA Expanded (Expand, 2026-12-20; released in 1.1.0, offline tests only, not run in game): **MCM** `remote_report`, default On; same timer, pay, truth check and
   lie rules; no target-PDA bonus remotely; works with Better Tasklist alone (reports at once) or with Contacts (conversation). `docs\notes.md`, section 12.
@@ -28,7 +32,7 @@ played it yet. Design: `docs\notes.md`.
 
 ## Files (`src\gamedata`)
 
-- `scripts\imt_core.script`: records, wrappers of the task functions, truth check, sightings, save data. `imt_map`: markers,
+- `scripts\imt_core.script`: records, wrappers of the task functions, truth check, sightings, save data. `imt_advance`: advance, deadline, debts. `imt_map`: markers,
   circle size. `imt_rules`: formulas (offline tests in `tests\unit`). `imt_dialog`, `imt_mcm`, `modxml_imt` (map spots, dialogs).
 - `textures\ui\imt_circle.dds`: made by `tools\make_circle.py`.
 
@@ -40,13 +44,15 @@ played it yet. Design: `docs\notes.md`.
 ## Related installed mods
 
 - 463- Tasks QoL Pack - Serious: replaces `tasks_bounty.script` and `tasks_assault.script`; we wrap its functions at runtime.
-- PDA Expanded (ours, 2.6.3+): its task list calls `imt_core.task_info(task_id)`; since the remote report (not released) also `remote_mode`, `report_remote`, `announce`; keep these names. `answer_text` is shared with `imt_dialog`.
+- PDA Expanded (ours, 2.6.3+): its task list calls `imt_core.task_info(task_id)`; since the remote report (not released) also `remote_mode`, `report_remote`, `announce`; keep these names. Contacts also calls `imt_advance.remote_mode`, `remote_debts`, `ask_line`, `offer_text`, `take`, `pay_line`, `pay` and shows the strings `st_imt_adv_open`, `_go`, `_accept`, `_decline`, `st_imt_ask_never_mind`. `answer_text` is shared with `imt_dialog`.
 - active-task-ui-enhancements: shows a "return" state from the task stage.
 - 477- Tasks Guide Spot, 293- / 478- PDA Taskboard, dynamic-task-givers-demise: use task targets, stages or givers.
 
 ## Open items
 
-- Untested: real map change, removing the mod, mutant locations (test setup fails), profile `G.A.M.M.A`. 0.1.1 in `src` (circle 125 m), not built.
+- 1.2.0: advance, called-off bounties, dead givers: offline tests only. New scenario `advance`, changed `rumour` (suite `imt`): not run. The Contacts side is in PDA Expanded 2.10.0.
+- Circle fitting (2026-12-22) (1.2.0) was not run in game: look at a circle at the Rostok / Bar border, and at a save with a cut one.
+- Untested: real map change, removing the mod, mutant locations (test setup fails), profile `G.A.M.M.A`.
 - Reviews 2 and 4 (`docs\reviews\2026-12-18-code-review.md`, `-4.md`): fixes in `src` 0.1.1, not run in game. New scenarios
   `new_giver`, `dead_time`, `zone_pda`. Review 5 (`-5.md`): fixed in `src`, not run in game. Review 8 (`2026-12-19-code-review-8.md`): findings 1-3 fixed in `src` (squad freed when replaced, companions skip sightings, nil place), offline tests only. Review 7
   (`2026-12-19-code-review-7.md`): findings 2, 4 and 5 fixed, not run in game. Review 9

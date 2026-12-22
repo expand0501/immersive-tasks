@@ -55,6 +55,47 @@ T.test("the circle holds the target, which is never in its centre", function()
 	end
 end)
 
+local LEVEL = { x1 = -200, z1 = -400, x2 = 200, z2 = 400 }
+
+T.test("the circle stays inside the level and holds the target", function()
+	math.randomseed(2)
+	for _ = 1, 5000 do
+		local full = 75 + math.random() * 225
+		local x, z = -190 + math.random() * 380, -390 + math.random() * 780
+		local cx, cz, r = R.place_circle(x, z, full, LEVEL, math.random)
+		local d = R.distance_2d(cx, cz, x, z)
+		T.ok(d <= r * 0.9001, "distance " .. d .. " radius " .. r)
+		T.ok(r <= full and r >= full * 0.4999, "radius " .. r .. " of " .. full)
+		-- cut only when it is already as small as allowed
+		T.ok(R.circle_fits(cx, cz, r * 0.9999, LEVEL) or r < full * 0.5001, "cut at " .. x .. " " .. z .. " radius " .. r)
+	end
+end)
+
+T.test("circle: full size far from the border and beside one, smaller in a corner, cut only at the very edge", function()
+	math.randomseed(3)
+	local function place(x, z, full)
+		local cx, cz, r = R.place_circle(x, z, full, LEVEL, math.random)
+		return r / full, R.circle_fits(cx, cz, r * 0.9999, LEVEL)
+	end
+	for _ = 1, 200 do
+		local share, fits = place(0, 0, 125)
+		T.ok(share == 1 and fits)
+		share, fits = place(-180, 0, 125)
+		T.ok(share == 1 and fits, "20 m from one border")
+		share, fits = place(-170, -370, 125)
+		T.ok(share < 1 and fits, "30 m from two borders")
+		share, fits = place(0, 0, 300)
+		T.ok(share < 1 and fits, "wider than the level")
+		share, fits = place(-200, -400, 125)
+		T.ok(math.abs(share - 0.5) < 1e-6 and not fits, "in the corner itself")
+	end
+end)
+
+T.test("circle: unknown borders keep the full radius", function()
+	local _, _, r = R.place_circle(10, 20, 125, nil, math.random)
+	T.eq(r, 125)
+end)
+
 T.test("drawn circle: never smaller than asked, at most 4 % bigger", function()
 	for size = 8, 500, 0.37 do
 		local got = R.ladder_size(R.ladder_index(size))
@@ -62,6 +103,35 @@ T.test("drawn circle: never smaller than asked, at most 4 % bigger", function()
 	end
 	T.eq(R.ladder_index(1), 1)
 	T.eq(R.ladder_index(1e6), R.LADDER_COUNT)
+end)
+
+T.test("lowest pay: rounding, economy factor, branches, nothing to read", function()
+	T.eq(R.lowest_pay("%=reward_random_money(7000:8000) =reward_stash(true)%", 1), 7000)
+	T.eq(R.lowest_pay("%=reward_random_money(7000:8000)%", 0.51), 3600)
+	T.eq(R.lowest_pay("%=reward_money(7000)%", 0.5), 3500)
+	T.eq(R.lowest_pay("{+a} %=reward_random_money(9000:9500)%, %=reward_random_money(4000:5000)%", 1), 4000)
+	T.eq(R.lowest_pay("{+a} %=reward_money(500)%, %+b%", 1), 500)
+	T.eq(R.lowest_pay("%=reward_stash(true)%", 1), 0)
+	T.eq(R.lowest_pay(nil, 1), 0)
+end)
+
+T.test("advance: full share for a friend, half for a neutral, nothing below 0", function()
+	local function both(...) return table.concat({ R.advance(...) }, "/") end
+	T.eq(both(8000, 1000, 40, 20), "3200/640")
+	T.eq(both(8000, 999, 40, 20), "1600/320")
+	T.eq(both(8000, 0, 40, 0), "1600/0")
+	T.eq(both(8000, -1, 40, 20), "0/0")
+	T.eq(both(100, 0, 40, 20), "0/0")
+	local sum, fee = R.advance(8000, 5000, 50, 50)
+	T.ok(sum + fee < 8000, "always less than the pay")
+end)
+
+T.test("date of a game hour", function()
+	T.eq(R.date_text(0), "01.01, 00:00")
+	T.eq(R.date_text(59 * 24 + 5.5), "29.02, 05:30")
+	T.eq(R.date_text(366 * 24), "01.01, 00:00")
+	T.eq(R.date_text((366 + 59) * 24), "01.03, 00:00")
+	T.eq(R.date_text(23.9999), "02.01, 00:00")
 end)
 
 return T.run()
