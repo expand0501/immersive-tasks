@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+The "not your fault" rule was run in game by autotest; the reward rule has offline unit tests only.
+
+- New: a task of any kind that fails through nobody's fault costs no goodwill or reputation (Dynamic Task Givers Demise Remake, now built in). MCM switch, on by default. Such a failure of a task with an advance also leaves you the advance.
+- New: a task reward changes only the paying faction's goodwill (same effect as No Good Deed Goes Punished Remake by Garbus). MCM switch, on by default.
+- Disable Dynamic Task Givers Demise (and its Remake) and No Good Deed Goes Punished Remake.
+
 ## 1.2.1
 
 Not tested in game (offline unit tests only).

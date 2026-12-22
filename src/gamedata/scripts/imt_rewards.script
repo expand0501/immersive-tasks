@@ -1,0 +1,21 @@
+-- Immersive Tasks by Expand - task rewards change only the paying faction's goodwill (MCM "no_side_goodwill")
+-- Same effect as No Good Deed Goes Punished Remake by Garbus.
+-- GAMMA's effect also takes goodwill from a random enemy of that faction and gives some to a random friend of it.
+-- luacheck: globals imt_mcm xr_effects game_relations dialogs_mlr
+
+function on_game_start()
+	local orig = xr_effects.inc_faction_goodwill_to_actor
+	if not orig then
+		printf("[IMT] ! xr_effects.inc_faction_goodwill_to_actor not found, rewards stay as they are")
+		return
+	end
+	xr_effects.inc_faction_goodwill_to_actor = function(actor, npc, p, ...)
+		local community, delta = p and p[1], p and tonumber(p[2])
+		if not (imt_mcm.cfg.no_side_goodwill and actor and community and delta) then
+			return orig(actor, npc, p, ...)
+		end
+		-- The original has no switch for its side changes, so only its main change and message are done here.
+		game_relations.change_factions_community_num(community, actor:id(), delta)
+		if p[3] then dialogs_mlr.show_goodwill_change_message(community, nil, nil, delta > 0) end
+	end
+end

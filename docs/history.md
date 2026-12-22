@@ -47,3 +47,21 @@ Expand. Profile `Claude Test`, save `claude_test`, `Anomaly QUARK`, live link, s
   the game's own status function (wrapped), so this is a test-setup limit (inference), not a mod bug shown.
 
 Untested: a real map change, removing the mod, mutant locations, circle at other zooms for 125 m, profile `G.A.M.M.A`.
+
+## 1.3.0 (unreleased): goodwill rules, first run of the 1.2.0 scenarios (2026-12-22)
+
+Run automatically, not tested by Expand. Profile `Claude Test` (with `998- No Good Deed Goes Punished Remake` enabled),
+save `claude_test`, `Anomaly QUARK`, live link, suite `imt`.
+
+| Run | Result |
+|---|---|
+| 20261222-195950 | stalled (test bug: no AI node for the target; runner fixed) |
+| 20261222-202051 | PASS: `basics`, `kill`, `pda`, `late_kill`, `rumour`, `new_giver`, `disabled`, `lie`, `saveload`; FAIL: `advance`, `blameless` |
+| 20261222-202936 | PASS: `advance` (Yellow Stash Chance roll set to 0); `blameless`: 4 checks PASS, `on_log` FAIL (test bug: line written before the runner's mark; fixed, not rerun) |
+
+- `advance` FAIL: no pay and nothing held back. Inference: Yellow Stash Chance turned the pay into a yellow stash; then the
+  advance stays with the player.
+- `blameless`, verified: switch off, the failed task cost `stalker` goodwill; on, none lost and the log shows
+  `cancelled without penalty: task_giver_alive(...) is false`.
+  Unknown: why the game judged the spawned giver dead; removing the target (the intended cause) did not remove it.
+- Not run: `rewards`, `hardcore`, `zone`, `zone_pda`, `mutant_zone`, `dead_time`, `talk`, `dialog`, `circle`.

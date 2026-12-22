@@ -3,7 +3,7 @@
 Goal: kill tasks without exact markers or kill confirmation. The player searches with approximate information, reports the
 job to the giver, and may lie about it, at the risk of losing goodwill later.
 
-State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). 1.2.1 (2026-12-22) is built and committed, not published. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
+State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). 1.2.1 is published (2026-12-22). All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
 played it yet. Design: `docs\notes.md`.
 
 ## Decisions (Expand, 2026-12-17)
@@ -30,27 +30,32 @@ played it yet. Design: `docs\notes.md`.
   lie rules; no target-PDA bonus remotely; works with Better Tasklist alone (reports at once) or with Contacts (conversation). `docs\notes.md`, section 12.
 - Full rules per switch state, and values still marked "proposed": `docs\notes.md`.
 
+- Goodwill rules for tasks of any kind (Expand, 2026-12-22), 1.3.0 in `src`, not released; each has its own **MCM** switch (on), independent of `enabled`:
+  `blameless_free` (no loss for a failure through nobody's fault; on a covered task no advance debt, `tsk.imt_blameless`) and `no_side_goodwill` (a reward changes only the paying faction).
+  The standalone Dynamic Task Givers Demise Remake is retired into this mod.
+
 ## Files (`src\gamedata`)
 
 - `scripts\imt_core.script`: records, wrappers of the task functions, truth check, sightings, save data. `imt_advance`: advance, deadline, debts. `imt_map`: markers,
   circle size. `imt_rules`: formulas (offline tests in `tests\unit`). `imt_dialog`, `imt_mcm`, `modxml_imt` (map spots, dialogs).
+- `zzz_dynamic_task_givers_demise` (blameless failures; keeps the original mod's file name to override it; rules in the tables at its top), `imt_rewards` (side goodwill).
 - `textures\ui\imt_circle.dds`: made by `tools\make_circle.py`.
 
 ## Dependencies and conflicts
 
 - No required mods. Optional: Contract on Your Head (0.12.0 beta checked).
-- Incompatible: Bounty Task Rework, Fair Autocomplete Tasks.
+- Incompatible: Bounty Task Rework, Fair Autocomplete Tasks. Built in, disable: Dynamic Task Givers Demise (and our Remake), No Good Deed Goes Punished Remake.
 
 ## Related installed mods
 
 - 463- Tasks QoL Pack - Serious: replaces `tasks_bounty.script` and `tasks_assault.script`; we wrap its functions at runtime.
 - PDA Expanded (ours, 2.6.3+): its task list calls `imt_core.task_info(task_id)`; since the remote report (not released) also `remote_mode`, `report_remote`, `announce`; keep these names. Contacts also calls `imt_advance.remote_mode`, `remote_debts`, `ask_line`, `offer_text`, `take`, `pay_line`, `pay` and shows the strings `st_imt_adv_open`, `_go`, `_accept`, `_decline`, `st_imt_ask_never_mind`. `answer_text` is shared with `imt_dialog`.
 - active-task-ui-enhancements: shows a "return" state from the task stage.
-- 477- Tasks Guide Spot, 293- / 478- PDA Taskboard, dynamic-task-givers-demise: use task targets, stages or givers.
+- 477- Tasks Guide Spot, 293- / 478- PDA Taskboard, Job to Done - Redone: use task targets, stages or givers.
 
 ## Open items
 
-- 1.2.0: advance, called-off bounties, dead givers: offline tests only. New scenario `advance`, changed `rumour` (suite `imt`): not run. The Contacts side is in PDA Expanded 2.10.0.
+- 1.2.0: `advance` and `rumour` pass in game (2026-12-22, `docs\history.md`); dead givers offline tests only. The Contacts side is in PDA Expanded 2.10.0.
 - Circle fitting (2026-12-22) (1.2.0) was not run in game: look at a circle at the Rostok / Bar border, and at a save with a cut one.
 - Untested: real map change, removing the mod, mutant locations (test setup fails), profile `G.A.M.M.A`.
 - Reviews 2 and 4 (`docs\reviews\2026-12-18-code-review.md`, `-4.md`): fixes in `src` 0.1.1, not run in game. New scenarios
@@ -63,6 +68,9 @@ played it yet. Design: `docs\notes.md`.
 - Confirm the "proposed" values with Expand.
 - Contract on Your Head 0.12.0 beta is installed in `Claude Test`: heat and reason pass the suite; its PDA page was not looked at.
 - GitHub repository: not created (needs Expand's OK, public or private).
+
+- `blameless` seen in game 2026-12-22 (`docs\history.md`); `rewards` not run (needs No Good Deed disabled). Yellow Stash Chance can replace a covered job's pay, then the advance is not taken back (inference). Not covered: Duty in the North "broken signal" fails by script when its NPC dies.
+- Name the original Dynamic Task Givers Demise author in the readmes.
 
 ## More detail
 

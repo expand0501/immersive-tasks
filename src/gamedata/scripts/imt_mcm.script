@@ -24,6 +24,8 @@ defaults = {
 	advance_fee   = 20,   -- percent of the advance
 	advance_days  = 3,    -- game days to finish the job
 	angry_clients = true,
+	blameless_free   = true, -- no goodwill loss for a task that failed through nobody's fault
+	no_side_goodwill = true, -- a reward changes only the paying faction's goodwill
 	debug         = false,
 }
 
@@ -85,6 +87,10 @@ function on_mcm_load()
 			track("goodwill_mult", 0, 3, 0.25, 2),
 			check("refuse_work"),
 			check("angry_clients"),
+
+			title("goodwill_title"),
+			check("blameless_free"),
+			check("no_side_goodwill"),
 
 			title("debug_title"),
 			check("debug"),

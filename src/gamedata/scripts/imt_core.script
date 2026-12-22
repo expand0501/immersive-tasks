@@ -538,7 +538,7 @@ local function before_fail(rec)
 	local tsk = task_manager.get_task_manager().task_info[rec.id]
 	if not tsk then return end
 	if not (rec.closed or giver_gone(rec)) then
-		if rec.adv and tsk.cancelled_by_actor then imt_advance.open_debt(rec) end
+		if rec.adv and tsk.cancelled_by_actor and not tsk.imt_blameless then imt_advance.open_debt(rec) end
 		return
 	end
 	-- Nobody's fault, or punished by us: runs on_fail's cleanup (the giver can offer work again) without its goodwill loss.

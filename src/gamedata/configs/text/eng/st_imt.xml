@@ -407,4 +407,19 @@
 	<string id="st_imt_adv_default_3">
 		<text>The time is over. From now on you're a thief to me.</text>
 	</string>
+	<string id="ui_mcm_imt_goodwill_title">
+		<text>Goodwill</text>
+	</string>
+	<string id="ui_mcm_imt_blameless_free">
+		<text>No loss for failures not your fault</text>
+	</string>
+	<string id="ui_mcm_imt_blameless_free_desc">
+		<text>A task of any kind that fails through nobody's fault costs no goodwill or reputation: the giver died, the quest item or receiver is gone, the location is closed. Your own failures and cancelled tasks keep their price. Works even with Immersive Tasks switched off.</text>
+	</string>
+	<string id="ui_mcm_imt_no_side_goodwill">
+		<text>No side goodwill on rewards</text>
+	</string>
+	<string id="ui_mcm_imt_no_side_goodwill_desc">
+		<text>A task reward changes only the paying faction's goodwill: its enemy loses you nothing and its friend gains nothing. Off: as in GAMMA. Works even with Immersive Tasks switched off.</text>
+	</string>
 </string_table>

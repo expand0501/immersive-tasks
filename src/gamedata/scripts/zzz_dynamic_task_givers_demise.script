@@ -1,0 +1,242 @@
+-- Immersive Tasks by Expand - tasks that fail through nobody's fault (MCM "blameless_free")
+-- Remake of Dynamic Task Givers Demise 0.1.0 (with its author's permission).
+-- Same file name as that mod on purpose: this one replaces it, the two never run together.
+--
+-- A task that fails through nobody's fault is ended as cancelled, without its goodwill and reputation loss.
+-- Two ways to fail are looked at:
+--   1. a condlist of the task: `{!task_giver_alive(x)} fail` and the other checks in WORLD_CHECKS / WORLD_INFOS;
+--   2. a status functor that returns "fail" from Lua: WORLD_FAILS says for each one when that was the world's doing.
+-- Everything else keeps its price: failures of the player, scripted failures (forced_status) and abandoned tasks.
+--
+-- How: task_manager.task_callback runs on_cancel instead of on_fail when cancelled_by_actor is set, so the
+-- wrapper of CRandomTask.task_fail sets that flag and an on_cancel made of the task's own effects.
+
+-- luacheck: globals imt_core imt_mcm
+
+local LOG_TAG = "[IMT]"
+
+-- Conditions that fail a task when they are false.
+local WORLD_CHECKS = {
+	task_giver_alive = true,
+	is_alive         = true, -- a named NPC: the giver or the receiver (New Tasks)
+	sim_avail        = true, -- the target location is closed for the simulation (Sidorovich, Griffin)
+}
+
+-- Info portions that fail a task when they are set. No storyline deaths here: those are plot.
+local WORLD_INFOS = {
+	esc_2_12_stalker_fanat_death = true, -- Fanatic, the giver of both tasks that check it
+}
+
+-- Effects that cost goodwill or reputation.
+local PENALTY_EFFECTS = {
+	fail_task_dec_goodwill        = true,
+	dec_goodwill                  = true,
+	dec_goodwill_by_tasker_id     = true,
+	dec_goodwill_by_tasker_comm   = true,
+	dec_faction_goodwill          = true,
+	dec_faction_goodwill_to_actor = true,
+	decrease_rep                  = true,
+}
+
+-- Kinds in parsed condlists: { name, kind, params } (xr_logic.extract_conditions)
+local KIND_INFO     = 1 -- +info
+local KIND_CALL     = 3 -- =func(params)
+local KIND_NEG_CALL = 4 -- !func(params)
+
+---------------------------------------------------------------------------------
+-- Failures from status functors
+---------------------------------------------------------------------------------
+
+-- NPCs killed by the player: id -> time. The functors notice a death within a second, so old entries mean nothing.
+local killed_by_actor = {}
+local KILL_MEMORY = 60000 -- ms
+
+local function npc_on_death_callback(npc, who)
+	if npc and who and who:id() == AC_ID then
+		killed_by_actor[npc:id()] = time_global()
+	end
+end
+
+local function killed_by_player(id)
+	local t = killed_by_actor[id]
+	return t ~= nil and time_global() - t < KILL_MEMORY
+end
+
+local function saved_data(task_id)
+	return db.actor and load_var(db.actor, task_id)
+end
+
+-- status functor -> function(task, task_id): why the failure is nobody's fault, or nil when it is the player's.
+-- Called right after the functor returned "fail".
+local WORLD_FAILS = {
+	-- New Tasks, artefact in a stalker's bag. Stage 0: the player never had the container.
+	intercept_artifact_task_status_functor = function(task)
+		return task.stage == 0 and "the artefact is gone before the player had it" or nil
+	end,
+
+	-- The location is closed, or no enemy faction is left: the only ways these two fail.
+	assault_task_status_functor = function() return "the target location is not available" end,
+	dominance_task_status_functor = function() return "no targets are left" end,
+
+	-- The giver or the target is gone. A dead target completes the task, whoever killed it.
+	bounty_task = function() return "the giver or the target is gone" end,
+
+	-- The receiver is dead or gone. A lost package, or a receiver killed by the player, is not the world's fault.
+	delivery_task = function(_, task_id)
+		local var = saved_data(task_id)
+		local id = var and var.target_id
+		if not id then return end
+		local se = alife_object(id)
+		if se and IsStalker(nil, se:clsid()) and se:alive() then return end
+		if killed_by_player(id) then return end
+		return "the receiver is dead or gone"
+	end,
+
+	-- The spy is gone or died while the player was away. Losing them nearby is a failed rescue.
+	spy_task_status_functor = function(_, task_id)
+		local var = saved_data(task_id)
+		local id = var and var.spy_id
+		if id and level.object_by_id(id) then return end
+		return "the agent is gone"
+	end,
+
+	-- The anomaly to measure is gone. Otherwise the player lost the device.
+	measure_task = function(_, task_id)
+		local var = saved_data(task_id)
+		if not var or (var.target_id and alife_object(var.target_id)) then return end
+		return "the anomaly is gone"
+	end,
+}
+
+local function wrap_status_functor(name, reason_of)
+	local orig = task_status_functor[name]
+	if not orig then return end -- the mod that adds it is not installed
+	task_status_functor[name] = function(task, task_id, ...)
+		local result = orig(task, task_id, ...)
+		if task then
+			task.dtgd_reason = result == "fail" and reason_of(task, task_id) or nil
+		end
+		return result
+	end
+end
+
+---------------------------------------------------------------------------------
+-- Failures from condlists
+---------------------------------------------------------------------------------
+
+-- Only reads: xr_logic.parse_condlist shares one table between tasks with the same text.
+local function charges_penalty(condlist)
+	for _, entry in ipairs(condlist) do
+		for _, effect in ipairs(entry[3] or {}) do
+			if effect[2] == KIND_CALL and PENALTY_EFFECTS[effect[1]] then return true end
+		end
+	end
+	return false
+end
+
+-- The conditions are free of side effects; pick_section_from_condlist would run the condlist's effects again.
+local function condlist_reason(task)
+	for _, condlist in pairs(task.condlist or {}) do
+		for _, entry in ipairs(condlist) do
+			if entry[1] == "fail" then
+				for _, cond in ipairs(entry[2] or {}) do
+					local name, kind, params = cond[1], cond[2], cond[3]
+					if kind == KIND_NEG_CALL and WORLD_CHECKS[name] and type(params) == "table" then
+						local check = xr_conditions[name]
+						if check and check(db.actor, db.actor, params) == false then
+							return name .. "(" .. tostring(params[1]) .. ") is false"
+						end
+					elseif kind == KIND_INFO and WORLD_INFOS[name] and has_alife_info(name) then
+						return name
+					end
+				end
+			end
+		end
+	end
+end
+
+---------------------------------------------------------------------------------
+-- What runs instead of on_fail
+---------------------------------------------------------------------------------
+
+-- Copy without the penalties; the rest keeps its order (smarts to unlock, squads to remove, the giver to free).
+local function without_penalties(condlist)
+	local out = {}
+	for i, entry in ipairs(condlist) do
+		local effects = {}
+		for _, effect in ipairs(entry[3] or {}) do
+			if not (effect[2] == KIND_CALL and PENALTY_EFFECTS[effect[1]]) then
+				effects[#effects + 1] = effect
+			end
+		end
+		out[i] = { entry[1], entry[2], effects }
+	end
+	return out
+end
+
+local function effect_key(effect)
+	local parts = { effect[1], tostring(effect[2]) }
+	if type(effect[3]) == "table" then
+		for _, p in ipairs(effect[3]) do parts[#parts + 1] = tostring(p) end
+	end
+	return table.concat(parts, ":")
+end
+
+local function is_plain(condlist)
+	return #condlist == 1 and (condlist[1][2] == nil or #condlist[1][2] == 0)
+end
+
+-- The task's own on_cancel first, then the cleanup only its on_fail has. Without that the delivery tasks keep
+-- "<task>_quest_item_received": the next package is never handed over and that task fails at once.
+local function build_on_cancel(task)
+	local fail = without_penalties(task.on_fail)
+	if not task.on_cancel then return fail end
+	local own = without_penalties(task.on_cancel)
+	if not (is_plain(own) and is_plain(fail)) then return own end
+	local effects, seen = own[1][3], {}
+	for _, effect in ipairs(effects) do seen[effect_key(effect)] = true end
+	for _, effect in ipairs(fail[1][3]) do
+		if not seen[effect_key(effect)] then effects[#effects + 1] = effect end
+	end
+	return own
+end
+
+---------------------------------------------------------------------------------
+-- The wrapper
+---------------------------------------------------------------------------------
+
+local function wrap_task_fail()
+	local orig = task_manager.CRandomTask.task_fail
+	task_manager.CRandomTask.task_fail = function(self, task_id, ...)
+		local task = self.task_info[task_id]
+		local forced = task and task.forced_status -- the original clears it
+		local failing = orig(self, task_id, ...)
+		if not (failing and task) or forced or task.cancelled_by_actor then return failing end
+		if not imt_mcm.cfg.blameless_free then return failing end
+		if not (task.on_fail and charges_penalty(task.on_fail)) then return failing end
+
+		-- A covered task's status "fail" never reaches the engine (imt_core), so a reason noted there is stale.
+		local covered = imt_core.get_state().tasks[task_id]
+		local reason = not covered and task.dtgd_reason or condlist_reason(task)
+		if reason then
+			task.on_cancel = build_on_cancel(task)
+			task.cancelled_by_actor = true
+			task.imt_blameless = true -- not the player's cancel: no advance to pay back (imt_core)
+			printf("%s %s cancelled without penalty: %s", LOG_TAG, task_id, reason)
+		end
+		return failing
+	end
+end
+
+function on_game_start()
+	if not (task_manager and task_manager.CRandomTask and task_manager.CRandomTask.task_fail and task_status_functor) then
+		printf("%s ! task manager not found, failed tasks keep their price", LOG_TAG)
+		return
+	end
+	-- Here and not at file load, so that the wrappers sit on top of the other mods' versions.
+	for name, reason_of in pairs(WORLD_FAILS) do
+		wrap_status_functor(name, reason_of)
+	end
+	wrap_task_fail()
+	RegisterScriptCallback("npc_on_death_callback", npc_on_death_callback)
+end

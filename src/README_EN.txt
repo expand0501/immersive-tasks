@@ -1,4 +1,4 @@
-Immersive Tasks 1.2.1 by Expand
+Immersive Tasks 1.3.0 by Expand
 
 Bounties and "clear the location" tasks no longer show you the exact target and no longer tell you that it is done.
 You get a search area, look for the target yourself, return to the client and report the job. You can also lie. The
@@ -21,7 +21,12 @@ HOW IT WORKS
   pay, or return the money. If you cancel the job, you also have 24 game hours to return it. Otherwise it counts as a lie.
   If the client is dead or somebody else did the job, you keep the money.
 - If the client dies, the job is cancelled without a penalty.
-- Fetch, delivery and story tasks are unchanged.
+- Fetch, delivery and story tasks work as before, apart from the two goodwill rules below.
+
+GOODWILL (any task, each has its own MCM switch, on by default)
+- A task that fails through nobody's fault costs no goodwill or reputation: the giver died, the quest item or the
+  receiver is gone, the location is closed. Your own failures and cancelled tasks keep their price.
+- A task reward changes only the paying faction's goodwill, not that of its enemies and friends.
 
 SETTINGS
 MCM > Immersive Tasks: difficulty, circle size, how soon the client hears of a target killed by others (1-24 game hours), advance (size, fee, deadline), report timer,
@@ -35,6 +40,10 @@ First finish or cancel your bounties and "clear the location" tasks, save, then 
 
 INCOMPATIBLE
 Disable these, they change the same tasks: Bounty Task Rework, Fair Autocomplete Tasks.
+Disable these, they are built in now: Dynamic Task Givers Demise (also the Remake), No Good Deed Goes Punished Remake.
 
 OPTIONAL
 Contract on Your Head: with "Angry clients" switched on in MCM, a lie or an unpaid advance also raises that faction's heat.
+
+CREDITS
+Dynamic Task Givers Demise (remade with its author's permission). No Good Deed Goes Punished Remake by Garbus (idea).

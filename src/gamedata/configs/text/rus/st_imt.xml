@@ -407,4 +407,19 @@
 	<string id="st_imt_adv_default_3">
 		<text>Время вышло. Теперь ты для меня вор.</text>
 	</string>
+	<string id="ui_mcm_imt_goodwill_title">
+		<text>Репутация</text>
+	</string>
+	<string id="ui_mcm_imt_blameless_free">
+		<text>Без штрафа не по вашей вине</text>
+	</string>
+	<string id="ui_mcm_imt_blameless_free_desc">
+		<text>Любое задание, проваленное не по вашей вине, не отнимает репутацию: заказчик погиб, предмет или получатель пропал, место закрыто. Ваши собственные провалы и отмененные задания стоят как прежде. Работает и при выключенных Immersive Tasks.</text>
+	</string>
+	<string id="ui_mcm_imt_no_side_goodwill">
+		<text>Без побочной репутации за награду</text>
+	</string>
+	<string id="ui_mcm_imt_no_side_goodwill_desc">
+		<text>Награда за задание меняет репутацию только у платящей группировки: у ее врага вы ничего не теряете, у друга ничего не получаете. Выкл.: как в GAMMA. Работает и при выключенных Immersive Tasks.</text>
+	</string>
 </string_table>
