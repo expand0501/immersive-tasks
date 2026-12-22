@@ -3,7 +3,7 @@
 Goal: kill tasks without exact markers or kill confirmation. The player searches with approximate information, reports the
 job to the giver, and may lie about it, at the risk of losing goodwill later.
 
-State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). 1.2.0 (2026-12-22) is built and committed, not published. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
+State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). 1.2.1 (2026-12-22) is built and committed, not published. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
 played it yet. Design: `docs\notes.md`.
 
 ## Decisions (Expand, 2026-12-17)
@@ -23,7 +23,7 @@ played it yet. Design: `docs\notes.md`.
   squads. The reason on its contract PDA is patched by us.
 - Someone else killed a bounty target (Expand, 2026-12-22): after a delay (two **MCM** sliders `rumour_min` 1, `rumour_max` 24 game hours) the giver calls the job off:
   no pay, no penalty, an advance is kept. Until then it can be reported. Replaced the rumour. An earlier hit by the player or a companion = own kill. `docs\notes.md`, section 14.
-- Advance payment (Expand, 2026-12-22): **MCM** `advance` (on), `advance_share` 40 %, `advance_fee` 20 %, `advance_days` 3; 24 h to pay back (**fixed**), then it counts as a lie. Section 13.
+- Advance payment (Expand, 2026-12-22): **MCM** `advance` (on), `advance_share` 40 %, `advance_fee` 20 %, `advance_days` 3; at the deadline the giver asks if the job is done, then 24 h to report or pay back (**fixed**), then it counts as a lie. Section 13.
 - A dead giver ends the task as cancelled, without a penalty (Expand, 2026-12-22).
 - The game's briefing message may name the landmark near the enemies of a location task; it stays (Expand, 2026-12-19).
 - Remote report from PDA Expanded (Expand, 2026-12-20; released in 1.1.0, offline tests only, not run in game): **MCM** `remote_report`, default On; same timer, pay, truth check and

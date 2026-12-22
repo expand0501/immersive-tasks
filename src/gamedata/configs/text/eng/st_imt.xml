@@ -105,7 +105,7 @@
 		<text>Deadline (game days)</text>
 	</string>
 	<string id="ui_mcm_imt_advance_days_desc">
-		<text>Time to finish a job after taking an advance. When it is over, or when you cancel the job, you have 24 game hours to pay the money back. After that it counts as a lie. Applies to new advances.</text>
+		<text>Time to finish a job after taking an advance. When it is over, the client asks if the job is done: you have 24 game hours to report it or pay the money back, also after you cancel the job. After that the job is closed, and an undone one counts as a lie. Applies to new advances.</text>
 	</string>
 	<string id="ui_mcm_imt_lie_title">
 		<text>Lies</text>
@@ -309,7 +309,7 @@
 		<text>Advance taken: $sum, $owed will be held back from the pay. Deadline: $time.</text>
 	</string>
 	<string id="st_imt_adv_status_demand">
-		<text>The deadline is over. Report the job or pay back $owed by $time.</text>
+		<text>The deadline is over. Report the job by $time or it will be closed without the rest of the pay. Not done? Pay back $owed.</text>
 	</string>
 	<string id="st_imt_adv_open">
 		<text>Let's talk about money.</text>
@@ -372,13 +372,13 @@
 		<text>Fine. No hard feelings.</text>
 	</string>
 	<string id="st_imt_adv_late_1">
-		<text>Your time is up. Tell me that the job is done, or bring back $owed by $time.</text>
+		<text>Did you finish the job? If so, report to me by $time, then I'm closing it. If not, I want $owed back by then.</text>
 	</string>
 	<string id="st_imt_adv_late_2">
-		<text>I've waited long enough. The job or the money: $owed, by $time.</text>
+		<text>The deadline is over and I've heard nothing. Is it done? Report by $time to get the rest of your pay, or return $owed.</text>
 	</string>
 	<string id="st_imt_adv_late_3">
-		<text>We had a deadline. I want to hear from you by $time, or see my $owed again.</text>
+		<text>So, what about our job? Done or not? I'll wait for your report until $time. No report, no pay. And if it's not done, bring back $owed.</text>
 	</string>
 	<string id="st_imt_adv_cancelled_1">
 		<text>Changed your mind? Your choice. But I want $owed back by $time.</text>

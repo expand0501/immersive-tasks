@@ -1,4 +1,4 @@
-Immersive Tasks 1.2.0 by Expand
+Immersive Tasks 1.2.1 by Expand
 
 Bounties and "clear the location" tasks no longer show you the exact target and no longer tell you that it is done.
 You get a search area, look for the target yourself, return to the client and report the job. You can also lie. The
@@ -17,8 +17,9 @@ HOW IT WORKS
 - Bounties: without the PDA the client checks your story some hours later. If the target is still alive then, you lose
   goodwill with that faction. From the second lie on, that client gives you no work for 3 days.
 - Advance: ask the client for part of the pay up front, in person or in PDA Expanded's Contacts. It costs a fee and sets a
-  deadline. If you miss it or cancel the job, you have 24 game hours to return the money, or it counts as a lie. If the
-  client is dead or somebody else did the job, you keep the money.
+  deadline. When it is over, the client asks if the job is done: report it within 24 game hours to get the rest of the
+  pay, or return the money. If you cancel the job, you also have 24 game hours to return it. Otherwise it counts as a lie.
+  If the client is dead or somebody else did the job, you keep the money.
 - If the client dies, the job is cancelled without a penalty.
 - Fetch, delivery and story tasks are unchanged.
 

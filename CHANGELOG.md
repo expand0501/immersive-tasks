@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+Not tested in game (offline unit tests only).
+
+- Advance: when the deadline is over, the client now asks whether the job is done and says when it will be closed, so you get a reminder 24 game hours before you lose the rest of the pay. The task description says the same.
+
 ## 1.2.0
 
 Not tested in game (offline unit tests only).
