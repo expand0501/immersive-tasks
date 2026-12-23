@@ -16,7 +16,6 @@ local OLD_RADIUS   = 100   -- the circle of records saved without one (1.1.0 and
 local TICK         = 2     -- seconds between two runs of tick()
 local PDA_SECTION  = "imt_target_pda"
 local TROPHY_SECTION = "imt_trophy"
-local PROOF = { [PDA_SECTION] = true, [TROPHY_SECTION] = true } -- rec.pda holds either
 local ZONE_RADIUS  = 300   -- metres, search circle of a location task in Hardcore
 local SIGHT_DIST   = 100   -- metres between a squad and the target for a sighting
 local SIGHT_MOVE   = 30    -- metres the target must have moved before the marker follows a sighting
@@ -32,7 +31,6 @@ local ARRIVE_DIST  = 300   -- metres from a location: the player is there, and k
 local LEAVE_DIST   = 150   -- metres from a location: a listed squad with a new target has left only beyond this
 local SECOND_HOURS = 24    -- time to make up for a lie
 local DEAL_WAIT_MIN, DEAL_WAIT_MAX = 24, 72 -- game hours until the client hears about a target whose death was faked
-local SKIN_DIST = 5        -- metres: NPCs who skin a mutant send the same callback as the player
 local DEAL_GOODWILL = 100  -- goodwill of the target's faction for killing them after a deal
 local CONTRACT_MARGIN = 30 -- heat above Contract on Your Head's threshold when fake proof brings a contract
 local FAKE_HEAT = 80       -- the heat otherwise
@@ -58,6 +56,7 @@ local function new_state()
 		lies    = {}, -- faction -> lies found out
 		refuse  = {}, -- giver id -> game hour until which it has no work
 		asked   = {}, -- npc id -> game hour of the last question
+		spared  = {}, -- targets who paid for their life: killing one costs goodwill (betray)
 		debts   = {}, -- advances of cancelled tasks that must be paid back (imt_advance)
 		debt_n  = 0,  -- number of the last debt
 		bargains = {}, -- giver id -> { n = successful bargains, till = game hour until which they count } (imt_bargain)
@@ -318,13 +317,23 @@ end
 
 local function pda_alive(rec)
 	local se = rec.pda and alife_object(rec.pda)
-	return se ~= nil and PROOF[se:section_name()] or false
+	return se ~= nil and se:section_name() == PDA_SECTION
 end
 
 local function drop_pda(rec)
 	local se = rec.pda and alife_object(rec.pda)
-	if se and PROOF[se:section_name()] then alife_release(se) end
+	if se and se:section_name() == PDA_SECTION then alife_release(se) end
 	rec.pda = nil
+	-- trophies are all alike: one goes with the job that offered one, unless another job still counts on it
+	local needed
+	for id, other in pairs(state.tasks) do
+		if id ~= rec.id and other.trophy then needed = true end
+	end
+	local trophy = rec.trophy and not needed and db.actor and db.actor:object(TROPHY_SECTION)
+	if trophy then
+		alife_release(alife_object(trophy:id()))
+		rec.trophy = nil
+	end
 end
 
 local function drop_record(rec)
@@ -667,8 +676,9 @@ end
 
 function has_pda(task_id)
 	local rec = state.tasks[task_id]
+	if rec and rec.trophy then return db.actor:object(TROPHY_SECTION) ~= nil end
 	local obj = rec and rec.pda and level.object_by_id(rec.pda)
-	local parent = obj and PROOF[obj:section()] and obj:parent()
+	local parent = obj and obj:section() == PDA_SECTION and obj:parent()
 	return parent and parent:id() == AC_ID or false
 end
 
@@ -816,39 +826,43 @@ function make_deal(task_id)
 	end
 	rec.pda = se.id
 	rec.deal = { first = first, second = second, name = rec.name, icon = rec.icon, faction = rec.enemy }
+	state.spared[#state.spared + 1] = { target = rec.target, target_sec = rec.target_sec, name = rec.name,
+		name_id = rec.name_id, faction = rec.enemy }
 	dialogs.relocate_money(db.actor, first, "in")
 	news_manager.relocate_item(db.actor, "in", PDA_SECTION, 1)
 	dbg("%s: deal, %s now, %s later", task_id, first, second)
 	return true
 end
 
--- The player killed someone who paid for their life. holder: a running record or a waiting check.
-local function betray(holder)
-	local deal = holder.deal
-	if not deal or deal.killed or not bounty_target(holder) then return end
-	deal.killed = true
-	if GOODWILL_FACTIONS[deal.faction] then
-		xr_effects.fail_task_dec_goodwill(db.actor, nil, { DEAL_GOODWILL, deal.faction })
-	end
-	dbg("%s: killed after a deal", holder.id)
-end
-
-local function monster_on_loot_init(monster)
-	if not (cfg.enabled and cfg.mutant_proof and monster and db.actor) then return end
-	if db.actor:position():distance_to_sqr(monster:position()) > SKIN_DIST * SKIN_DIST then return end
-	local id, sec = monster:id(), monster:section()
-	for _, rec in pairs(state.tasks) do
-		if rec.prey and rec.prey[id] == sec and not (rec.trophy or rec.reported or rec.closed) then
-			local se = alife_create_item(TROPHY_SECTION, db.actor)
-			if se then
-				rec.pda, rec.trophy, rec.prey = se.id, true, nil
-				news_manager.relocate_item(db.actor, "in", TROPHY_SECTION, 1)
-				dbg("%s: trophy %s", rec.id, se.id)
+-- The player killed someone who paid for their life, at any time after the deal.
+local function betray(id)
+	for i = #state.spared, 1, -1 do
+		local spared = state.spared[i]
+		if spared.target == id and bounty_target(spared) then
+			table.remove(state.spared, i)
+			if GOODWILL_FACTIONS[spared.faction] then
+				xr_effects.fail_task_dec_goodwill(db.actor, nil, { DEAL_GOODWILL, spared.faction })
 			end
+			dbg("%s: killed after a deal", id)
 		end
 	end
 end
 
+-- The mutant's loot window gets the trophy, one per job. NPCs who skin a mutant send the same callback: only the
+-- window's own mutant counts.
+local function monster_on_loot_init(monster, loot)
+	if not (cfg.enabled and cfg.mutant_proof and monster and loot) then return end
+	local window = ui_mutant_loot and ui_mutant_loot.GUI
+	local id, sec = monster:id(), monster:section()
+	if not (window and window.id == id) then return end
+	for _, rec in pairs(state.tasks) do
+		if rec.prey and rec.prey[id] == sec and not (rec.trophy or rec.reported or rec.closed) then
+			loot[TROPHY_SECTION] = { count = 1 } -- one item, also for two jobs on the same mutant
+			rec.trophy, rec.prey = true, nil
+			dbg("%s: trophy in the loot of %s", rec.id, id)
+		end
+	end
+end
 --------------------------------------------------------------------------------
 -- Sightings (Hardcore)
 --------------------------------------------------------------------------------
@@ -1173,14 +1187,9 @@ local function npc_on_death_callback(npc, who)
 		if rec.target == nid then
 			rec.by_player = side
 			rec.killer = not side and IsStalker(who) and character_community(who) or nil
-			if side then betray(rec) end
 		end
 	end
-	if not side then return end
-	-- shortcut: not after the player cancelled the job; the record is gone then
-	for _, check in ipairs(state.checks) do
-		if check.target == nid then betray(check) end
-	end
+	if side then betray(nid) end
 end
 
 -- Sent before the dead member leaves the squad; in npc_on_death_callback it has no squad any more. An offline body is
@@ -1228,6 +1237,10 @@ local function save_state(m_data)
 	end
 	for id, past in pairs(state.bargains) do
 		if now >= past.till then state.bargains[id] = nil end
+	end
+	for i = #state.spared, 1, -1 do
+		local se = bounty_target(state.spared[i])
+		if not (se and se:alive()) then table.remove(state.spared, i) end
 	end
 	m_data.imt = state
 end

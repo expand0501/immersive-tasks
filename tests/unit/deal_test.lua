@@ -5,7 +5,7 @@ local rules = T.load_script("imt_rules")
 
 local function world(data)
 	local w = { now = 0, roll = 0, money = 0, lost = {}, tips = {}, heat = {}, items = {}, released = {}, callbacks = {},
-		alive = true, conf = { threshold = 100, heat_mult = 2 } }
+		alive = true, gui = {}, conf = { threshold = 100, heat_mult = 2 } }
 	w.cfg = { enabled = true, difficulty = 1, goodwill_mult = 1, check_max = 6, second_chance = true, report_timer = 1,
 		refuse_work = true, angry_clients = true, deal = true, bribe = 100, fake_found = 50, contract_chance = 50, mutant_proof = true }
 	local target = { clsid = function() return 1 end, section_name = function() return "sim" end, alive = function() return w.alive end,
@@ -22,7 +22,7 @@ local function world(data)
 		imt_advance = {},
 		game = { translate_string = function(id) return id end, CTime = function() return { set = function() end } end,
 			get_game_time = function() return { diffSec = function() return w.now * 3600 end } end },
-		db = { actor = { get_task = function() return {} end, position = function()
+		db = { actor = { get_task = function() return {} end, object = function() return w.trophy end, position = function()
 			return { distance_to_sqr = function(_, d) return d * d end } end }, storage = {} },
 		task_manager = { task_callback = function() end, task_ini = { r_string_ex = function() return "=reward_money(3000)" end },
 			get_task_manager = function() return { task_info = { a = {} }, set_task_completed = function() end } end },
@@ -31,6 +31,7 @@ local function world(data)
 		news_manager = { relocate_item = function() end },
 		alife_create_item = function(section) w.items[#w.items + 1] = section return { id = 100 + #w.items } end,
 		alife_release = function() end,
+		ui_mutant_loot = { GUI = w.gui },
 		dynamic_news_helper = { send_tip = function(msg) w.tips[#w.tips + 1] = msg end },
 		xr_effects = { fail_task_dec_goodwill = function(_, _, p) w.lost[#w.lost + 1] = p[1] end },
 		relation_registry = { community_goodwill = function() return 0 end },
@@ -117,22 +118,36 @@ T.test("deal then kill: the target's faction takes 100 once, no second part, no 
 	T.eq(w.state.lies.dolg, nil)
 end)
 
-T.test("trophy: from a mutant of the job, once, and it is proof", function()
+T.test("trophy: in the loot window of a mutant of the job, once", function()
 	local rec = { id = "a", kind = "zone", mutants = true, start = 0, faction = "stalker", giver = 3, giver_sec = "giver",
 		prey = { [7] = "boar" } }
 	local w = world({ version = 2, tasks = { a = rec } })
-	local loot = w.callbacks.monster_on_loot_init
-	local function monster(id, away) return { id = function() return id end, section = function() return "boar" end,
-		position = function() return away or 1 end } end
-	loot(monster(8))
-	T.eq(#w.items, 0)
-	loot(monster(7, 20)) -- someone else skinning it far from the player
-	T.eq(#w.items, 0)
-	loot(monster(7))
-	loot(monster(7))
-	T.eq(#w.items, 1)
-	T.eq(w.items[1], "imt_trophy")
-	T.eq(w.state.tasks.a.pda, 101)
+	local function monster(id) return { id = function() return id end, section = function() return "boar" end } end
+	local function loot(id)
+		local t = {}
+		w.callbacks.monster_on_loot_init(monster(id), t)
+		return t.imt_trophy
+	end
+	T.eq(loot(7), nil) -- an NPC skins it, no loot window
+	w.gui.id = 8
+	T.eq(loot(8), nil)
+	w.gui.id = 7
+	T.eq(loot(7).count, 1)
+	T.eq(loot(7), nil)
+	T.eq(w.env.has_pda("a"), false) -- still in the corpse
+	w.trophy = {}
+	T.eq(w.env.has_pda("a"), true)
 end)
 
+T.test("deal: killing the target after the second part is paid still costs 100", function()
+	local w = world()
+	w.roll = 0.9
+	w.env.make_deal("a")
+	w.env.report("a", true)
+	check(w, 73)
+	kill(w)
+	kill(w)
+	T.eq(#w.lost, 1)
+	T.eq(w.lost[1], 100)
+end)
 return T.run()

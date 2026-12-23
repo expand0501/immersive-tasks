@@ -39,8 +39,9 @@ end
 
 local function report(npc, n, with_pda)
 	local rec = listed[n] and imt_core.get_state().tasks[listed[n]]
+	local trophy = rec and rec.trophy -- report() takes the trophy, and the flag with it
 	local verdict = listed[n] and imt_core.report(listed[n], with_pda)
-	answer = imt_core.answer_text(rec and rec.kind, verdict, rec and rec.trophy)
+	answer = imt_core.answer_text(rec and rec.kind, verdict, trophy)
 	if verdict and verdict ~= "early" then
 		imt_bargain.begin(listed[n], npc:id())
 	else

@@ -702,7 +702,7 @@
 		<text>Mutant trophies as proof</text>
 	</string>
 	<string id="ui_mcm_imt_mutant_proof_desc">
-		<text>Mutant jobs: looting a mutant you or a companion killed near the place gives a trophy, one per job. Show it to the client to be trusted at once and get the proof bonus. Off: no new trophies.</text>
+		<text>Mutant jobs: a mutant you or a companion killed near the place has a trophy in its loot, one per job. Show it to the client to be trusted at once and get the proof bonus. Off: no new trophies.</text>
 	</string>
 	<string id="ui_mcm_imt_deal_title">
 		<text>Deal with the target</text>

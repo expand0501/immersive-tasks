@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.1
+
+Offline tests only, not run in game.
+
+- The mutant trophy is now in the mutant's loot window; you take it yourself.
+- Killing a target who paid you costs 100 goodwill with their faction also after you got the whole bribe.
+
 ## 1.6.0
 
 Offline tests only, not run in game.

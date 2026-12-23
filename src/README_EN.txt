@@ -1,4 +1,4 @@
-Immersive Tasks 1.6.0 by Expand
+Immersive Tasks 1.6.1 by Expand
 
 Bounties and "clear the location" tasks no longer show you the exact target and no longer tell you that it is done.
 You get a search area, look for the target yourself, return to the client and report the job. You can also lie. The
@@ -21,8 +21,8 @@ HOW IT WORKS
 - Deal with the target (bounties, MCM switch): talk to a target that isn't hostile and take a bribe to fake their death.
   A third of it and their PDA now, the rest 1-3 days after the report if the client finds nothing. Found out: double
   goodwill loss, no work for 3 days and perhaps a contract on you. Kill them anyway: no more risk with the client, but the
-  second part is lost and their faction takes 100 goodwill.
-- Mutant jobs (MCM switch): looting a mutant you or a companion killed near the place gives a trophy, one per job. It
+  second part is lost and their faction takes 100 goodwill (also after you got all of it).
+- Mutant jobs (MCM switch): a mutant you or a companion killed near the place has a trophy in its loot, one per job. It
   works like a PDA as proof.
 - Location tasks: a false report can come out too. The job is done when the place was clear, or when the enemy squads you
   found there are gone; those that arrive later don't count.
