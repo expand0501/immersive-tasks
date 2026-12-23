@@ -1,4 +1,4 @@
--- Offline tests for 1.6.0: deal with the target, mutant trophy (tools\lua-test.ps1 -Mod immersive-tasks).
+-- Offline tests for 1.6: deal with the target (tools\lua-test.ps1 -Mod immersive-tasks).
 local T = require("harness")
 
 local rules = T.load_script("imt_rules")
@@ -7,7 +7,7 @@ local function world(data)
 	local w = { now = 0, roll = 0, money = 0, lost = {}, tips = {}, heat = {}, items = {}, released = {}, callbacks = {},
 		alive = true, gui = {}, conf = { threshold = 100, heat_mult = 2 } }
 	w.cfg = { enabled = true, difficulty = 1, goodwill_mult = 1, check_max = 6, second_chance = true, report_timer = 1,
-		refuse_work = true, angry_clients = true, deal = true, bribe = 100, fake_found = 50, contract_chance = 50, mutant_proof = true }
+		refuse_work = true, angry_clients = true, deal = true, bribe = 100, fake_found = 50, contract_chance = 50, }
 	local target = { clsid = function() return 1 end, section_name = function() return "sim" end, alive = function() return w.alive end,
 		character_name_str = function() return "n" end }
 	local giver = { clsid = function() return 1 end, section_name = function() return "giver" end, alive = function() return true end }
@@ -22,7 +22,7 @@ local function world(data)
 		imt_advance = {},
 		game = { translate_string = function(id) return id end, CTime = function() return { set = function() end } end,
 			get_game_time = function() return { diffSec = function() return w.now * 3600 end } end },
-		db = { actor = { get_task = function() return {} end, object = function() return w.trophy end, position = function()
+		db = { actor = { get_task = function() return {} end, position = function()
 			return { distance_to_sqr = function(_, d) return d * d end } end }, storage = {} },
 		task_manager = { task_callback = function() end, task_ini = { r_string_ex = function() return "=reward_money(3000)" end },
 			get_task_manager = function() return { task_info = { a = {} }, set_task_completed = function() end } end },
@@ -117,27 +117,6 @@ T.test("deal then kill: the target's faction takes 100 once, no second part, no 
 	check(w, 73)
 	T.eq(w.money, 1000)
 	T.eq(w.state.lies.dolg, nil)
-end)
-
-T.test("trophy: in the loot window of a mutant of the job, once", function()
-	local rec = { id = "a", kind = "zone", mutants = true, start = 0, faction = "stalker", giver = 3, giver_sec = "giver",
-		prey = { [7] = "boar" } }
-	local w = world({ version = 2, tasks = { a = rec } })
-	local function monster(id) return { id = function() return id end, section = function() return "boar" end } end
-	local function loot(id)
-		local t = {}
-		w.callbacks.monster_on_loot_init(monster(id), t)
-		return t.imt_trophy
-	end
-	T.eq(loot(7), nil) -- an NPC skins it, no loot window
-	w.gui.id = 8
-	T.eq(loot(8), nil)
-	w.gui.id = 7
-	T.eq(loot(7).count, 1)
-	T.eq(loot(7), nil)
-	T.eq(w.env.has_pda("a"), false) -- still in the corpse
-	w.trophy = {}
-	T.eq(w.env.has_pda("a"), true)
 end)
 
 T.test("deal: killing the target after the second part is paid still costs 100", function()

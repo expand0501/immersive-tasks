@@ -680,30 +680,6 @@
 	<string id="st_imt_why_fake">
 		<text>Sold them fake proof of a kill</text>
 	</string>
-	<string id="st_imt_trophy_name">
-		<text>Mutant trophy</text>
-	</string>
-	<string id="st_imt_trophy_descr">
-		<text>A trophy from a mutant you were paid to clear out. Show it to the client as proof: no questions asked, and some extra money.</text>
-	</string>
-	<string id="st_imt_report_task_trophy">
-		<text>'$title': it's done. Here's a trophy as proof.</text>
-	</string>
-	<string id="st_imt_accept_trophy_1">
-		<text>That's from one of them, all right. No more questions. I've added something for the trouble.</text>
-	</string>
-	<string id="st_imt_accept_trophy_2">
-		<text>Now that's what I call proof. Here, you've earned a bit more.</text>
-	</string>
-	<string id="st_imt_accept_trophy_3">
-		<text>A real hunter. Your pay, and a little extra.</text>
-	</string>
-	<string id="ui_mcm_imt_mutant_proof">
-		<text>Mutant trophies as proof</text>
-	</string>
-	<string id="ui_mcm_imt_mutant_proof_desc">
-		<text>Mutant jobs: a mutant you or a companion killed near the place has a trophy in its loot, one per job. Show it to the client to be trusted at once and get the proof bonus. Off: no new trophies.</text>
-	</string>
 	<string id="ui_mcm_imt_deal_title">
 		<text>Deal with the target</text>
 	</string>

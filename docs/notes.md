@@ -416,14 +416,10 @@ No switch; it follows the difficulty.
   a contract is nearly certain, unless its own rules block it (grace days, cooldown, safe place, heat multiplier 0, a faction that never pays).
 - New reason on its PDA: "Sold them fake proof of a kill".
 
-### 16.6 Mutant proof
+### 16.6 Mutant proof - removed
 
-**MCM** switch `mutant_proof` (on). Mutant location jobs only.
-- Looting a mutant of the job killed by the player within 300 m of the place gives a trophy item, one per job. It works like the target's PDA: trusted at once, plus the bonus.
-- Hook: callback `monster_on_loot_init` (vanilla and base GAMMA). That it fires with every loot mod in Expand's build is unknown: test in game.
-- Off: no trophy; one already taken still works.
-- 1.6.1: the trophy (`imt_trophy`, boar leg's look) is put into the mutant's loot window; only the window's own mutant counts, because NPCs who skin one send the same callback. Not a quest item, so a leftover can be dropped.
-- 1.6.1 (Expand, 2026-12-23): killing a target after a deal costs the 100 goodwill at any time, also after the second part.
+Built in 1.6.0, removed in 1.6.3 (Expand, 2026-12-23): one mutant killed and looted was enough to be trusted at once. Mutant jobs
+are judged by 16.2: each kill lowers the chance that a false report comes out, at most to half.
 
 ### 16.7 Client personality
 

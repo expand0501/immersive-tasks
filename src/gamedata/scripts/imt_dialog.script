@@ -32,16 +32,10 @@ local function task_text(id, n)
 	return imt_core.text(id, { title = game.translate_string(title or "") })
 end
 
-local function proof_text(n)
-	local rec = listed[n] and imt_core.get_state().tasks[listed[n]]
-	return task_text(rec and rec.trophy and "st_imt_report_task_trophy" or "st_imt_report_task_pda", n)
-end
-
 local function report(npc, n, with_pda)
 	local rec = listed[n] and imt_core.get_state().tasks[listed[n]]
-	local trophy = rec and rec.trophy -- report() takes the trophy, and the flag with it
 	local verdict = listed[n] and imt_core.report(listed[n], with_pda)
-	answer = imt_core.answer_text(rec and rec.kind, verdict, trophy)
+	answer = imt_core.answer_text(rec and rec.kind, verdict)
 	if verdict and verdict ~= "early" then
 		imt_bargain.begin(listed[n], npc:id())
 	else
@@ -172,7 +166,7 @@ local function add_slot(n)
 	this["has_" .. n] = function() return listed[n] ~= nil end
 	this["has_pda_" .. n] = function() return listed[n] ~= nil and imt_core.has_pda(listed[n]) end
 	this["report_text_" .. n] = function() return task_text("st_imt_report_task", n) end
-	this["report_pda_text_" .. n] = function() return proof_text(n) end
+	this["report_pda_text_" .. n] = function() return task_text("st_imt_report_task_pda", n) end
 	this["report_" .. n] = function(a, b) report(npc_of(a, b), n, false) end
 	this["report_pda_" .. n] = function(a, b) report(npc_of(a, b), n, true) end
 	this["ask_text_" .. n] = function() return imt_core.text("st_imt_ask_target", { name = target_name(n) or "" }) end

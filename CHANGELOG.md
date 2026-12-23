@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.3
+
+Offline tests only, not run in game.
+
+- Removed the mutant trophy: one kill was enough to be trusted at once.
+
 ## 1.6.2
 
 Offline tests only, not run in game.

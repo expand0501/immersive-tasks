@@ -26,7 +26,6 @@ defaults = {
 	bribe         = 100,  -- percent of the pay, in total
 	fake_found    = 50,   -- percent, chance that fake proof comes out
 	contract_chance = 50, -- percent, chance of a contract once it did (Contract on Your Head)
-	mutant_proof  = true, -- a trophy from a mutant of the job is proof
 	pda_bonus     = 25,   -- percent
 	remote_report = true, -- report from PDA Expanded's task list or Contacts
 	advance       = true, -- part of the pay up front
@@ -146,7 +145,6 @@ function on_mcm_load()
 
 			title("report_title"),
 			check("remote_report"),
-			check("mutant_proof"),
 			track("report_timer", 0, 12, 1),
 			track("pda_bonus", 0, 100, 5),
 

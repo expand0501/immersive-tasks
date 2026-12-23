@@ -680,30 +680,6 @@
 	<string id="st_imt_why_fake">
 		<text>Продал им фальшивое доказательство убийства</text>
 	</string>
-	<string id="st_imt_trophy_name">
-		<text>Трофей с мутанта</text>
-	</string>
-	<string id="st_imt_trophy_descr">
-		<text>Трофей с мутанта, за которых вам платят. Покажите заказчику как доказательство: вопросов не будет, и немного доплатят.</text>
-	</string>
-	<string id="st_imt_report_task_trophy">
-		<text>«$title»: сделано. Вот трофей, как доказательство.</text>
-	</string>
-	<string id="st_imt_accept_trophy_1">
-		<text>Да, это от той самой твари. Вопросов нет. За старания накинул сверху.</text>
-	</string>
-	<string id="st_imt_accept_trophy_2">
-		<text>Вот это я понимаю, доказательство. Держи, заслужил чуть больше.</text>
-	</string>
-	<string id="st_imt_accept_trophy_3">
-		<text>Настоящий охотник. Твоя плата и немного сверху.</text>
-	</string>
-	<string id="ui_mcm_imt_mutant_proof">
-		<text>Трофеи мутантов как доказательство</text>
-	</string>
-	<string id="ui_mcm_imt_mutant_proof_desc">
-		<text>Задания на мутантов: у мутанта, убитого вами или напарником возле места, в добыче лежит трофей, один на задание. Покажите его заказчику: поверит сразу и даст бонус за доказательство. Выкл.: новых трофеев нет.</text>
-	</string>
 	<string id="ui_mcm_imt_deal_title">
 		<text>Сделка с целью</text>
 	</string>

@@ -15,7 +15,6 @@ local DATA_VERSION = 2 -- 2: circles of 1.4.0 and older are kept until the targe
 local OLD_RADIUS   = 100   -- the circle of records saved without one (1.1.0 and older)
 local TICK         = 2     -- seconds between two runs of tick()
 local PDA_SECTION  = "imt_target_pda"
-local TROPHY_SECTION = "imt_trophy"
 local ZONE_RADIUS  = 300   -- metres, search circle of a location task in Hardcore
 local SIGHT_DIST   = 100   -- metres between a squad and the target for a sighting
 local SIGHT_MOVE   = 30    -- metres the target must have moved before the marker follows a sighting
@@ -324,16 +323,6 @@ local function drop_pda(rec)
 	local se = rec.pda and alife_object(rec.pda)
 	if se and se:section_name() == PDA_SECTION then alife_release(se) end
 	rec.pda = nil
-	-- trophies are all alike: one goes with the job that offered one, unless another job still counts on it
-	local needed
-	for id, other in pairs(state.tasks) do
-		if id ~= rec.id and other.trophy then needed = true end
-	end
-	local trophy = rec.trophy and not needed and db.actor and db.actor:object(TROPHY_SECTION)
-	if trophy then
-		alife_release(alife_object(trophy:id()))
-		rec.trophy = nil
-	end
 end
 
 local function drop_record(rec)
@@ -676,7 +665,6 @@ end
 
 function has_pda(task_id)
 	local rec = state.tasks[task_id]
-	if rec and rec.trophy then return db.actor:object(TROPHY_SECTION) ~= nil end
 	local obj = rec and rec.pda and level.object_by_id(rec.pda)
 	local parent = obj and obj:section() == PDA_SECTION and obj:parent()
 	return parent and parent:id() == AC_ID or false
@@ -730,10 +718,9 @@ end
 
 local ANSWER = { early = "st_imt_refuse_early_", ok = "st_imt_accept_", pda = "st_imt_accept_pda_" }
 
--- The giver's line for a verdict of report(); a nil verdict means the task is gone. trophy: the proof is a mutant trophy.
-function answer_text(kind, verdict, trophy)
-	local prefix = trophy and verdict == "pda" and "st_imt_accept_trophy_" or ANSWER[verdict]
-	local id = verdict and (prefix .. random(VARIANTS)) or "st_imt_gone"
+-- The giver's line for a verdict of report(); a nil verdict means the task is gone.
+function answer_text(kind, verdict)
+	local id = verdict and (ANSWER[verdict] .. random(VARIANTS)) or "st_imt_gone"
 	-- line 2 announces a check, which locations never get
 	if kind == "zone" and id == "st_imt_accept_2" then id = "st_imt_accept_zone_2" end
 	return tr(id)
@@ -790,7 +777,7 @@ function ask(npc, task_id)
 end
 
 --------------------------------------------------------------------------------
--- Deal with the target (imt_dialog) and the mutant trophy
+-- Deal with the target (imt_dialog)
 --------------------------------------------------------------------------------
 
 local function deal_parts(rec)
@@ -848,21 +835,6 @@ local function betray(id)
 	end
 end
 
--- The mutant's loot window gets the trophy, one per job. NPCs who skin a mutant send the same callback: only the
--- window's own mutant counts.
-local function monster_on_loot_init(monster, loot)
-	if not (cfg.enabled and cfg.mutant_proof and monster and loot) then return end
-	local window = ui_mutant_loot and ui_mutant_loot.GUI
-	local id, sec = monster:id(), monster:section()
-	if not (window and window.id == id) then return end
-	for _, rec in pairs(state.tasks) do
-		if rec.prey and rec.prey[id] == sec and not (rec.trophy or rec.reported or rec.closed) then
-			loot[TROPHY_SECTION] = { count = 1 } -- one item, also for two jobs on the same mutant
-			rec.trophy, rec.prey = true, nil
-			dbg("%s: trophy in the loot of %s", rec.id, id)
-		end
-	end
-end
 --------------------------------------------------------------------------------
 -- Sightings (Hardcore)
 --------------------------------------------------------------------------------
@@ -1207,10 +1179,6 @@ local function squad_on_npc_death(squad, se_npc, se_killer)
 		if rec.kind == "zone" and not rec.reported and rec.factions[squad.player_id] and rec.plevel == map.level_of(se_npc) then
 			local smart = alife_object(rec.smart)
 			local dist = smart and smart.position:distance_to(se_npc.position)
-			if dist and by_player and dist <= ARRIVE_DIST and rec.mutants and cfg.mutant_proof and not rec.trophy then
-				rec.prey = rec.prey or {} -- the game asks for their loot later (monster_on_loot_init)
-				rec.prey[se_npc.id] = se_npc:section_name()
-			end
 			if dist and by_player and dist <= ARRIVE_DIST and cfg.location_check then
 				rec.kills = (rec.kills or 0) + 1
 				if not rec.squads then
@@ -1301,6 +1269,5 @@ function on_game_start()
 	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
 	RegisterScriptCallback("npc_on_death_callback", npc_on_death_callback)
 	RegisterScriptCallback("squad_on_npc_death", squad_on_npc_death)
-	RegisterScriptCallback("monster_on_loot_init", monster_on_loot_init)
 	RegisterScriptCallback("on_option_change", imt_mcm.load_settings)
 end
