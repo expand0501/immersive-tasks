@@ -10,12 +10,21 @@ LIE_BASE       = 150   -- goodwill lost for the first lie
 LIE_REPEAT     = 0.5   -- more per earlier lie, share of the base
 HEAT_FIRST     = 40    -- Contract on Your Head
 HEAT_REPEAT    = 120
+HEAT_THREAT    = 15
 OFFSET_MAX     = 0.6   -- target's distance from the circle's centre, share of the radius
 OFFSET_MIN     = 0.15
 OFFSET_EDGE    = 0.9   -- the same limit as OFFSET_MAX when the circle has to move away from the level's border
 FIT_MIN        = 0.5   -- a circle that doesn't fit into the level shrinks to this share of its radius at most
 FIT_STEP       = 0.05
 FIT_ROLLS      = 10
+BARGAIN_REPEAT = 10    -- percent points less per earlier success with the same person
+ODDS_LIKELY    = 0.6   -- the words for a chance
+ODDS_RISKY     = 0.25
+ASK_CHANCE     = 0.35  -- a person asked about a target knows something
+ASK_OWN        = 0.6   -- the same for the target's own faction
+NARROW_STEP    = 0.25  -- each answer makes the Immersive circle this much smaller
+NARROW_MIN     = 75    -- metres
+KILL_DISCOUNT  = 10    -- percent points less per enemy of a location job killed by the player's side
 
 -- All "roll" arguments are random numbers from 0 to 1.
 
@@ -35,6 +44,21 @@ end
 
 function heat_amount(earlier_lies)
 	return earlier_lies == 0 and HEAT_FIRST or HEAT_REPEAT
+end
+
+-- Chance that a person asked about a target knows something. own = they are of the target's faction.
+function ask_chance(own)
+	return own and ASK_OWN or ASK_CHANCE
+end
+
+-- The Immersive circle after n answers: not under NARROW_MIN.
+function narrow_radius(radius, n)
+	return math.max(math.min(radius, NARROW_MIN), radius * (1 - NARROW_STEP) ^ n)
+end
+
+-- Chance (0 to 1) that a false location report comes out: at least half of the set one.
+function found_chance(percent, kills)
+	return math.max(percent - KILL_DISCOUNT * kills, percent / 2) / 100
 end
 
 -- "pda" | "early" (refused) | "ok"
@@ -63,6 +87,60 @@ function advance(pay, goodwill, share, fee)
 	if goodwill < 1000 then share = share / 2 end
 	local sum = floor(pay * share / 100 / 50) * 50
 	return sum, floor(sum * fee / 100)
+end
+
+-- Limits in percent; swapped ones are accepted.
+local function limited(percent, lo, hi)
+	if lo > hi then lo, hi = hi, lo end
+	return math.max(lo, math.min(hi, percent)) / 100
+end
+
+-- Bargaining and threats (imt_bargain). c = settings, share = goodwill from 0 to 1, ranks = how many the player is above the
+-- giver, earlier = successes with this person in the last days, people = the player's group minus the giver's.
+function bargain_chance(c, share, ranks, earlier)
+	return limited(c.bargain_base + c.bargain_goodwill * share + c.bargain_rank * ranks - BARGAIN_REPEAT * earlier, c.bargain_min, c.bargain_max)
+end
+
+function threat_chance(c, ranks, people)
+	return limited(c.threat_base + c.threat_rank * ranks + c.threat_group * people, c.threat_min, c.threat_max)
+end
+
+-- above: points above hostile, below: points to the highest goodwill
+function goodwill_share(above, below)
+	above, below = math.max(above, 0), math.max(below, 0)
+	if above + below == 0 then return 1 end
+	return above / (above + below)
+end
+
+-- Place of a rank in the game's list "novice, 3499, trainee, 6499, ..."; 0 = the lowest.
+function rank_step(rank, rating)
+	local n = 0
+	for limit in string.gmatch(rating or "", "%d+") do
+		if rank < tonumber(limit) then break end
+		n = n + 1
+	end
+	return n
+end
+
+function extra_pay(paid, percent, cap)
+	return math.min(floor(paid * percent / 100 / 50 + 0.5) * 50, cap)
+end
+
+function odds(chance)
+	if chance >= ODDS_LIKELY then return "likely" end
+	return chance >= ODDS_RISKY and "risky" or "hopeless"
+end
+
+-- A number from 0 to 1 that is always the same for the same text.
+function job_roll(key)
+	local h = 1
+	for i = 1, #key do h = (h * 16807 + string.byte(key, i)) % 2147483647 end
+	-- the square keeps texts that differ in one letter from giving related numbers
+	for _ = 1, 3 do
+		local low = h % 46337
+		h = (h * 16807 + low * low * 7919 + 11) % 2147483647
+	end
+	return h / 2147483647
 end
 
 local MONTHS = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }

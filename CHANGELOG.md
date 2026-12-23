@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.5.0
+
+In game (automatic runs): second chance, preset, asking around and a false location report pass; the squad list of location tasks pass. 1.4.0 was not released; its changes are part of this version.
+
+- New: balance preset (Easy / Normal / Hard) in MCM. The sliders are hidden until "Custom balance" is on. Sliders you changed before don't count while it is off.
+- New default search circle: 200 m (was 100). Running jobs keep their circle until the target leaves it.
+- New: a false report of a "clear the location" task can come out (60 % on Normal; MCM switch). The job is done when the place was clear, or when the enemy squads you found there are gone.
+- New: asking around. The target's own faction knows more often, and an answer makes the circle smaller.
+- New: a second chance for a first bounty lie: half of the goodwill loss and 24 game hours to kill the target (MCM switch).
+- MCM: the rank, group and limit sliders of bargaining and threats are gone; they stay at their former defaults.
+
+## 1.4.0
+
+Bargaining and threats were run in game by autotest, also with real clicks in the game's own dialog; the Contacts side was not.
+
+- New: ask for more pay after any job that pays money, except storylines. One try per job, in person or in PDA Expanded's Contacts (needs 2.11.0): bargain (+20 %, works better with goodwill; a failure costs 50 goodwill) or threaten (+50 %, works better against lower ranks and smaller groups; always costs 150 goodwill, and after a failure that client has no work for you for 3 game days).
+- Traders, mechanics, medics, leaders, story characters and your own faction can't be threatened. Neither line is offered when the goodwill loss would make the client hostile.
+- With Contract on Your Head and "Angry clients" on, every threat adds a little heat (15; a first lie adds 40) and its own reason on the contract PDA.
+- MCM: the main switch is now called "Immersive Assassination and Mutant Hunt Tasks"; it never covered the goodwill rules, bargaining or threats.
+- Loading a save doesn't change the outcome. The dialogue shows the odds as a word.
+- MCM: both have their own switch, and every chance, limit, pay and cost is a setting.
+
 ## 1.3.0
 
 The "not your fault" rule was run in game by autotest; the reward rule has offline unit tests only.

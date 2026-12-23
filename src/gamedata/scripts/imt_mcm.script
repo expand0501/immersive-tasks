@@ -9,13 +9,18 @@ MODE_CIRCLE, MODE_SEEN = 1, 2 -- difficulty: Immersive, Hardcore
 defaults = {
 	enabled       = true,
 	difficulty    = MODE_CIRCLE,
-	radius        = 100,  -- metres
+	balance       = "normal", -- preset of the balance values
+	custom_balance = false,   -- the sliders decide instead of the preset
+	radius        = 200,  -- metres
 	scan_interval = 15,   -- real seconds
 	rumour_min    = 1,    -- game hours
 	rumour_max    = 24,   -- game hours
 	report_timer  = 1,    -- game hours
 	check_max     = 24,   -- game hours
 	goodwill_mult = 1,
+	location_check = true, -- a false report of a location task can come out
+	loc_found     = 60,   -- percent
+	second_chance = true, -- a first bounty lie can be made up for
 	refuse_work   = true,
 	pda_bonus     = 25,   -- percent
 	remote_report = true, -- report from PDA Expanded's task list or Contacts
@@ -26,8 +31,49 @@ defaults = {
 	angry_clients = true,
 	blameless_free   = true, -- no goodwill loss for a task that failed through nobody's fault
 	no_side_goodwill = true, -- a reward changes only the paying faction's goodwill
+	bargain          = true, -- ask for more pay after a job of any kind
+	bargain_extra    = 20,   -- percent of the pay
+	bargain_base     = 15,   -- percent, chance
+	bargain_goodwill = 45,   -- percent at the highest goodwill
+	bargain_loss     = 50,   -- goodwill, after a failure
+	threat           = true,
+	threat_extra     = 50,
+	threat_base      = 25,
+	threat_loss      = 150,  -- goodwill, always
+	threat_days      = 3,    -- game days without work after a failure
+	extra_cap        = 5000, -- RU
+	show_odds        = true,
 	debug         = false,
 }
+
+-- Balance values that have no slider.
+local FIXED = {
+	bargain_rank = 5, bargain_min = 5, bargain_max = 90, -- percent
+	threat_rank = 8, threat_group = 5, threat_min = 5, threat_max = 80, -- percent
+}
+
+-- Sliders: shown and used only with custom_balance on.
+local SLIDERS = {
+	"radius", "scan_interval", "rumour_min", "rumour_max", "report_timer", "pda_bonus", "advance_share", "advance_fee",
+	"advance_days", "check_max", "goodwill_mult", "loc_found", "extra_cap", "bargain_extra", "bargain_base",
+	"bargain_goodwill", "bargain_loss", "threat_extra", "threat_base", "threat_loss", "threat_days",
+}
+
+-- What a preset changes; Normal is the defaults table.
+presets = {
+	easy = {
+		radius = 150, report_timer = 0, pda_bonus = 35, goodwill_mult = 0.5, advance_share = 50, advance_fee = 10,
+		advance_days = 5, bargain_base = 25, bargain_goodwill = 50, bargain_loss = 25, threat_base = 35,
+		threat_loss = 100, threat_days = 2, loc_found = 40,
+	},
+	hard = {
+		radius = 300, report_timer = 3, pda_bonus = 15, goodwill_mult = 1.5, advance_share = 30, advance_fee = 30,
+		advance_days = 2, bargain_base = 5, bargain_goodwill = 40, bargain_loss = 100, threat_base = 15,
+		threat_loss = 250, threat_days = 5, loc_found = 80,
+	},
+	normal = {},
+}
+for key in pairs(presets.easy) do presets.normal[key] = defaults[key] end
 
 -- Current values, filled by load_settings(). Other scripts read this table.
 cfg = {}
@@ -39,6 +85,16 @@ function load_settings()
 		if v == nil then v = def end
 		cfg[key] = v
 	end
+	-- Saved sliders don't count without custom_balance: MCM doesn't update hidden ones when a preset is picked.
+	if not cfg.custom_balance then
+		local preset = presets[cfg.balance] or presets.normal
+		for _, key in ipairs(SLIDERS) do
+			local v = preset[key]
+			if v == nil then v = defaults[key] end
+			cfg[key] = v
+		end
+	end
+	for key, v in pairs(FIXED) do cfg[key] = v end
 end
 
 local function title(id)
@@ -49,8 +105,13 @@ local function check(id)
 	return { id = id, type = "check", val = 1, def = defaults[id] }
 end
 
+local function custom()
+	return ui_mcm.get("imt/custom_balance")
+end
+
 local function track(id, min, max, step, prec)
-	return { id = id, type = "track", val = 2, min = min, max = max, step = step, def = defaults[id], prec = prec or 0 }
+	return { id = id, type = "track", val = 2, min = min, max = max, step = step, def = defaults[id], prec = prec or 0,
+		precondition = { custom } }
 end
 
 function on_mcm_load()
@@ -60,6 +121,12 @@ function on_mcm_load()
 			{ id = "author", type = "desc", text = "ui_mcm_imt_author", clr = {255, 160, 160, 160} },
 			{ id = "about", type = "desc", text = "ui_mcm_imt_about" },
 			check("enabled"),
+			{ id = "balance", type = "preset", val = 0, def = defaults.balance, content = {
+				{ "easy", "imt_easy" },
+				{ "normal", "imt_normal" },
+				{ "hard", "imt_hard" },
+			}, presets = presets },
+			check("custom_balance"),
 
 			title("search_title"),
 			{ id = "difficulty", type = "list", val = 2, def = defaults.difficulty, content = {
@@ -83,6 +150,9 @@ function on_mcm_load()
 			track("advance_days", 1, 7, 1),
 
 			title("lie_title"),
+			check("location_check"),
+			track("loc_found", 0, 100, 5),
+			check("second_chance"),
 			track("check_max", 6, 24, 1),
 			track("goodwill_mult", 0, 3, 0.25, 2),
 			check("refuse_work"),
@@ -91,6 +161,23 @@ function on_mcm_load()
 			title("goodwill_title"),
 			check("blameless_free"),
 			check("no_side_goodwill"),
+
+			title("bargain_title"),
+			{ id = "bargain_about", type = "desc", text = "ui_mcm_imt_bargain_about" },
+			track("extra_cap", 1000, 20000, 500),
+			check("show_odds"),
+			check("bargain"),
+			track("bargain_extra", 5, 50, 5),
+			track("bargain_base", 0, 100, 5),
+			track("bargain_goodwill", 0, 100, 5),
+			track("bargain_loss", 0, 200, 5),
+
+			title("threat_title"),
+			check("threat"),
+			track("threat_extra", 10, 100, 5),
+			track("threat_base", 0, 100, 5),
+			track("threat_loss", 0, 500, 25),
+			track("threat_days", 0, 7, 1),
 
 			title("debug_title"),
 			check("debug"),

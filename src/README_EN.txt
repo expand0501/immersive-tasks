@@ -1,4 +1,4 @@
-Immersive Tasks 1.3.0 by Expand
+Immersive Tasks 1.5.0 by Expand
 
 Bounties and "clear the location" tasks no longer show you the exact target and no longer tell you that it is done.
 You get a search area, look for the target yourself, return to the client and report the job. You can also lie. The
@@ -9,13 +9,17 @@ HOW IT WORKS
 - Hardcore: the last place where a neutral or friendly squad saw the target.
 - Nothing tells you that the target is dead. If somebody else killed it, the client hears of it some hours later and calls
   the job off: no pay, no penalty. Until then you can still report it. A target you hit before counts as your kill.
-- You can ask people about a target. They may know where it was seen.
+- You can ask people about a target. They may know where it was seen, and the target's own faction knows more often.
+  In Immersive an answer makes the circle smaller.
 - Reporting: talk to the client, or report from the PDA with PDA Expanded (Turn in button; switch in MCM). Some time must have
   passed since you took the job. The target's PDA can't be handed over from the PDA, so there is no bonus then.
 - Proof: a human target's PDA is on the body. In "clear the location" tasks it is on the first squad leader killed there.
   Show it to be trusted at once and get a bonus.
 - Bounties: without the PDA the client checks your story some hours later. If the target is still alive then, you lose
   goodwill with that faction. From the second lie on, that client gives you no work for 3 days.
+- A first bounty lie can be made up for: you lose half of the goodwill and have 24 game hours to kill the target.
+- Location tasks: a false report can come out too. The job is done when the place was clear, or when the enemy squads you
+  found there are gone; those that arrive later don't count.
 - Advance: ask the client for part of the pay up front, in person or in PDA Expanded's Contacts. It costs a fee and sets a
   deadline. When it is over, the client asks if the job is done: report it within 24 game hours to get the rest of the
   pay, or return the money. If you cancel the job, you also have 24 game hours to return it. Otherwise it counts as a lie.
@@ -28,9 +32,16 @@ GOODWILL (any task, each has its own MCM switch, on by default)
   receiver is gone, the location is closed. Your own failures and cancelled tasks keep their price.
 - A task reward changes only the paying faction's goodwill, not that of its enemies and friends.
 
+MORE PAY (any paid job except storylines, two MCM switches, on by default)
+- After the client has paid you can ask for more, once per job, in person or in PDA Expanded's Contacts.
+- Bargain: +20 %. Works better the more his faction likes you. A failure costs goodwill.
+- Threaten: +50 %. Works better against lower ranks and smaller groups. Always costs a lot of goodwill; after a failure
+  this client has no work for you for 3 days. Traders, mechanics, medics, leaders, story characters and your own faction
+  can't be threatened. With Contract on Your Head every threat also raises your heat with that faction a little.
+
 SETTINGS
-MCM > Immersive Tasks: difficulty, circle size, how soon the client hears of a target killed by others (1-24 game hours), advance (size, fee, deadline), report timer,
-proof bonus, time of the truth check, goodwill loss and more.
+MCM > Immersive Tasks: difficulty, a balance preset (Easy / Normal / Hard). With "Custom balance" on: circle size, how soon the client hears of a target killed by others (1-24 game hours), advance (size, fee, deadline), report timer,
+proof bonus, time of the truth check, goodwill loss, chances and costs of bargaining and threats, and more.
 
 INSTALL
 MO2, any priority. Requires G.A.M.M.A. (modded exes). Can be added mid-playthrough.

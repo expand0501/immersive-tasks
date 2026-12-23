@@ -15,10 +15,10 @@
 		<text>Заказы на убийство и зачистку дают лишь примерные сведения. Игра не сообщает, что дело сделано: решайте сами и докладывайте тому, кто дал задание.</text>
 	</string>
 	<string id="ui_mcm_imt_enabled">
-		<text>Включить Immersive Tasks</text>
+		<text>Иммерсивные заказы на убийство и охоту на мутантов</text>
 	</string>
 	<string id="ui_mcm_imt_enabled_desc">
-		<text>Выкл.: активные задания снова становятся обычными, с точными метками. Уже сданные доклады будут проверены после включения мода.</text>
+		<text>Выкл.: активные задания снова становятся обычными, с точными метками. Уже сданные доклады будут проверены после включения. У правил репутации, торга и угроз свои переключатели.</text>
 	</string>
 	<string id="ui_mcm_imt_search_title">
 		<text>Поиск</text>
@@ -39,7 +39,7 @@
 		<text>Радиус круга поиска (м)</text>
 	</string>
 	<string id="ui_mcm_imt_radius_desc">
-		<text>Только для Immersive. Больше = шире район поиска. У края карты круг может быть меньше.</text>
+		<text>Только для Immersive. Больше = шире район поиска. Каждый ответ на расспросы уменьшает круг задания на 25 %, но не меньше 75 м. У края карты круг может быть меньше.</text>
 	</string>
 	<string id="ui_mcm_imt_scan_interval">
 		<text>Интервал наблюдений (с)</text>
@@ -114,7 +114,7 @@
 		<text>Проверка: максимальная задержка (ч)</text>
 	</string>
 	<string id="ui_mcm_imt_check_max_desc">
-		<text>Только заказы на убийство: заказчик проверяет доклад в случайный момент от 6 до этого числа игровых часов. Если к тому времени цель мертва, ложью это не считается.</text>
+		<text>Заказчик проверяет доклад в случайный момент от 6 до этого числа игровых часов. Если к тому времени цель заказа мертва, ложью это не считается.</text>
 	</string>
 	<string id="ui_mcm_imt_goodwill_mult">
 		<text>Множитель потери репутации</text>
@@ -132,7 +132,7 @@
 		<text>Злые заказчики</text>
 	</string>
 	<string id="ui_mcm_imt_angry_clients_desc">
-		<text>Нужен мод Contract on Your Head: ложь или невозвращённый аванс ещё и приближают заказ на вашу голову. Без этого мода ничего не делает.</text>
+		<text>Нужен мод Contract on Your Head: ложь или невозвращённый аванс ещё и приближают заказ на вашу голову, а угроза ради доплаты - немного. Без этого мода ничего не делает.</text>
 	</string>
 	<string id="ui_mcm_imt_debug_title">
 		<text>Отладка</text>
@@ -278,6 +278,9 @@
 	<string id="st_imt_why_lied">
 		<text>Взял деньги за работу, которую не сделал</text>
 	</string>
+	<string id="st_imt_why_threat">
+		<text>Угрожал заказчику ради денег</text>
+	</string>
 	<string id="st_imt_late_1">
 		<text>$name - покойник, и убил его не ты. Задание отменяется.</text>
 	</string>
@@ -414,12 +417,219 @@
 		<text>Без штрафа не по вашей вине</text>
 	</string>
 	<string id="ui_mcm_imt_blameless_free_desc">
-		<text>Любое задание, проваленное не по вашей вине, не отнимает репутацию: заказчик погиб, предмет или получатель пропал, место закрыто. Ваши собственные провалы и отмененные задания стоят как прежде. Работает и при выключенных Immersive Tasks.</text>
+		<text>Любое задание, проваленное не по вашей вине, не отнимает репутацию: заказчик погиб, предмет или получатель пропал, место закрыто. Ваши собственные провалы и отмененные задания стоят как прежде. Работает, даже если «Иммерсивные заказы на убийство и охоту на мутантов» выключены.</text>
 	</string>
 	<string id="ui_mcm_imt_no_side_goodwill">
 		<text>Без побочной репутации за награду</text>
 	</string>
 	<string id="ui_mcm_imt_no_side_goodwill_desc">
-		<text>Награда за задание меняет репутацию только у платящей группировки: у ее врага вы ничего не теряете, у друга ничего не получаете. Выкл.: как в GAMMA. Работает и при выключенных Immersive Tasks.</text>
+		<text>Награда за задание меняет репутацию только у платящей группировки: у ее врага вы ничего не теряете, у друга ничего не получаете. Выкл.: как в GAMMA. Работает, даже если «Иммерсивные заказы на убийство и охоту на мутантов» выключены.</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_title">
+		<text>Больше денег: торг</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_about">
+		<text>После любого оплаченного деньгами задания, кроме сюжетных, можно один раз потребовать у заказчика больше. Работает лично и в контактах PDA Expanded, даже если «Иммерсивные заказы на убийство и охоту на мутантов» выключены. Загрузка сохранения не меняет исход.</text>
+	</string>
+	<string id="ui_mcm_imt_extra_cap">
+		<text>Максимум доплаты за задание (руб.)</text>
+	</string>
+	<string id="ui_mcm_imt_extra_cap_desc">
+		<text>Верхний предел доплаты за одно задание, полученной торгом или угрозой.</text>
+	</string>
+	<string id="ui_mcm_imt_show_odds">
+		<text>Показывать шансы</text>
+	</string>
+	<string id="ui_mcm_imt_show_odds_desc">
+		<text>Добавляет к реплике в диалоге слово: «вероятно» (от 60 %), «рискованно» (от 25 %) или «безнадёжно».</text>
+	</string>
+	<string id="ui_mcm_imt_bargain">
+		<text>Торг</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_desc">
+		<text>После задания можно выторговать доплату. Лучше работает с теми, кто к вам хорошо относится. Недоступно, если потеря отношения сделает заказчика врагом. Выключено: реплики в диалоге нет.</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_extra">
+		<text>Торг: доплата (%)</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_extra_desc">
+		<text>Сколько добавляет удачный торг, в % от денег за задание. Предметы не считаются.</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_base">
+		<text>Торг: базовый шанс (%)</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_base_desc">
+		<text>Шанс без учёта отношения и ранга. Каждый удачный торг с тем же заказчиком снижает его на 10 на 3 игровых дня.</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_goodwill">
+		<text>Торг: шанс от отношения (%)</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_goodwill_desc">
+		<text>Добавляется при наивысшем отношении группировки заказчика, при более низком - меньше, на грани вражды - ничего. Своя группировка всегда считается наивысшей.</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_loss">
+		<text>Торг: потеря отношения при неудаче</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_loss_desc">
+		<text>Отнимается у отношения с группировкой заказчика, если он отказал. 0 = торг ничего не стоит. Сложность экономики меняет это число, как и в любых заданиях.</text>
+	</string>
+	<string id="ui_mcm_imt_threat_title">
+		<text>Больше денег: угрозы</text>
+	</string>
+	<string id="ui_mcm_imt_threat">
+		<text>Угрозы</text>
+	</string>
+	<string id="ui_mcm_imt_threat_desc">
+		<text>После задания можно угрозами выбить доплату. Нельзя угрожать торговцам, техникам, медикам, лидерам, сюжетным персонажам и своей группировке, а также если потеря отношения сделает заказчика врагом. Выключено: реплики в диалоге нет.</text>
+	</string>
+	<string id="ui_mcm_imt_threat_extra">
+		<text>Угроза: доплата (%)</text>
+	</string>
+	<string id="ui_mcm_imt_threat_extra_desc">
+		<text>Сколько добавляет удачная угроза, в % от денег за задание. Предметы не считаются.</text>
+	</string>
+	<string id="ui_mcm_imt_threat_base">
+		<text>Угроза: базовый шанс (%)</text>
+	</string>
+	<string id="ui_mcm_imt_threat_base_desc">
+		<text>Шанс без учёта ранга и численности.</text>
+	</string>
+	<string id="ui_mcm_imt_threat_loss">
+		<text>Угроза: потеря отношения</text>
+	</string>
+	<string id="ui_mcm_imt_threat_loss_desc">
+		<text>Отнимается у отношения с группировкой заказчика, сработала угроза или нет. 0 = без потерь. Сложность экономики меняет это число, как и в любых заданиях.</text>
+	</string>
+	<string id="ui_mcm_imt_threat_days">
+		<text>Угроза: без работы после неудачи (игровые дни)</text>
+	</string>
+	<string id="ui_mcm_imt_threat_days_desc">
+		<text>Столько заказчик не предлагает вам работу после неудачной угрозы. 0 = не обижается.</text>
+	</string>
+	<string id="st_imt_odds_likely">
+		<text>вероятно</text>
+	</string>
+	<string id="st_imt_odds_risky">
+		<text>рискованно</text>
+	</string>
+	<string id="st_imt_odds_hopeless">
+		<text>безнадёжно</text>
+	</string>
+	<string id="st_imt_bargain_say">
+		<text>Эта работа стоила дороже. [Торговаться$odds]</text>
+	</string>
+	<string id="st_imt_threat_say">
+		<text>Заплатишь больше, иначе у нас будут проблемы. [Угрожать$odds]</text>
+	</string>
+	<string id="st_imt_bargain_ok_1">
+		<text>Справедливо. Держи, накину немного.</text>
+	</string>
+	<string id="st_imt_bargain_ok_2">
+		<text>Сработано хорошо, спорить не буду. Бери.</text>
+	</string>
+	<string id="st_imt_bargain_ok_3">
+		<text>Умеешь ты торговаться. Ладно, вот сверху.</text>
+	</string>
+	<string id="st_imt_bargain_fail_1">
+		<text>О цене мы договорились. Это она и была.</text>
+	</string>
+	<string id="st_imt_bargain_fail_2">
+		<text>Не жадничай. Что обещано, то получено.</text>
+	</string>
+	<string id="st_imt_bargain_fail_3">
+		<text>Больше? Нет. И не люблю, когда выпрашивают.</text>
+	</string>
+	<string id="st_imt_threat_ok_1">
+		<text>Тихо, тихо! Забирай и оставь меня в покое.</text>
+	</string>
+	<string id="st_imt_threat_ok_2">
+		<text>Ладно, получишь свои деньги. Но люди об этом узнают.</text>
+	</string>
+	<string id="st_imt_threat_ok_3">
+		<text>Чёрт с тобой. На. Подавись.</text>
+	</string>
+	<string id="st_imt_threat_fail_1">
+		<text>Ты мне угрожаешь? Проваливай.</text>
+	</string>
+	<string id="st_imt_threat_fail_2">
+		<text>Я до завтрака видал и пострашнее. Разговор окончен.</text>
+	</string>
+	<string id="st_imt_threat_fail_3">
+		<text>Попробуй, посмотрим, чем кончится. Больше ни рубля не получишь.</text>
+	</string>
+	<string id="ui_mcm_imt_balance">
+		<text>Пресет баланса</text>
+	</string>
+	<string id="ui_mcm_imt_balance_desc">
+		<text>Задаёт сразу круг поиска, таймер доклада, бонус за доказательство, наказания за ложь, условия аванса, шансы и цену торга и угроз. Лёгкий: круг меньше, условия лучше, ложь раскрывается реже. Сложный: наоборот.</text>
+	</string>
+	<string id="ui_mcm_lst_imt_easy">
+		<text>Лёгкий</text>
+	</string>
+	<string id="ui_mcm_lst_imt_normal">
+		<text>Обычный</text>
+	</string>
+	<string id="ui_mcm_lst_imt_hard">
+		<text>Сложный</text>
+	</string>
+	<string id="ui_mcm_imt_custom_balance">
+		<text>Своя настройка баланса</text>
+	</string>
+	<string id="ui_mcm_imt_custom_balance_desc">
+		<text>Выкл.: всё решает пресет. Вкл.: появляются ползунки и решают они. Чтобы увидеть их, примените и откройте страницу заново.</text>
+	</string>
+	<string id="ui_mcm_imt_location_check">
+		<text>Ложный доклад о месте может раскрыться</text>
+	</string>
+	<string id="ui_mcm_imt_location_check_desc">
+		<text>Заказчик может узнать, что задание на зачистку не выполнено. Оно выполнено, если место было чисто или если вражеских отрядов, которых вы там застали, больше нет; пришедшие позже не считаются. Выкл.: только таймер доклада.</text>
+	</string>
+	<string id="ui_mcm_imt_loc_found">
+		<text>Шанс раскрытия ложного доклада о месте (%)</text>
+	</string>
+	<string id="ui_mcm_imt_loc_found_desc">
+		<text>Каждый враг из задания, убитый вами или напарником рядом с местом, снижает шанс на 10, но не ниже половины этого значения.</text>
+	</string>
+	<string id="ui_mcm_imt_second_chance">
+		<text>Второй шанс после первой лжи</text>
+	</string>
+	<string id="ui_mcm_imt_second_chance_desc">
+		<text>Только заказы на убийство: когда первая ложь раскрывается, вы теряете половину репутации и получаете 24 игровых часа, чтобы убить цель. Успели: на этом всё, ложь забыта. Выкл.: все последствия сразу.</text>
+	</string>
+	<string id="st_imt_second_1">
+		<text>$name всё ещё жив. У тебя сутки, чтобы это исправить. Последнее, что я слышал: $place.</text>
+	</string>
+	<string id="st_imt_second_2">
+		<text>Ты соврал мне насчёт цели: $name. Закончи дело за сутки, и мы это забудем. Ищи здесь: $place.</text>
+	</string>
+	<string id="st_imt_second_3">
+		<text>Я знаю, что $name жив. Ещё сутки, не больше. Попробуй здесь: $place.</text>
+	</string>
+	<string id="st_imt_lie_zone_friend_1">
+		<text>Я тебе верил, а $place так и не зачищено. Не ожидал от тебя такого.</text>
+	</string>
+	<string id="st_imt_lie_zone_friend_2">
+		<text>Мои люди пошли в $place и нарвались на полный лагерь. Зачем было мне врать?</text>
+	</string>
+	<string id="st_imt_lie_zone_friend_3">
+		<text>$place, помнишь? Там ничего не сделано. Ты меня разочаровал.</text>
+	</string>
+	<string id="st_imt_lie_zone_neutral_1">
+		<text>$place по-прежнему кишит ими. Ты взял деньги ни за что.</text>
+	</string>
+	<string id="st_imt_lie_zone_neutral_2">
+		<text>Я проверил: $place. Работу ты не сделал. Я это запомню.</text>
+	</string>
+	<string id="st_imt_lie_zone_neutral_3">
+		<text>Забавно, ты говорил, что там чисто. $place: ничего подобного.</text>
+	</string>
+	<string id="st_imt_lie_zone_bad_1">
+		<text>$place не зачищено, а ты потратил мои деньги. Оглядывайся почаще.</text>
+	</string>
+	<string id="st_imt_lie_zone_bad_2">
+		<text>Думал, я не проверю, что там: $place? Это была ошибка.</text>
+	</string>
+	<string id="st_imt_lie_zone_bad_3">
+		<text>Я платил за $place, а получил лжеца. Мы это уладим.</text>
 	</string>
 </string_table>

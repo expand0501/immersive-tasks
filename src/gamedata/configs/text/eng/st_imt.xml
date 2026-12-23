@@ -15,10 +15,10 @@
 		<text>Bounties and 'clear the location' tasks give only approximate information. The game never tells you that the job is done: decide for yourself and report to the person who gave it.</text>
 	</string>
 	<string id="ui_mcm_imt_enabled">
-		<text>Enable Immersive Tasks</text>
+		<text>Immersive Assassination and Mutant Hunt Tasks</text>
 	</string>
 	<string id="ui_mcm_imt_enabled_desc">
-		<text>Off: active tasks become ordinary ones again, with exact markers. Reports you already made are checked once the mod is back on.</text>
+		<text>Off: active tasks become ordinary ones again, with exact markers. Reports you already made are checked once it is back on. Goodwill rules, bargaining and threats have their own switches.</text>
 	</string>
 	<string id="ui_mcm_imt_search_title">
 		<text>Search</text>
@@ -39,7 +39,7 @@
 		<text>Search circle radius (m)</text>
 	</string>
 	<string id="ui_mcm_imt_radius_desc">
-		<text>Immersive only. Higher = a bigger area to search. The circle can be smaller near the edge of a map.</text>
+		<text>Immersive only. Higher = a bigger area to search. Each answer from asking around makes a task's circle 25 % smaller, down to 75 m. The circle can be smaller near the edge of a map.</text>
 	</string>
 	<string id="ui_mcm_imt_scan_interval">
 		<text>Sighting interval (s)</text>
@@ -114,7 +114,7 @@
 		<text>Truth check: longest delay (h)</text>
 	</string>
 	<string id="ui_mcm_imt_check_max_desc">
-		<text>Bounties only: the client checks a report at a random moment between 6 and this many game hours later. A target that is dead by then doesn't count as a lie.</text>
+		<text>The client checks a report at a random moment between 6 and this many game hours later. A bounty target that is dead by then doesn't count as a lie.</text>
 	</string>
 	<string id="ui_mcm_imt_goodwill_mult">
 		<text>Goodwill loss multiplier</text>
@@ -132,7 +132,7 @@
 		<text>Angry clients</text>
 	</string>
 	<string id="ui_mcm_imt_angry_clients_desc">
-		<text>Needs the mod Contract on Your Head: a lie or an advance you never paid back also brings you closer to a contract on your life. Without that mod it does nothing.</text>
+		<text>Needs the mod Contract on Your Head: a lie or an advance you never paid back also brings you closer to a contract on your life, a threat for more pay a little. Without that mod it does nothing.</text>
 	</string>
 	<string id="ui_mcm_imt_debug_title">
 		<text>Debug</text>
@@ -278,6 +278,9 @@
 	<string id="st_imt_why_lied">
 		<text>Took money for a job never done</text>
 	</string>
+	<string id="st_imt_why_threat">
+		<text>Threatened a client for more money</text>
+	</string>
 	<string id="st_imt_late_1">
 		<text>$name is dead, and it wasn't you. The job is off.</text>
 	</string>
@@ -414,12 +417,219 @@
 		<text>No loss for failures not your fault</text>
 	</string>
 	<string id="ui_mcm_imt_blameless_free_desc">
-		<text>A task of any kind that fails through nobody's fault costs no goodwill or reputation: the giver died, the quest item or receiver is gone, the location is closed. Your own failures and cancelled tasks keep their price. Works even with Immersive Tasks switched off.</text>
+		<text>A task of any kind that fails through nobody's fault costs no goodwill or reputation: the giver died, the quest item or receiver is gone, the location is closed. Your own failures and cancelled tasks keep their price. Works even with Immersive Assassination and Mutant Hunt Tasks switched off.</text>
 	</string>
 	<string id="ui_mcm_imt_no_side_goodwill">
 		<text>No side goodwill on rewards</text>
 	</string>
 	<string id="ui_mcm_imt_no_side_goodwill_desc">
-		<text>A task reward changes only the paying faction's goodwill: its enemy loses you nothing and its friend gains nothing. Off: as in GAMMA. Works even with Immersive Tasks switched off.</text>
+		<text>A task reward changes only the paying faction's goodwill: its enemy loses you nothing and its friend gains nothing. Off: as in GAMMA. Works even with Immersive Assassination and Mutant Hunt Tasks switched off.</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_title">
+		<text>More pay: bargaining</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_about">
+		<text>After any job that pays money, except storylines, you can ask the client for more, once per job. Works in person and in PDA Expanded's Contacts, also with Immersive Assassination and Mutant Hunt Tasks switched off. Loading a save does not change the outcome.</text>
+	</string>
+	<string id="ui_mcm_imt_extra_cap">
+		<text>Most extra money per job (RU)</text>
+	</string>
+	<string id="ui_mcm_imt_extra_cap_desc">
+		<text>Upper limit of what a bargain or a threat can add to one job.</text>
+	</string>
+	<string id="ui_mcm_imt_show_odds">
+		<text>Show the odds</text>
+	</string>
+	<string id="ui_mcm_imt_show_odds_desc">
+		<text>Adds a word to the line in the dialogue: likely (60 % or more), risky (25 % or more) or hopeless.</text>
+	</string>
+	<string id="ui_mcm_imt_bargain">
+		<text>Bargaining</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_desc">
+		<text>You can bargain for more pay after a job. Works better with people who like you. Not offered when the goodwill loss would make the client hostile. Off: the line is gone from the dialogue.</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_extra">
+		<text>Bargain: extra pay (%)</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_extra_desc">
+		<text>What a successful bargain adds, in % of the money the job paid. Items are not counted.</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_base">
+		<text>Bargain: base chance (%)</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_base_desc">
+		<text>Chance before goodwill and rank are added. Each success with the same client lowers it by 10 for 3 game days.</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_goodwill">
+		<text>Bargain: chance from goodwill (%)</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_goodwill_desc">
+		<text>Added at the highest goodwill with the client's faction, less at lower goodwill, nothing when it is almost hostile. Your own faction always counts as the highest.</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_loss">
+		<text>Bargain: goodwill lost on failure</text>
+	</string>
+	<string id="ui_mcm_imt_bargain_loss_desc">
+		<text>Taken from your goodwill with the client's faction when he refuses. 0 = bargaining is free. The economy difficulty changes it as in any task.</text>
+	</string>
+	<string id="ui_mcm_imt_threat_title">
+		<text>More pay: threats</text>
+	</string>
+	<string id="ui_mcm_imt_threat">
+		<text>Threats</text>
+	</string>
+	<string id="ui_mcm_imt_threat_desc">
+		<text>You can threaten a client for more pay after a job. Not possible with traders, mechanics, medics, leaders, story characters and your own faction, or when the goodwill loss would make him hostile. Off: the line is gone from the dialogue.</text>
+	</string>
+	<string id="ui_mcm_imt_threat_extra">
+		<text>Threat: extra pay (%)</text>
+	</string>
+	<string id="ui_mcm_imt_threat_extra_desc">
+		<text>What a successful threat adds, in % of the money the job paid. Items are not counted.</text>
+	</string>
+	<string id="ui_mcm_imt_threat_base">
+		<text>Threat: base chance (%)</text>
+	</string>
+	<string id="ui_mcm_imt_threat_base_desc">
+		<text>Chance before rank and group size are added.</text>
+	</string>
+	<string id="ui_mcm_imt_threat_loss">
+		<text>Threat: goodwill lost</text>
+	</string>
+	<string id="ui_mcm_imt_threat_loss_desc">
+		<text>Taken from your goodwill with the client's faction, whether the threat works or not. 0 = no loss. The economy difficulty changes it as in any task.</text>
+	</string>
+	<string id="ui_mcm_imt_threat_days">
+		<text>Threat: no work after failure (game days)</text>
+	</string>
+	<string id="ui_mcm_imt_threat_days_desc">
+		<text>For this long the client offers you no jobs after a failed threat. 0 = he does not mind.</text>
+	</string>
+	<string id="st_imt_odds_likely">
+		<text>likely</text>
+	</string>
+	<string id="st_imt_odds_risky">
+		<text>risky</text>
+	</string>
+	<string id="st_imt_odds_hopeless">
+		<text>hopeless</text>
+	</string>
+	<string id="st_imt_bargain_say">
+		<text>This job was worth more. [Bargain$odds]</text>
+	</string>
+	<string id="st_imt_threat_say">
+		<text>You'll pay more, or we have a problem. [Threaten$odds]</text>
+	</string>
+	<string id="st_imt_bargain_ok_1">
+		<text>Fair enough. Here, a bit more for you.</text>
+	</string>
+	<string id="st_imt_bargain_ok_2">
+		<text>You did good work, I won't argue. Take it.</text>
+	</string>
+	<string id="st_imt_bargain_ok_3">
+		<text>You drive a hard bargain. All right, that's on top.</text>
+	</string>
+	<string id="st_imt_bargain_fail_1">
+		<text>We agreed on a price. That was it.</text>
+	</string>
+	<string id="st_imt_bargain_fail_2">
+		<text>Don't get greedy. You got what you were promised.</text>
+	</string>
+	<string id="st_imt_bargain_fail_3">
+		<text>More? No. And I don't like it when people beg.</text>
+	</string>
+	<string id="st_imt_threat_ok_1">
+		<text>Easy, easy! Take it and leave me alone.</text>
+	</string>
+	<string id="st_imt_threat_ok_2">
+		<text>All right, you'll get your money. But people will hear about this.</text>
+	</string>
+	<string id="st_imt_threat_ok_3">
+		<text>Damn you. Here. Choke on it.</text>
+	</string>
+	<string id="st_imt_threat_fail_1">
+		<text>You're threatening me? Get lost.</text>
+	</string>
+	<string id="st_imt_threat_fail_2">
+		<text>I've seen scarier things than you before breakfast. We're done.</text>
+	</string>
+	<string id="st_imt_threat_fail_3">
+		<text>Try it, and see how it ends. You won't get another ruble.</text>
+	</string>
+	<string id="ui_mcm_imt_balance">
+		<text>Balance preset</text>
+	</string>
+	<string id="ui_mcm_imt_balance_desc">
+		<text>Sets the search circle, report timer, proof bonus, lie penalties, advance terms and the chances and costs of bargaining and threats at once. Easy: a smaller circle, better terms, lies found out less often. Hard: the opposite.</text>
+	</string>
+	<string id="ui_mcm_lst_imt_easy">
+		<text>Easy</text>
+	</string>
+	<string id="ui_mcm_lst_imt_normal">
+		<text>Normal</text>
+	</string>
+	<string id="ui_mcm_lst_imt_hard">
+		<text>Hard</text>
+	</string>
+	<string id="ui_mcm_imt_custom_balance">
+		<text>Custom balance</text>
+	</string>
+	<string id="ui_mcm_imt_custom_balance_desc">
+		<text>Off: the preset decides. On: the sliders are shown and decide. Apply and open the page again to see them.</text>
+	</string>
+	<string id="ui_mcm_imt_location_check">
+		<text>False location reports can come out</text>
+	</string>
+	<string id="ui_mcm_imt_location_check_desc">
+		<text>The client can find out that a 'clear the location' job was not done. It is done when the place was clear, or when the enemy squads you found there are gone; those that arrive later don't count. Off: only the report timer.</text>
+	</string>
+	<string id="ui_mcm_imt_loc_found">
+		<text>Chance a false location report comes out (%)</text>
+	</string>
+	<string id="ui_mcm_imt_loc_found_desc">
+		<text>Each enemy of the job killed by you or a companion near the place takes 10 off, down to half of this value at least.</text>
+	</string>
+	<string id="ui_mcm_imt_second_chance">
+		<text>A second chance after a first lie</text>
+	</string>
+	<string id="ui_mcm_imt_second_chance_desc">
+		<text>Bounties only: when the first lie comes out, you lose half of the goodwill and get 24 game hours to kill the target. Done in time: nothing more, and the lie is forgotten. Off: full consequences at once.</text>
+	</string>
+	<string id="st_imt_second_1">
+		<text>$name is still alive. You have one day to fix that. Last I heard: $place.</text>
+	</string>
+	<string id="st_imt_second_2">
+		<text>You lied to me about $name. Finish the job by this time tomorrow and we'll forget it. Look here: $place.</text>
+	</string>
+	<string id="st_imt_second_3">
+		<text>I know $name is alive. One more day, no more. Try here: $place.</text>
+	</string>
+	<string id="st_imt_lie_zone_friend_1">
+		<text>I trusted you, and $place is still not cleared. I didn't expect that from you.</text>
+	</string>
+	<string id="st_imt_lie_zone_friend_2">
+		<text>My people went to $place and ran into a full camp. Why lie to me?</text>
+	</string>
+	<string id="st_imt_lie_zone_friend_3">
+		<text>$place, remember? Nothing was done there. I'm disappointed.</text>
+	</string>
+	<string id="st_imt_lie_zone_neutral_1">
+		<text>$place is still crawling with them. You took money for nothing.</text>
+	</string>
+	<string id="st_imt_lie_zone_neutral_2">
+		<text>I checked $place. You did not do the job. I'll remember that.</text>
+	</string>
+	<string id="st_imt_lie_zone_neutral_3">
+		<text>Funny, you said $place was clear. It isn't.</text>
+	</string>
+	<string id="st_imt_lie_zone_bad_1">
+		<text>$place isn't cleared, and you spent my money. Watch your back.</text>
+	</string>
+	<string id="st_imt_lie_zone_bad_2">
+		<text>You thought I wouldn't check $place? That was a mistake.</text>
+	</string>
+	<string id="st_imt_lie_zone_bad_3">
+		<text>I paid for $place and got a liar. We'll settle this.</text>
 	</string>
 </string_table>

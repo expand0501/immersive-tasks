@@ -87,6 +87,28 @@
 		<phrase id="30">
 			<script_text>imt_dialog.get_answer</script_text>
 			<next>31</next>
+			<next>32</next>
+			<next>33</next>
+		</phrase>
+		<phrase id="32">
+			<script_text>imt_dialog.bargain_text</script_text>
+			<precondition>imt_dialog.can_bargain</precondition>
+			<action>imt_dialog.bargain</action>
+			<next>34</next>
+		</phrase>
+		<phrase id="33">
+			<script_text>imt_dialog.threat_text</script_text>
+			<precondition>imt_dialog.can_threaten</precondition>
+			<action>imt_dialog.threaten</action>
+			<next>34</next>
+		</phrase>
+		<phrase id="34">
+			<script_text>imt_dialog.get_answer</script_text>
+			<action>imt_dialog.pay_won</action>
+			<next>35</next>
+		</phrase>
+		<phrase id="35">
+			<text>st_imt_bye</text>
 		</phrase>
 		<phrase id="31">
 			<text>st_imt_bye</text>

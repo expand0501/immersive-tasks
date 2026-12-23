@@ -2,7 +2,7 @@
 -- Immersive Tasks by Expand - dialogs: reporting a job, asking about a target
 -- Functions named in configs\gameplay\dialogs_imt.xml. The player's lines are the same for a truth and a lie.
 --------------------------------------------------------------------------------
--- luacheck: globals imt_advance imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
+-- luacheck: globals imt_advance imt_bargain imt_core imt_map imt_mcm imt_rules coh_contracts this ui_mcm
 
 local SLOTS = 10 -- numbered functions; dialogs_imt.xml lists up to 5 tasks of one person and up to 10 targets
 local VARIANTS = 3
@@ -32,11 +32,29 @@ local function task_text(id, n)
 	return imt_core.text(id, { title = game.translate_string(title or "") })
 end
 
-local function report(n, with_pda)
+local function report(npc, n, with_pda)
 	local rec = listed[n] and imt_core.get_state().tasks[listed[n]]
 	local verdict = listed[n] and imt_core.report(listed[n], with_pda)
 	answer = imt_core.answer_text(rec and rec.kind, verdict)
+	if verdict and verdict ~= "early" then
+		imt_bargain.begin(listed[n], npc:id())
+	else
+		imt_bargain.clear()
+	end
 end
+
+--------------------------------------------------------------------------------
+-- More pay: also used by the game's own dialogs for a finished job (imt_bargain)
+--------------------------------------------------------------------------------
+
+function can_bargain() return imt_bargain.can("bargain") end
+function can_threaten() return imt_bargain.can("threat") end
+function bargain_text() return imt_bargain.line("bargain") end
+function threat_text() return imt_bargain.line("threat") end
+-- The engine shows a line before it runs the line's action: paid with the answer, the money message stands below it.
+function bargain() answer = imt_bargain.try("bargain", true) end
+function threaten() answer = imt_bargain.try("threat", true) end
+function pay_won() imt_bargain.pay_won() end
 
 --------------------------------------------------------------------------------
 -- Asking around
@@ -122,8 +140,8 @@ local function add_slot(n)
 	this["has_pda_" .. n] = function() return listed[n] ~= nil and imt_core.has_pda(listed[n]) end
 	this["report_text_" .. n] = function() return task_text("st_imt_report_task", n) end
 	this["report_pda_text_" .. n] = function() return task_text("st_imt_report_task_pda", n) end
-	this["report_" .. n] = function() report(n, false) end
-	this["report_pda_" .. n] = function() report(n, true) end
+	this["report_" .. n] = function(a, b) report(npc_of(a, b), n, false) end
+	this["report_pda_" .. n] = function(a, b) report(npc_of(a, b), n, true) end
 	this["ask_text_" .. n] = function() return imt_core.text("st_imt_ask_target", { name = target_name(n) or "" }) end
 	this["ask_" .. n] = function(a, b) ask(npc_of(a, b), n) end
 	this["adv_has_" .. n] = function() return askable[n] ~= nil end

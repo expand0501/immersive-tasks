@@ -1,0 +1,262 @@
+--------------------------------------------------------------------------------
+-- Immersive Tasks by Expand - more pay for a finished job: bargain or threaten
+--
+-- For jobs of any kind but storylines, also with "enabled" off. The normal pay is never touched. After it the player has one
+-- try: a success pays a share of the money on top, a failure (a threat: always) costs goodwill.
+-- begin() opens the deal when the job is handed in; in person (imt_dialog) and in PDA Expanded's Contacts alike.
+--------------------------------------------------------------------------------
+-- luacheck: globals imt_bargain imt_core imt_mcm imt_rules axr_companions relation_registry story_objects
+
+local rules = imt_rules
+local cfg = imt_mcm.cfg
+local random, ipairs = math.random, ipairs
+local tr = game.translate_string
+
+local KINDS         = { "bargain", "threat" }
+local BARGAIN_HOURS = 72    -- game hours in which earlier successes with the same person count
+local ENEMIES       = -1000 -- attitude at which people turn hostile
+local GOODWILL_MAX  = 3000  -- community_goodwill_limits, when it can't be read
+local VARIANTS      = 3
+
+-- Effects in on_complete that pay money
+local PAY_EFFECTS = { "reward_random_money", "reward_money", "reward_and_remove", "reward_item_cost_mult_and_remove", "=give_reward" }
+
+-- The job just handed in: { id, giver, faction, simple, chance, roll = { bargain, threat }, sum = money counted so far,
+-- paid = the whole pay once it is known, extra = percent won, used }
+local deal
+local counting -- the deal whose pay is coming in
+local rounds = 0
+
+--------------------------------------------------------------------------------
+-- Chances
+--------------------------------------------------------------------------------
+
+local function pays_money(task_id)
+	local done = task_manager.task_ini:r_string_ex(task_id, "on_complete") or ""
+	for _, name in ipairs(PAY_EFFECTS) do
+		if done:find(name, 1, true) then return true end
+	end
+	return false
+end
+
+-- Attitude of the giver's faction to the player; the giver's own one when it is lower and known (only near the player).
+local function attitude(giver, faction)
+	local att = relation_registry.community_goodwill(faction, AC_ID)
+		+ relation_registry.community_relation(faction, character_community(db.actor))
+	local obj = level.object_by_id(giver)
+	return obj and math.min(att, obj:general_goodwill(db.actor)) or att
+end
+
+-- 0 = at the hostile line, 1 = the highest goodwill
+local function goodwill_share(giver, faction)
+	if faction == get_actor_true_community() then return 1 end
+	local limits = ini_sys:r_string_ex("action_points", "community_goodwill_limits") or ""
+	local top = tonumber(limits:match(",%s*(%-?%d+)")) or GOODWILL_MAX
+	return rules.goodwill_share(attitude(giver, faction) - ENEMIES, top - relation_registry.community_goodwill(faction, AC_ID))
+end
+
+-- How many ranks the player is above this person; traders have no rank.
+local function ranks_above(person)
+	if not IsStalker(nil, person:clsid()) then return 0 end
+	local rating = ini_sys:r_string_ex("game_relations", "rating")
+	return rules.rank_step(db.actor:character_rank(), rating) - rules.rank_step(person:rank(), rating)
+end
+
+-- The player's group minus the giver's
+local function people_more(person)
+	local gid = person.group_id
+	local squad = gid and gid ~= 65535 and alife_object(gid)
+	local his = squad and squad:clsid() == clsid.online_offline_group_s and squad:npc_count() or 1
+	return 1 + #axr_companions.list_actor_squad_by_id() - his
+end
+
+-- Traders, mechanics, medics, leaders and story characters can't be threatened, only the people of the simulation.
+local function is_simple(person)
+	return IsStalker(nil, person:clsid()) and person:section_name():find("^sim_default") ~= nil
+		and story_objects.story_id_by_object_id[person.id] == nil
+end
+
+local function earlier_bargains(giver)
+	local past = imt_core.get_state().bargains[giver]
+	return past and imt_core.now_h() < past.till and past.n or 0
+end
+
+--------------------------------------------------------------------------------
+-- The deal
+--------------------------------------------------------------------------------
+
+function clear()
+	deal = nil
+end
+
+-- Call it while the job is still in progress. giver_id: the person the job is handed in to.
+function begin(task_id, giver_id)
+	deal = nil
+	if not (cfg.bargain or cfg.threat) or not db.actor then return end
+	local tsk = task_id and task_manager.get_task_manager().task_info[task_id]
+	local person = imt_core.giver_person(giver_id)
+	if not (tsk and person) or tsk.storyline or not pays_money(task_id) then return end
+
+	local faction = imt_core.giver_faction(task_id, person)
+	local ranks = ranks_above(person)
+	-- The roll belongs to the job, so loading a save doesn't change it.
+	local minute = tsk.inited_time and math.floor(imt_core.to_hours(tsk.inited_time) * 60) or 0
+	deal = {
+		id = task_id, giver = person.id, faction = faction,
+		simple = is_simple(person) and faction ~= get_actor_true_community(),
+		chance = {
+			bargain = rules.bargain_chance(cfg, goodwill_share(person.id, faction), ranks, earlier_bargains(person.id)),
+			threat = rules.threat_chance(cfg, ranks, people_more(person)),
+		},
+		roll = { bargain = rules.job_roll(task_id .. minute .. "b"), threat = rules.job_roll(task_id .. minute .. "t") },
+	}
+	imt_core.dbg("%s: bargain %.2f (roll %.2f), threat %.2f (roll %.2f)", task_id, deal.chance.bargain, deal.roll.bargain,
+		deal.chance.threat, deal.roll.threat)
+end
+
+local function loss_of(kind)
+	return kind == "threat" and cfg.threat_loss or cfg.bargain_loss
+end
+
+-- The loss must not turn the faction hostile. The effect that takes the goodwill applies the economy factor.
+local function risks_war(kind)
+	local loss = loss_of(kind) * (game_difficulties.get_eco_factor("goodwill") or 1)
+	return loss > 0 and attitude(deal.giver, deal.faction) - loss <= ENEMIES
+end
+
+function can(kind)
+	return deal ~= nil and not deal.used and deal.paid ~= 0 and cfg[kind] and (kind == "bargain" or deal.simple)
+		and not risks_war(kind)
+end
+
+-- The player's line
+function line(kind)
+	local odds = deal and cfg.show_odds and ": " .. tr("st_imt_odds_" .. rules.odds(deal.chance[kind])) or ""
+	return imt_core.text("st_imt_" .. kind .. "_say", { odds = odds })
+end
+
+-- What the player can say now: { { kind, text }, ... }
+function options()
+	local t = {}
+	for _, kind in ipairs(KINDS) do
+		if can(kind) then t[#t + 1] = { kind = kind, text = line(kind) } end
+	end
+	return t
+end
+
+local function pay_extra(d)
+	if not (d.extra and d.paid) then return end
+	local sum = rules.extra_pay(d.paid, d.extra, cfg.extra_cap)
+	d.extra = nil
+	if sum > 0 and db.actor then dialogs.relocate_money(db.actor, sum, "in") end
+	imt_core.dbg("%s: %s on top of %s", d.id, sum, d.paid)
+end
+
+-- One try. Returns the giver's words. later: the caller pays with pay_won() once these words are on screen.
+function try(kind, later)
+	if not can(kind) then return tr("st_imt_gone") end
+	local d, state = deal, imt_core.get_state()
+	d.used = true
+	local won = d.roll[kind] < d.chance[kind]
+	imt_core.dbg("%s: %s %s", d.id, kind, won and "worked" or "failed")
+
+	if won and kind == "bargain" then
+		state.bargains[d.giver] = { n = earlier_bargains(d.giver) + 1, till = imt_core.now_h() + BARGAIN_HOURS }
+	end
+	local loss = loss_of(kind)
+	if loss > 0 and (kind == "threat" or not won) then
+		xr_effects.fail_task_dec_goodwill(db.actor, nil, { loss, d.faction })
+	end
+	if kind == "threat" then imt_core.raise_heat(d.faction, rules.HEAT_THREAT, "st_imt_why_threat") end
+	if kind == "threat" and not won and cfg.threat_days > 0 then
+		state.angry[d.giver] = imt_core.now_h() + cfg.threat_days * 24
+	end
+	if won then
+		d.extra = kind == "threat" and cfg.threat_extra or cfg.bargain_extra
+		if not later then pay_extra(d) end
+	end
+	return tr("st_imt_" .. kind .. (won and "_ok_" or "_fail_") .. random(VARIANTS))
+end
+
+-- Pays what a try with "later" has won. While the normal pay is still being counted, close_count() does it.
+function pay_won()
+	if deal then pay_extra(deal) end
+end
+
+--------------------------------------------------------------------------------
+-- Counting the pay
+--------------------------------------------------------------------------------
+
+local function close_count()
+	local d = counting
+	counting = nil
+	d.paid = d.sum
+	pay_extra(d)
+end
+
+-- The pay is complete only in the second frame after the task callback: Yellow Stash Chance pays after the callback, our own
+-- proof bonus (imt_core) comes one frame later.
+-- shortcut: another job that pays within these two frames is counted too; the extra pay has a limit.
+local function settle()
+	rounds = rounds + 1
+	if rounds < 2 then return false end
+	if counting then close_count() end
+	return true
+end
+
+-- For PDA Expanded: money that stands for an item is no pay.
+function pay_uncounted(...)
+	local held = counting
+	counting = nil
+	dialogs.relocate_money(...)
+	counting = held
+end
+
+local function wrap_pay()
+	local money = dialogs.relocate_money
+	dialogs.relocate_money = function(victim, num, direction, ...)
+		if counting and direction == "in" then counting.sum = counting.sum + (tonumber(num) or 0) end
+		return money(victim, num, direction, ...)
+	end
+	local callback = task_manager.task_callback
+	task_manager.task_callback = function(tsk, st, ...)
+		if deal and not deal.sum and st == task.completed and tsk:get_id() == deal.id then
+			if counting then close_count() end
+			counting, rounds, deal.sum = deal, 0, 0
+			CreateTimeEvent("imt", "bargain", 0, settle)
+		end
+		return callback(tsk, st, ...)
+	end
+end
+
+--------------------------------------------------------------------------------
+-- The game's own dialogs for a finished job (dialog_manager builds them each time)
+--------------------------------------------------------------------------------
+
+local FINISH_DIALOGS = { "dm_init_dynamic_task_completed_dialog", "dm_init_sim_dynamic_task_completed_dialog" }
+
+local function wrap_dialogs()
+	local handed_in = axr_task_manager.set_finished_task_complete
+	axr_task_manager.set_finished_task_complete = function(npc, is_sim, ...)
+		begin(axr_task_manager.get_first_finished_task(npc, is_sim), npc:id())
+		return handed_in(npc, is_sim, ...)
+	end
+	for _, name in ipairs(FINISH_DIALOGS) do
+		local init = dialog_manager[name]
+		dialog_manager[name] = function(dialog, ...)
+			init(dialog, ...)
+			-- phrase 1 is the giver's line that pays
+			local add = dialog_manager.add_script_dialog
+			add(1, 10, "imt_dialog.bargain_text", "imt_dialog.can_bargain", "imt_dialog.bargain")
+			add(1, 11, "imt_dialog.threat_text", "imt_dialog.can_threaten", "imt_dialog.threaten")
+			add(10, 12, "imt_dialog.get_answer", nil, "imt_dialog.pay_won")
+			add(11, 12, "imt_dialog.get_answer", nil, "imt_dialog.pay_won")
+			dialog_manager.add_dialog(12, 13, "st_imt_bye")
+		end
+	end
+end
+
+function on_game_start()
+	wrap_pay()
+	wrap_dialogs()
+end

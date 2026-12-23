@@ -269,6 +269,35 @@ PDA bonus, so Yellow Stash Chance and PDA Expanded still see the normal payment)
 
 Not checked: `on_complete` of tasks changed by the taskboard; paying back in person after the giver's squad changed its leader.
 
+## 15. More pay: bargain or threaten (Expand, 2026-12-22; built in 1.4.0; in game except Contacts)
+
+After the giver paid, one try per job. Every job that isn't a storyline and whose `on_complete` pays money, covered or not.
+Everything below is **MCM** unless marked. Percent = percentage points.
+
+| | Bargain | Threat |
+|---|---|---|
+| Extra pay | `bargain_extra` 20 % | `threat_extra` 50 % |
+| Chance | `bargain_base` 15 + `bargain_goodwill` 45 x goodwill share + `bargain_rank` 5 per rank above | `threat_base` 25 + `threat_rank` 8 per rank above + `threat_group` 5 per person more |
+| Limits | `bargain_min` 5, `bargain_max` 90 | `threat_min` 5, `threat_max` 80 |
+| Cost | failure: `bargain_loss` 50 goodwill | always `threat_loss` 150; failure: `threat_days` 3 without work |
+
+- Both: `extra_cap` 5000 RU per job, `show_odds` (words; **fixed** limits 60 / 25 %). Goodwill losses run through the game's effect, so the economy factor applies.
+- Contract on Your Head (Expand, 2026-12-22: "slightly"): each threat, successful or not, +15 heat (**fixed**, `HEAT_THREAT`; first lie 40, contract from 100) and the reason
+  `st_imt_why_threat`. `angry_clients` off or that mod missing: nothing. Bargaining: never.
+- Goodwill share: 0 at the hostile line, 1 at the highest goodwill or in the player's own faction (0 goodwill = 0.25).
+- **Fixed**: 10 points less per successful bargain with the same person in the last 72 game hours; threats only against simulation people
+  (section `sim_default*`, no story id) of another faction; no line when the loss would bring the attitude to -1000.
+- **Fixed**: the roll is a hash of task id and the minute the job was taken, so a reload changes nothing and nothing is saved for it.
+- Switches: `bargain` / `threat` off = that line is gone; both off = turn-in as before. `enabled` off = still works (as the goodwill rules).
+  A failed threat's refusal of work doesn't depend on `refuse_work`.
+- Base for the extra pay: all money of the job, the proof bonus included, before an advance is held back. Not counted: PDA Expanded's money
+  for items (`pay_uncounted`). A job that paid nothing (yellow stash) offers nothing once that is known.
+- The pay comes after the giver's line (the engine calls `task_callback` on its next task update), so the first reply list is built before it is known.
+  An answer given earlier is paid when the count ends (second frame after the callback).
+- In a dialog the extra is paid by the action of the giver's answer line (`imt_dialog.pay_won`): the engine shows a line, then runs its action, so the
+  money message stands below the answer. Contacts calls `try(kind)` and is paid at once.
+- Not built: a failed threat turning the giver hostile (one enemy in a camp starts a fight).
+
 ## 14. Bounty target killed by someone else (Expand, 2026-12-22; built in 1.2.0, offline tests only)
 
 Expand's rule: some time after the death the giver writes that somebody else got the target, and the job is cancelled. No pay, no
@@ -287,3 +316,128 @@ Details:
 - Any open debt of the task is cleared, also after a missed deadline or a cancel.
 - Giver dead: no message, the task ends without a penalty (section 13).
 - `enabled` off: nothing happens, the task is a vanilla one. `advance` off: same rule, without the line about the advance.
+
+## 16. Plan after 1.4.0 (ideas approved by Expand, 2026-12-23; 16.1-16.4 coded in 1.5.0, not run in game; 16.5-16.7 proposed, not coded)
+
+Order: 1.5.0 = 16.1-16.4, 1.6.0 = 16.5-16.6, 1.7.0 = 16.7. `enabled` off = none of this runs, except that the preset still sets
+bargaining and threats. "Preset" = **MCM**, hidden slider, set by the balance preset (16.1).
+
+### 16.1 Balance preset
+
+**MCM** `balance`: Easy / Normal (default) / Hard. **MCM** `custom_balance` (off): off = the preset decides, on = the sliders are shown and decide.
+Rules for the menu: skill `gamma-mcm`, "Balance settings". Normal = today's defaults, except the circle.
+
+| Value | Easy | Normal | Hard |
+|---|---|---|---|
+| Starting circle, m (`radius`, today 100) | 150 | 200 | 300 |
+| Report timer, h | 0 | 1 | 3 |
+| Proof bonus, % | 35 | 25 | 15 |
+| Goodwill loss for a lie, x | 0.5 | 1 | 1.5 |
+| Advance: share / fee, % | 50 / 10 | 40 / 20 | 30 / 30 |
+| Advance: days | 5 | 3 | 2 |
+| Bargain: base chance / goodwill part, % | 25 / 50 | 15 / 45 | 5 / 40 |
+| Bargain: goodwill lost on failure | 25 | 50 | 100 |
+| Threat: base chance, % | 35 | 25 | 15 |
+| Threat: goodwill lost / days without work | 100 / 2 | 150 / 3 | 250 / 5 |
+| False location report found out, % (new) | 40 | 60 | 80 |
+| Fake proof found out, % (new; Expand) | 20 | 50 | 80 |
+| Target's bribe in total, % of the pay (new; Expand) | 150 | 100 | 50 |
+| Client puts a contract on you once found out, % (new; Expand) | 25 | 50 | 75 |
+
+- Same in every preset, hidden sliders: `extra_cap`, `bargain_extra`, `threat_extra`, `check_max`, `rumour_min`, `rumour_max`, `scan_interval`.
+- Sliders removed, **fixed** at today's defaults: `bargain_rank`, `bargain_min`, `bargain_max`, `threat_rank`, `threat_group`, `threat_min`, `threat_max`.
+- Always visible: difficulty, preset, `custom_balance`, all on/off switches, debug.
+
+### 16.2 Lying about locations
+
+**MCM** switch `location_check` (on). Changes the decision of 2026-12-18 (no truth check for locations).
+- Trusted, never checked: the place was clear at any moment between taking the job and the report (`rec.done`), whoever cleared it, or proof was shown.
+  Verified in `tasks_assault.script` (Tasks QoL Pack): the game looks every 3 s for enemy squads at the place, and our record keeps the first "clear",
+  so enemies that come later don't matter.
+- Newcomers during the fight (Expand, 2026-12-23): the job is only about the enemy squads that are at the place when the player first comes within 300 m
+  or first kills one of them there (**fixed**). Their ids are stored once (`rec.squads`). When all of them are dead or have left, the job counts as
+  done for good, whoever else has arrived since. Left = no longer on the location's list and more than 150 m away (**fixed**, Expand, 2026-12-23: a new target takes a
+  squad off the list while it still stands there). Never at the place = no list, only the game's own check counts.
+  Source: the place's own short list `SIMBOARD.smarts[id].squads`, read once, not a scan of all squads (verified in vanilla `sim_board.script`;
+  that it is complete for mutants: test in game). The list survives save and load.
+- Otherwise the report is a lie, also after some kills. 6-24 h later (the bounty check's delay) it is found out with the preset's chance, less 10 points
+  per enemy of the job that the player or a companion killed within 300 m (newcomers count too), at least half of the preset's chance (all **fixed**). Same penalty as a bounty lie.
+- Dropped (Expand, 2026-12-23): "one kill = trusted". One kill and a report would have been free of risk.
+- The verdict is stored at the report, so a load, a map change or night hunters don't change it.
+- Off: as today, only the report timer.
+
+### 16.3 Asking around
+
+No switch; it follows the difficulty.
+- Immersive: the circle starts at the preset's radius. Each good answer makes it 25 % smaller (**fixed**), at least 75 m (**fixed**), and places it again.
+  When the target leaves the circle, the new one has the full size.
+- Hardcore: a good answer moves the last-seen point, as today.
+- **Fixed** chances: 35 % that a person knows something (today), 60 % for the target's own faction.
+- No wrong answers and no warning of the target (Expand, 2026-12-23: removed for now): a person knows nothing or answers truthfully.
+
+### 16.4 Making up for a lie
+
+**MCM** switch `second_chance` (on). Bounties only: a location's state can't be judged later.
+- First lie to that client: half of the goodwill loss at once, and 24 h (**fixed**) to kill the target. The message names the map.
+- Target dead by then, whoever killed it: nothing more, and the lie is taken off the record. Still alive: the other half, and the other consequences (heat, no work).
+- Never after fake proof (16.5), for a second lie, or with a vengeful client (16.7).
+- Off: full consequences at once, as today.
+
+### 16.5 Deal with the target
+
+**MCM** switch `deal` (on). Bounties only, once per job, in person.
+- Line shown when the target is alive, not hostile to the player, and the job is running and not reported.
+- The bribe (preset, share of the lowest pay the job can bring) comes in two parts: a third at once with their PDA, two thirds when the client's check
+  is over, nothing came out and the target is still alive (**fixed** split). The second part is paid by itself, with a message from the target.
+  The body has no PDA later.
+- The PDA works like real proof: no timer, full pay and bonus. The game doesn't mark it as fake.
+- 24-72 h after the report (**fixed**) the client hears about the target. Dead by then, whoever killed it: nothing happens. Alive: found out with the
+  preset's chance, rolled once and never repeated.
+- Found out: **double** goodwill loss (**fixed**), no work from that client for 3 days (`refuse_work`), no second chance, and the contract below.
+- The player may take the first part and still kill the target: no more risk with the client, but the second part is lost and the target's faction takes
+  100 goodwill (**fixed**, on top of the game's own loss). Killed by someone else: only the second part is lost.
+- Why these numbers (Expand, 2026-12-23: the first version was high risk, low reward). Normal, in % of the pay: honest kill with proof 125; deal that holds
+  225 (125 + 33 + 67); deal and then the kill 158 minus goodwill; deal found out 158 minus double goodwill and probably a contract.
+  Bribe, risk and contract chance are Expand's numbers for all three presets (2026-12-23), in the balance preset (16.1). Claude's other
+  versions (Easy 125 / 25, Hard 100 / 70; contract 60 / 80 / 100) were turned down.
+- PDA not handed in: a report without it is a normal lie. Job cancelled or called off: the PDA disappears. In both cases the first part is kept and there is no second one.
+- Off: no line. Deals already made run to their end.
+
+**Contract on Your Head** (existing **MCM** switch `angry_clients`):
+
+| `angry_clients` | That mod | Fake proof found out |
+|---|---|---|
+| Off | any | goodwill and no work only |
+| On | missing | the same |
+| On | installed | preset's chance (Normal 50 %): the faction's heat goes to that mod's contract threshold + 30 (**fixed**). Roll failed: + 80 heat (**fixed**, twice a first lie) |
+
+- Uses only its public `api` (`add_heat`, `heat`, `cfg.threshold`, `cfg.heat_mult`), guarded. We don't place the contract ourselves (`place_contract` isn't in the `api`).
+- Verified in 0.12.0 beta: above the threshold it rolls 15 % per game hour (its default), heat falls 0.5 per hour, so + 30 keeps the faction above it for about 60 h:
+  a contract is nearly certain, unless its own rules block it (grace days, cooldown, safe place, heat multiplier 0, a faction that never pays).
+- New reason on its PDA: "Sold them fake proof of a kill".
+
+### 16.6 Mutant proof
+
+**MCM** switch `mutant_proof` (on). Mutant location jobs only.
+- Looting a mutant of the job killed by the player within 300 m of the place gives a trophy item, one per job. It works like the target's PDA: trusted at once, plus the bonus.
+- Hook: callback `monster_on_loot_init` (vanilla and base GAMMA). That it fires with every loot mod in Expand's build is unknown: test in game.
+- Off: no trophy; one already taken still works.
+
+### 16.7 Client personality
+
+**MCM** switch `personality` (on). Always the same for the same person (hash, nothing saved). All numbers **fixed**.
+
+| | Share | Report timer | Check delay | Found out (16.2, 16.5) | Goodwill loss | Contract chance |
+|---|---|---|---|---|---|---|
+| Ordinary | 30 % | x1 | x1 | - | x1 | - |
+| Trusting | 30 % | x0.5 | x1.5 | -20 points (16.5: -10) | x1 | - |
+| Suspicious | 25 % | x2 | x0.5 | +20 points (16.5: +10) | x1 | - |
+| Vengeful | 15 % | x1 | x1 | - | x1.5 | +20 points, no second chance |
+
+- Chances stay between 5 and 95 %. Shown only by the client's lines (accepting, refusing, finding out), never as a label.
+- Off: everybody is ordinary.
+
+### Test first
+
+- The menu with hidden sliders (Apply, reopen, reset), asking about a dead target, and a dead or missing target at every check.
+- Old saves: running jobs keep their circle until the target leaves it; reports already waiting for a check keep the old rules.

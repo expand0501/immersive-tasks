@@ -33,11 +33,18 @@ played it yet. Design: `docs\notes.md`.
 - Goodwill rules for tasks of any kind (Expand, 2026-12-22), 1.3.0 in `src`, not released; each has its own **MCM** switch (on), independent of `enabled`:
   `blameless_free` (no loss for a failure through nobody's fault; on a covered task no advance debt, `tsk.imt_blameless`) and `no_side_goodwill` (a reward changes only the paying faction).
   The standalone Dynamic Task Givers Demise Remake is retired into this mod.
+- More pay (Expand, 2026-12-22), 1.4.0 in `src`, not released: bargain or threaten after any paid job but storylines, in person and in Contacts, independent of `enabled`.
+  All chances, limits, pay and costs **MCM**; **fixed**: one try, who can't be threatened, roll tied to the job, -10 points per earlier success in 3 days, heat +15 per threat (under `angry_clients`). Section 15.
+- MCM name of `enabled` (Expand, 2026-12-22): "Immersive Assassination and Mutant Hunt Tasks"; the mod and its page stay "Immersive Tasks".
+
+- 1.5.0 in `src`, not built (Expand, 2026-12-23: 1.4.0 is skipped, not released): balance preset with hidden sliders, location lies, asking around, second chance.
+  Rules in `docs\notes.md`, 16.1-16.4; "first lie" = no lie on record with that faction. Planned: deal with the target, mutant proof, client personality (16.5-16.7).
 
 ## Files (`src\gamedata`)
 
 - `scripts\imt_core.script`: records, wrappers of the task functions, truth check, sightings, save data. `imt_advance`: advance, deadline, debts. `imt_map`: markers,
   circle size. `imt_rules`: formulas (offline tests in `tests\unit`). `imt_dialog`, `imt_mcm`, `modxml_imt` (map spots, dialogs).
+- `imt_bargain`: more pay (deal, chances, counting the pay, the game's finish dialogs).
 - `zzz_dynamic_task_givers_demise` (blameless failures; keeps the original mod's file name to override it; rules in the tables at its top), `imt_rewards` (side goodwill).
 - `textures\ui\imt_circle.dds`: made by `tools\make_circle.py`.
 
@@ -49,11 +56,16 @@ played it yet. Design: `docs\notes.md`.
 ## Related installed mods
 
 - 463- Tasks QoL Pack - Serious: replaces `tasks_bounty.script` and `tasks_assault.script`; we wrap its functions at runtime.
-- PDA Expanded (ours, 2.6.3+): its task list calls `imt_core.task_info(task_id)`; since the remote report (not released) also `remote_mode`, `report_remote`, `announce`; keep these names. Contacts also calls `imt_advance.remote_mode`, `remote_debts`, `ask_line`, `offer_text`, `take`, `pay_line`, `pay` and shows the strings `st_imt_adv_open`, `_go`, `_accept`, `_decline`, `st_imt_ask_never_mind`. `answer_text` is shared with `imt_dialog`.
+- PDA Expanded (ours, 2.6.3+): its task list calls `imt_core.task_info(task_id)`; since the remote report (not released) also `remote_mode`, `report_remote`, `announce`; keep these names. Contacts also calls `imt_advance.remote_mode`, `remote_debts`, `ask_line`, `offer_text`, `take`, `pay_line`, `pay` and shows the strings `st_imt_adv_open`, `_go`, `_accept`, `_decline`, `st_imt_ask_never_mind`. `answer_text` is shared with `imt_dialog`. Since 1.4.0 also `imt_bargain.begin`, `options`, `try`, `pay_uncounted`.
 - active-task-ui-enhancements: shows a "return" state from the task stage.
 - 477- Tasks Guide Spot, 293- / 478- PDA Taskboard, Job to Done - Redone: use task targets, stages or givers.
 
 ## Open items
+
+- 1.5.0 in game (2026-12-23, `docs\history.md`): `preset`, `second`, `second_alive`, `ask`, `loc_list`, `loc_lie` PASS.
+  A listed squad is gone only when dead, or off the list and over 150 m away ("near" case: offline test only). The game's own
+  clear check still follows the squad's target. `mutant_zone` FAILs (says "done" at once, cause unknown).
+- 1.4.0: more pay all `pay_*` scenarios pass in game (2026-12-22, `docs\history.md`). Not run: `pdaxct` `more_pay` (needs PDA Expanded 2.11.0).
 
 - 1.2.0: `advance` and `rumour` pass in game (2026-12-22, `docs\history.md`); dead givers offline tests only. The Contacts side is in PDA Expanded 2.10.0.
 - Circle fitting (2026-12-22) (1.2.0) was not run in game: look at a circle at the Rostok / Bar border, and at a save with a cut one.

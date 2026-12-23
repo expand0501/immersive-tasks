@@ -65,3 +65,60 @@ save `claude_test`, `Anomaly QUARK`, live link, suite `imt`.
   `cancelled without penalty: task_giver_alive(...) is false`.
   Unknown: why the game judged the spawned giver dead; removing the target (the intended cause) did not remove it.
 - Not run: `rewards`, `hardcore`, `zone`, `zone_pda`, `mutant_zone`, `dead_time`, `talk`, `dialog`, `circle`.
+
+## 1.4.0 (unreleased): more pay, first run in game (2026-12-22)
+
+Run automatically, not tested by Expand. Profile `Claude Test`, save `claude_test`, `Anomaly QUARK`, live link, suite `imt`, run 20261222-233355:
+5 PASS, 0 FAIL, 1 UNCLEAR. No Lua error from this mod in the game log.
+
+- PASS: `basics` (105 checks), `pay_bargain` (2200 on top of 10950), `pay_bargain_fail` (goodwill -70 = 50 x economy factor), `pay_threat`
+  (5000 on top of 11800, the limit; goodwill -210, heat +15, reason once), `pay_threat_fail` (72 h without work, also after a load; same roll).
+- `pay_report` UNCLEAR: after the report no line was offered, so "the proof bonus counts as pay" is not shown. Inference: test setup, the
+  loner giver resented the loner's death, so the goodwill loss would have made him hostile; his attitude was not logged. The runner now uses a
+  giver of another faction and logs the attitude; passes in the next run.
+- `log-triage.ps1` counts 7 "FATAL blocks": false alarm, the line is "[FE Promin Fix] Installed Fatal Error device registration fix".
+- Forced results (chance 100 / 0 %): the chance formulas have offline tests only.
+- Run 20261222-234327: `pay_report` PASS (2700 on top of 13437, the 2687 proof bonus included; giver's attitude 600). `pay_dialog` FAIL, test
+  input: Expand clicked the bargain line, the scenario waits for the threat. The bargain was rolled at its normal chance (0.17) and failed.
+- Run 20261222-234755: `pay_dialog` PASS with Expand's clicks: threat worked, 5000 on top of 11000 (the limit), heat +15.
+- Verified by eye (`reports\immersive-tasks-shots\20261222-234327-pay-lines.jpg`): both lines stand in the game's own dialog after the giver's
+  answer and the pay, in Russian, with the odds words.
+- After these runs (Expand's request): the extra is paid with the giver's answer line, because its money message stood above the answer. Offline test
+  added. Run 20261222-235427: `pay_bargain`, `pay_threat`, `pay_dialog` (Expand's clicks) PASS; the money message stands below the answer
+  (by eye, `reports\immersive-tasks-shots\20261222-235427-money-below-answer.jpg`). `pay_report` not rerun: same change in the report dialog.
+- Not run: `more_pay` of suite `pdaxct` (needs PDA Expanded 2.11.0), profile `G.A.M.M.A`.
+
+## 1.5.0 (unreleased): second chance in game (2026-12-23)
+
+Run automatically, not tested by Expand. Profile `Claude Test`, save `claude_test`, `Anomaly QUARK`, live link, suite `imt`.
+Run 20261223-155201: `second` and `second_alive` PASS (10 checks each), no mod error lines. The other 1.5.0 scenarios
+(`preset`, `ask`, `loc_list`, `loc_lie`) have not been run. A PDA Expanded file changed during the run (another mod; no effect seen).
+
+Run 20261223-155751: `preset` (33 checks), `ask` (9), `loc_lie` (5) PASS. `loc_list` FAIL (`still_not_done`, `by_list`):
+the job was marked done by the squad list 1 s after the second squad spawned, before any member was killed. Cause unknown:
+inference, the spawned squad took another target and left the location's list (test setup), but not logged. PDA screen
+shader files (PDA Expanded, another mod) changed during the run.
+
+Runs 20261223-160235 and -160424, `loc_list` alone with squad logging: FAIL both (`listed`; then `still_not_done`, `by_list`).
+Seen in -160424: within 1 s of spawning, the held squad was assigned to another location (1473 instead of 1455) and had left
+1455's list while still 1 m from it and online; the mod marked the job done. The test does not hold its squad (test bug), and
+the mod counts a new target as "left" even before the squad has moved.
+
+Fix (2026-12-23): a listed squad is gone only when dead, or off the list and more than 150 m away (`LEAVE_DIST`); offline test
+failed before, passes now. Runs 20261223-161829 and -162106, `loc_list,loc_lie,mutant_zone`: `loc_lie` PASS both times;
+`loc_list` FAIL (`listed`) both times, so the fix is not proven in game; `mutant_zone` FAIL once on `not_done_2`, once on
+`not_done` (the game's own check said "done"; location check off there, so not the fix; cause unknown).
+The spawned squad still got another target within 1 s. Ruled out: `idle_time` (set to 1e9, no change) and the zombie
+"seek" option (already off). Next: log who assigns the squad (`assign_squad_to_smart`, traceback).
+Run 20261223-164707 (`loc_list`, reassignment logged): FAIL. Cause found: both spawned squads got a script target (1463, 1467)
+about 1 s and 4 s after spawning (`sim_squad_scripted:specific_update`), although the test had cleared `scripted_target`,
+`random_targets` and `action_condlist`. Test bug; where the target comes from is not known. The test now replaces
+`get_script_target` on the held squad; not run yet.
+Runs 20261223-165109 and -165323, `loc_list,loc_lie,mutant_zone`, test squads ignoring script targets: the squad now stays.
+-165109: `loc_list` passed `still_not_done`, then a test logging bug crashed the game (fixed). -165323: `loc_lie` PASS;
+`loc_list` FAIL because the task was cancelled mid-test, the spawned giver no longer alive (inference: the dogs killed them);
+`mutant_zone` FAIL `not_done`, `not_done_2` (its existing squad is not held by the test; the game's check said "done").
+Run 20261223-165651 (giver invulnerable, mutant squad held): `loc_list` PASS (7 checks: done once the listed squad is removed,
+a newcomer doesn't count). `mutant_zone` FAIL `not_done`, `not_done_2`: the game's own check said "done" 3 s after the task
+was given although the test set the squad to hold the place; cause unknown (location check off in that scenario).
+The 150 m "off the list but near" case is covered by the offline test only.
