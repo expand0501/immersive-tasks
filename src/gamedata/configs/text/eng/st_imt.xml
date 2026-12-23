@@ -731,4 +731,13 @@
 	<string id="ui_mcm_imt_contract_chance_desc">
 		<text>Once fake proof came out: the chance that the client's faction puts a contract on you. Needs Contract on Your Head and 'Angry clients'.</text>
 	</string>
+	<string id="st_imt_deal_caught_1">
+		<text>Someone came asking about me. Your client knows. Forget the rest of the money.</text>
+	</string>
+	<string id="st_imt_deal_caught_2">
+		<text>They're looking for me again. You couldn't sell the story, so you get nothing more.</text>
+	</string>
+	<string id="st_imt_deal_caught_3">
+		<text>I had to run. So much for our deal. You won't see the rest.</text>
+	</string>
 </string_table>

@@ -93,6 +93,7 @@ T.test("deal found out: double loss, no work, heat over the threshold", function
 	w.env.report("a", true)
 	check(w, 73)
 	T.eq(w.money, 1000)
+	T.eq(w.tips[#w.tips], "st_imt_deal_caught_1")
 	T.eq(w.lost[1], 300)
 	T.eq(w.state.lies.dolg, 1)
 	T.eq(w.state.refuse[3], 73 + 72)

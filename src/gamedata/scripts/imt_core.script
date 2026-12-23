@@ -1060,6 +1060,7 @@ local function judge_deal(check)
 		dbg("%s: the target is dead, nothing comes out", check.id)
 	elseif check.found and giver_alive(check) then
 		caught(check)
+		tip(deal.name, tr("st_imt_deal_caught_" .. random(VARIANTS)), deal.icon) -- why there is no second part
 	else
 		dialogs.relocate_money(db.actor, deal.second, "in")
 		tip(deal.name, tr("st_imt_deal_paid_" .. random(VARIANTS)), deal.icon)

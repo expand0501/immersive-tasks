@@ -731,4 +731,13 @@
 	<string id="ui_mcm_imt_contract_chance_desc">
 		<text>После раскрытия подделки: шанс, что группировка заказчика закажет вас. Нужны Contract on Your Head и «Злые заказчики».</text>
 	</string>
+	<string id="st_imt_deal_caught_1">
+		<text>Кто-то приходил и расспрашивал обо мне. Твой заказчик всё знает. Про остаток денег забудь.</text>
+	</string>
+	<string id="st_imt_deal_caught_2">
+		<text>Меня опять ищут. Ты не сумел их убедить, так что больше ничего не получишь.</text>
+	</string>
+	<string id="st_imt_deal_caught_3">
+		<text>Пришлось уносить ноги. Вот и вся наша сделка. Остального не увидишь.</text>
+	</string>
 </string_table>

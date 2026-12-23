@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.2
+
+Offline tests only, not run in game.
+
+- When a faked death comes out, the target writes why the rest of the bribe isn't coming.
+
 ## 1.6.1
 
 Offline tests only, not run in game.

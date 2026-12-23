@@ -1,6 +1,6 @@
 {
   "name": "Immersive Tasks",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "zip": "Immersive_Tasks_by_Expand_{version}",
   "versionFiles": [
     "src/README_EN.txt",
