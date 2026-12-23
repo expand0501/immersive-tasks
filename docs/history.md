@@ -131,3 +131,9 @@ The 150 m "off the list but near" case is covered by the offline test only.
   Why 1462 rejects it: day-only mutants at an unsuitable time (inference, game hour not logged).
 - Test fix: spawn the squad only at a lair. Run 20261223-175633: 8 of 8 PASS. Before: 20261223-173523 1 of 6,
   -174006 1 of 8, -174535 1 of 8, -175123 1 of 8.
+
+### Contacts bargaining (2026-12-23, 1.5.0 live link, PDA Expanded 2.12.0 installed, `Claude Test`, `claude_test`, Quark)
+
+- `pdaxct` `more_pay`, run 20261223-191313: PASS 12 checks. Bargain +250 and threat +650 on 1250 pay.
+- Run 20261223-191018 FAIL was the test: its forced-success overrides no longer reach the mod's fixed min / max (1.5.0),
+  and it spawned an unused stalker with no place to stand.

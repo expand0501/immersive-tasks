@@ -1,4 +1,4 @@
-Immersive Tasks 1.5.0 от Expand
+Immersive Tasks 1.5.1 от Expand
 
 Заказы на убийство и задания на зачистку больше не показывают точное место цели и не сообщают, что работа сделана.
 Вы получаете район поиска, сами ищете цель, возвращаетесь к заказчику и докладываете. Можно и соврать: заказчик
@@ -59,4 +59,4 @@ MO2, любой приоритет. Нужна G.A.M.M.A. (modded exes). Можно добавить посреди про
 Contract on Your Head: если в MCM включены "Злые заказчики", обман или невозвращённый аванс повышает и розыск у этой группировки.
 
 АВТОРЫ
-Dynamic Task Givers Demise (переделка с разрешения автора). No Good Deed Goes Punished Remake от Garbus (идея).
+Dynamic Task Givers Demise (переделка с разрешения автора), идея из Banjaji's Task Givers Demise. No Good Deed Goes Punished Remake от Garbus (идея).

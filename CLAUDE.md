@@ -3,7 +3,7 @@
 Goal: kill tasks without exact markers or kill confirmation. The player searches with approximate information, reports the
 job to the giver, and may lie about it, at the risk of losing goodwill later.
 
-State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). 1.2.1 is published (2026-12-22). 1.5.0 is built (2026-12-23), not released. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
+State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). 1.2.1 is published (2026-12-22). 1.5.1 is built (2026-12-23; 1.5.0 + readme credit), not released. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
 played it yet. Design: `docs\notes.md`.
 
 ## Decisions (Expand, 2026-12-17)
@@ -65,7 +65,7 @@ played it yet. Design: `docs\notes.md`.
 - 1.5.0 in game (2026-12-23, `docs\history.md`): `preset`, `second`, `second_alive`, `ask`, `loc_list`, `loc_lie` PASS.
   A listed squad is gone only when dead, or off the list and over 150 m away ("near" case: offline test only). The game's own
   clear check still follows the squad's target. `mutant_zone` passes 8/8 (2026-12-23): earlier FAILs were the test's squad being moved on by the game.
-- 1.4.0: more pay all `pay_*` scenarios pass in game (2026-12-22, `docs\history.md`). Not run: `pdaxct` `more_pay` (needs PDA Expanded 2.11.0).
+- 1.4.0: more pay all `pay_*` scenarios pass in game (2026-12-22, `docs\history.md`). Contacts bargain and threat (`pdaxct` `more_pay`) pass with 1.5.0 (2026-12-23).
 
 - 1.2.0: `advance` and `rumour` pass in game (2026-12-22, `docs\history.md`); dead givers offline tests only. The Contacts side is in PDA Expanded 2.10.0.
 - Circle fitting (2026-12-22) (1.2.0) was not run in game: look at a circle at the Rostok / Bar border, and at a save with a cut one.
@@ -81,7 +81,7 @@ played it yet. Design: `docs\notes.md`.
 - Contract on Your Head 0.12.0 beta is installed in `Claude Test`: heat and reason pass the suite; its PDA page was not looked at.
 
 - `blameless` seen in game 2026-12-22 (`docs\history.md`); `rewards` not run (needs No Good Deed disabled). Yellow Stash Chance can replace a covered job's pay, then the advance is not taken back (inference). Not covered: Duty in the North "broken signal" fails by script when its NPC dies.
-- Name the original Dynamic Task Givers Demise author in the readmes.
+- Readmes credit Banjaji's Task Givers Demise (1.5.1, Expand, 2026-12-23).
 
 ## More detail
 

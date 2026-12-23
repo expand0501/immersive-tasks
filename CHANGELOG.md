@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1
+
+- Credits in the readmes: Banjaji's Task Givers Demise. No gameplay changes.
+
 ## 1.5.0
 
 In game (automatic runs): second chance, preset, asking around and a false location report pass; the squad list of location tasks pass. 1.4.0 was not released; its changes are part of this version.

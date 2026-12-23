@@ -1,4 +1,4 @@
-Immersive Tasks 1.5.0 by Expand
+Immersive Tasks 1.5.1 by Expand
 
 Bounties and "clear the location" tasks no longer show you the exact target and no longer tell you that it is done.
 You get a search area, look for the target yourself, return to the client and report the job. You can also lie. The
@@ -57,4 +57,4 @@ OPTIONAL
 Contract on Your Head: with "Angry clients" switched on in MCM, a lie or an unpaid advance also raises that faction's heat.
 
 CREDITS
-Dynamic Task Givers Demise (remade with its author's permission). No Good Deed Goes Punished Remake by Garbus (idea).
+Dynamic Task Givers Demise (remade with its author's permission), inspired by Banjaji's Task Givers Demise. No Good Deed Goes Punished Remake by Garbus (idea).
