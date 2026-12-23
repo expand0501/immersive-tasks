@@ -229,7 +229,7 @@ PDA bonus, so Yellow Stash Chance and PDA Expanded still see the normal payment)
 |---|---|
 | Reported in time | pay minus `owed` |
 | Deadline missed | the giver asks if the job is done, as a reminder (Expand, 2026-12-22): report it within 24 game hours (**fixed**) for the rest of the pay, or return `owed` |
-| Player cancels | the same message and 24 hours; paid back in person or in Contacts |
+| Player cancels, or the job fails (failed: Expand, 2026-12-24) | a message and 24 hours; paid back in person or in Contacts. Failure through nobody's fault with `blameless_free` on: no debt |
 | 24 hours over, target alive / place not clear | default: job withdrawn, counted as a lie (goodwill -150 with the multiplier, +50 % per repeat, no work, heat) |
 | 24 hours over, target dead or place clear, whoever did it, not reported | job closed without the rest of the pay, no penalty, the advance is kept, message |
 | Someone else killed the target | bounty: the giver closes the job, the advance is kept (section 14) |

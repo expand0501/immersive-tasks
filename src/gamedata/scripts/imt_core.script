@@ -574,7 +574,8 @@ local function before_fail(rec)
 	-- "moved": the game cancelled it and has done its own cleanup
 	if not tsk or rec.closed == "moved" then return end
 	if not (rec.closed or giver_gone(rec)) then
-		if rec.adv and tsk.cancelled_by_actor and not tsk.imt_blameless then imt_advance.open_debt(rec) end
+		-- cancelled or failed; only a failure through nobody's fault is free (MCM "blameless_free")
+		if rec.adv and not tsk.imt_blameless then imt_advance.open_debt(rec, not tsk.cancelled_by_actor) end
 		return
 	end
 	-- Nobody's fault, or punished by us: runs on_fail's cleanup (the giver can offer work again) without its goodwill loss.

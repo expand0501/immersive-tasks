@@ -392,6 +392,15 @@
 	<string id="st_imt_adv_cancelled_3">
 		<text>Fine, I'll find someone else. You have until $time to return $owed.</text>
 	</string>
+	<string id="st_imt_adv_failed_1">
+		<text>The job fell through. I want $owed back by $time.</text>
+	</string>
+	<string id="st_imt_adv_failed_2">
+		<text>You didn't deliver. $owed, by $time.</text>
+	</string>
+	<string id="st_imt_adv_failed_3">
+		<text>That job is finished, and not the way I paid for. Return $owed by $time.</text>
+	</string>
 	<string id="st_imt_adv_keep_1">
 		<text>I hear the matter is settled after all. Keep the advance, the job is closed.</text>
 	</string>

@@ -1,4 +1,4 @@
-Immersive Tasks 1.6.4 by Expand
+Immersive Tasks 1.6.5 by Expand
 
 Bounties and "clear the location" tasks no longer show you the exact target and no longer tell you that it is done.
 You get a search area, look for the target yourself, return to the client and report the job. You can also lie. The
@@ -26,7 +26,7 @@ HOW IT WORKS
   found there are gone; those that arrive later don't count.
 - Advance: ask the client for part of the pay up front, in person or in PDA Expanded's Contacts. It costs a fee and sets a
   deadline. When it is over, the client asks if the job is done: report it within 24 game hours to get the rest of the
-  pay, or return the money. If you cancel the job, you also have 24 game hours to return it. Otherwise it counts as a lie.
+  pay, or return the money. If you cancel the job or it fails, you also have 24 game hours to return it. Otherwise it counts as a lie.
   If the client is dead or somebody else did the job, you keep the money.
 - If the client dies, the job is cancelled without a penalty.
 - Fetch, delivery and story tasks work as before, apart from the two goodwill rules below.

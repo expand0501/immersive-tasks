@@ -133,8 +133,8 @@ function pay(ref)
 	return true, tr("st_imt_adv_returned_" .. random(VARIANTS))
 end
 
--- The player cancelled a task with an advance.
-function open_debt(rec)
+-- A task with an advance was cancelled by the player, or failed.
+function open_debt(rec, failed)
 	local state = imt_core.get_state()
 	state.debt_n = state.debt_n + 1
 	local debt = {
@@ -145,7 +145,7 @@ function open_debt(rec)
 		giver = rec.giver, giver_sec = rec.giver_sec, giver_name = rec.giver_name, giver_icon = rec.giver_icon,
 	}
 	state.debts[#state.debts + 1] = debt
-	message(debt, "st_imt_adv_cancelled_", { owed = owed(debt), time = rules.date_text(debt.till) })
+	message(debt, failed and "st_imt_adv_failed_" or "st_imt_adv_cancelled_", { owed = owed(debt), time = rules.date_text(debt.till) })
 	imt_core.dbg("%s: debt %s of %s", rec.id, debt.n, owed(debt))
 end
 

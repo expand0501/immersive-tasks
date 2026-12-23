@@ -201,6 +201,17 @@ T.test("cancelled by the player: a debt that is paid, forgotten or punished", fu
 	end
 end)
 
+T.test("failed job: the same debt as a cancel, unless it was nobody's fault", function()
+	for _, blameless in ipairs({ false, true }) do
+		local w = setup()
+		w.adv.take("a")
+		w.tsk.imt_blameless = blameless or nil
+		w.finish(2)
+		T.eq(#w.core.get_state().debts, blameless and 0 or 1)
+		if not blameless then T.eq(w.last(), "st_imt_adv_failed") end
+	end
+end)
+
 T.test("cancelled location task: clear before the cancel or not", function()
 	for _, done in ipairs({ true, false }) do
 		local w = setup("zone")

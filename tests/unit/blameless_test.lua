@@ -137,4 +137,11 @@ T.test("covered task: a stale status reason is ignored, a dead giver is marked",
 	t.condlist = { { { "fail", { neg("task_giver_alive", "a") } } } }
 	w.fail(t); T.ok(t.cancelled_by_actor); T.ok(t.imt_blameless)
 end)
+T.test("nobody's fault without a penalty: marked for the advance, the cancel is left alone", function()
+	local w = world()
+	local t = w.add("a", { on_fail = { { nil, nil, { call("rm", "s") } } } })
+	w.fail(t, "assault_task_status_functor")
+	T.ok(t.imt_blameless)
+	T.eq(t.cancelled_by_actor, nil)
+end)
 return T.run()

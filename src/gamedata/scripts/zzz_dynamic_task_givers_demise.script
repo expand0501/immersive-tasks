@@ -213,15 +213,15 @@ local function wrap_task_fail()
 		local failing = orig(self, task_id, ...)
 		if not (failing and task) or forced or task.cancelled_by_actor then return failing end
 		if not imt_mcm.cfg.blameless_free then return failing end
-		if not (task.on_fail and charges_penalty(task.on_fail)) then return failing end
 
 		-- A covered task's status "fail" never reaches the engine (imt_core), so a reason noted there is stale.
 		local covered = imt_core.get_state().tasks[task_id]
 		local reason = not covered and task.dtgd_reason or condlist_reason(task)
-		if reason then
+		if not reason then return failing end
+		task.imt_blameless = true -- also without a penalty here: no advance to pay back (imt_core)
+		if task.on_fail and charges_penalty(task.on_fail) then
 			task.on_cancel = build_on_cancel(task)
 			task.cancelled_by_actor = true
-			task.imt_blameless = true -- not the player's cancel: no advance to pay back (imt_core)
 			printf("%s %s cancelled without penalty: %s", LOG_TAG, task_id, reason)
 		end
 		return failing

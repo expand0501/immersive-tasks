@@ -392,6 +392,15 @@
 	<string id="st_imt_adv_cancelled_3">
 		<text>Ладно, найду другого. Вернуть $owed нужно до $time.</text>
 	</string>
+	<string id="st_imt_adv_failed_1">
+		<text>Дело сорвалось. $owed верни до $time.</text>
+	</string>
+	<string id="st_imt_adv_failed_2">
+		<text>Заказ не выполнен. $owed, до $time.</text>
+	</string>
+	<string id="st_imt_adv_failed_3">
+		<text>С этим делом всё, и не за такой исход я платил. Верни $owed до $time.</text>
+	</string>
 	<string id="st_imt_adv_keep_1">
 		<text>Слышал, вопрос всё-таки решился. Аванс оставь себе, дело закрыто.</text>
 	</string>

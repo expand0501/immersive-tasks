@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.5
+
+Offline tests only, not run in game.
+
+- A job with an advance that fails now has to be paid back like a cancelled one. No debt for failures that aren't your fault (MCM "No loss for failures not your fault").
+
 ## 1.6.4
 
 Offline tests only, not run in game.
