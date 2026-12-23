@@ -3,7 +3,7 @@
 Goal: kill tasks without exact markers or kill confirmation. The player searches with approximate information, reports the
 job to the giver, and may lie about it, at the risk of losing goodwill later.
 
-State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). 1.2.1 is published (2026-12-22). All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
+State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). 1.2.1 is published (2026-12-22). 1.5.0 is built (2026-12-23), not released. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
 played it yet. Design: `docs\notes.md`.
 
 ## Decisions (Expand, 2026-12-17)
@@ -37,7 +37,7 @@ played it yet. Design: `docs\notes.md`.
   All chances, limits, pay and costs **MCM**; **fixed**: one try, who can't be threatened, roll tied to the job, -10 points per earlier success in 3 days, heat +15 per threat (under `angry_clients`). Section 15.
 - MCM name of `enabled` (Expand, 2026-12-22): "Immersive Assassination and Mutant Hunt Tasks"; the mod and its page stay "Immersive Tasks".
 
-- 1.5.0 in `src`, not built (Expand, 2026-12-23: 1.4.0 is skipped, not released): balance preset with hidden sliders, location lies, asking around, second chance.
+- 1.5.0 built (Expand, 2026-12-23: 1.4.0 is skipped, not released): balance preset with hidden sliders, location lies, asking around, second chance.
   Rules in `docs\notes.md`, 16.1-16.4; "first lie" = no lie on record with that faction. Planned: deal with the target, mutant proof, client personality (16.5-16.7).
 
 ## Files (`src\gamedata`)
@@ -64,7 +64,7 @@ played it yet. Design: `docs\notes.md`.
 
 - 1.5.0 in game (2026-12-23, `docs\history.md`): `preset`, `second`, `second_alive`, `ask`, `loc_list`, `loc_lie` PASS.
   A listed squad is gone only when dead, or off the list and over 150 m away ("near" case: offline test only). The game's own
-  clear check still follows the squad's target. `mutant_zone` FAILs (says "done" at once, cause unknown).
+  clear check still follows the squad's target. `mutant_zone` passes 8/8 (2026-12-23): earlier FAILs were the test's squad being moved on by the game.
 - 1.4.0: more pay all `pay_*` scenarios pass in game (2026-12-22, `docs\history.md`). Not run: `pdaxct` `more_pay` (needs PDA Expanded 2.11.0).
 
 - 1.2.0: `advance` and `rumour` pass in game (2026-12-22, `docs\history.md`); dead givers offline tests only. The Contacts side is in PDA Expanded 2.10.0.
@@ -79,7 +79,6 @@ played it yet. Design: `docs\notes.md`.
 - A save holding an `imt_target_pda` needs the mod: the readme asks players to finish covered tasks before removal (the mod then releases the PDA).
 - Confirm the "proposed" values with Expand.
 - Contract on Your Head 0.12.0 beta is installed in `Claude Test`: heat and reason pass the suite; its PDA page was not looked at.
-- GitHub repository: not created (needs Expand's OK, public or private).
 
 - `blameless` seen in game 2026-12-22 (`docs\history.md`); `rewards` not run (needs No Good Deed disabled). Yellow Stash Chance can replace a covered job's pay, then the advance is not taken back (inference). Not covered: Duty in the North "broken signal" fails by script when its NPC dies.
 - Name the original Dynamic Task Givers Demise author in the readmes.

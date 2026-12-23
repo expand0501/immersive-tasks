@@ -122,3 +122,12 @@ Run 20261223-165651 (giver invulnerable, mutant squad held): `loc_list` PASS (7 
 a newcomer doesn't count). `mutant_zone` FAIL `not_done`, `not_done_2`: the game's own check said "done" 3 s after the task
 was given although the test set the squad to hold the place; cause unknown (location check off in that scenario).
 The 150 m "off the list but near" case is covered by the offline test only.
+
+### `mutant_zone` (2026-12-23, profile `Claude Test`, save `claude_test`, Quark, live link)
+
+- Cause (verified, run 20261223-173523): "done" came from the game's own `evaluate_squads_smarts`. The test squad's first
+  update moved it off its location (target nil, action 0), so the check found nobody there. Not the mod's code.
+- The failing runs all had the squad at location 1462, which rejected it (`target_precondition` false); passing runs had 1473.
+  Why 1462 rejects it: day-only mutants at an unsuitable time (inference, game hour not logged).
+- Test fix: spawn the squad only at a lair. Run 20261223-175633: 8 of 8 PASS. Before: 20261223-173523 1 of 6,
+  -174006 1 of 8, -174535 1 of 8, -175123 1 of 8.
