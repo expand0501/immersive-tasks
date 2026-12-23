@@ -462,6 +462,18 @@ local function track_squad(rec)
 	rec.squad = now
 end
 
+-- A newer GAMMA tasks_assault.script (repick_or_cancel) moves a location task whose squad left to another place,
+-- or cancels it. The record holds the old place, so read it again.
+local function follow_move(rec)
+	local var = load_var(db.actor, rec.id)
+	if not (var and var.smart_id and var.smart_id ~= rec.smart and fill_zone(rec)) then return end
+	-- what belongs to the old place
+	rec.squads, rec.kills, rec.leader, rec.leader_sec, rec.narrow, rec.base = nil, nil, nil, nil, nil, nil
+	drop_pda(rec)
+	move_marker(rec, false)
+	dbg("%s: moved by the game to %s", rec.id, rec.smart)
+end
+
 local function status_functor(name)
 	local orig = orig_status[name]
 	return function(tsk, task_id)
@@ -482,8 +494,16 @@ local function status_functor(name)
 		end
 		if rec.done then return end
 
+		local forced = tsk.forced_status
 		local result = orig(tsk, task_id)
-		if rec.kind == "zone" then track_squad(rec) end
+		if rec.kind == "zone" then
+			track_squad(rec)
+			if not forced and tsk.forced_status == "fail" then
+				rec.closed = "moved" -- cancelled by the game, not by the player
+				return
+			end
+			follow_move(rec)
+		end
 		if tsk.stage == 1 or result == "fail" then
 			-- "fail" here means the target or the location is gone. Showing that would give the answer away.
 			tsk.stage = 0
@@ -551,7 +571,8 @@ end
 -- The task ends without a success. Returns the task object and its own on_cancel when that was swapped.
 local function before_fail(rec)
 	local tsk = task_manager.get_task_manager().task_info[rec.id]
-	if not tsk then return end
+	-- "moved": the game cancelled it and has done its own cleanup
+	if not tsk or rec.closed == "moved" then return end
 	if not (rec.closed or giver_gone(rec)) then
 		if rec.adv and tsk.cancelled_by_actor and not tsk.imt_blameless then imt_advance.open_debt(rec) end
 		return
@@ -629,6 +650,14 @@ function watch_place(rec)
 	end
 	rec.done = true
 	dbg("%s: done, the squads found there are gone", rec.id)
+	-- the game's own check no longer runs: whoever holds the place now is let go
+	local var = load_var(db.actor, rec.id)
+	free_squad(rec, var and var.squad_id or rec.squad)
+	rec.squad = nil
+	if var and var.squad_id then
+		var.squad_id = nil
+		save_var(db.actor, rec.id, var)
+	end
 end
 
 local function is_running(rec)
@@ -801,6 +830,15 @@ function deal_offer(task_id)
 	if rec and can_deal_on(rec) then return deal_parts(rec) end
 end
 
+-- One entry per person, however many deals: killing them costs the goodwill once.
+local function spare(rec)
+	for _, spared in ipairs(state.spared) do
+		if spared.target == rec.target and bounty_target(spared) then return end
+	end
+	state.spared[#state.spared + 1] = { target = rec.target, target_sec = rec.target_sec, name = rec.name,
+		name_id = rec.name_id, faction = rec.enemy }
+end
+
 -- The first part and the PDA now. Returns true when the deal is made.
 function make_deal(task_id)
 	local first, second = deal_offer(task_id)
@@ -813,8 +851,7 @@ function make_deal(task_id)
 	end
 	rec.pda = se.id
 	rec.deal = { first = first, second = second, name = rec.name, icon = rec.icon, faction = rec.enemy }
-	state.spared[#state.spared + 1] = { target = rec.target, target_sec = rec.target_sec, name = rec.name,
-		name_id = rec.name_id, faction = rec.enemy }
+	spare(rec)
 	dialogs.relocate_money(db.actor, first, "in")
 	news_manager.relocate_item(db.actor, "in", PDA_SECTION, 1)
 	dbg("%s: deal, %s now, %s later", task_id, first, second)

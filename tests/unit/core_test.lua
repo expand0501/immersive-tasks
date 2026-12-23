@@ -20,6 +20,7 @@ local function setup(rec, squad)
 	local function orig_status(tsk)
 		local var = w.vars[tsk.id]
 		if var then var.squad_id = w.next_squad end
+		if w.cancel then tsk.forced_status, tsk.cancelled_by_actor = "fail", true end
 	end
 	w.status = { assault_task_status_functor = orig_status, bounty_task = function() end }
 	w.env = T.load_script("imt_core", {
@@ -214,6 +215,84 @@ T.test("rumour: killer unknown, the player's earlier hit decides", function()
 		T.eq(rumour_after(true, killer), false, tostring(killer))
 		T.eq(rumour_after(nil, killer), true, tostring(killer))
 	end
+end)
+
+-- GAMMA's repick_or_cancel: the status function itself saves another place, or cancels the task.
+local function repick_world()
+	local rec = { id = "a", kind = "zone", smart = 3, marker = 5, level = "L", plevel = "L", start = 0, adv = { sum = 1, fee = 0 },
+		factions = {}, squads = { [1] = "s" }, kills = 2, leader = 9, narrow = 1 }
+	local w = setup(rec)
+	local env = w.env
+	local place = { m_level_vertex_id = 1, m_game_vertex_id = 1, position = { x = 10, y = 0, z = 20 } }
+	env.alife_object = function(id) return id == 4 and place or nil end
+	env.imt_map.level_of = function() return "M" end
+	env.imt_map.level_map = function() end
+	env.imt_map.create_marker = function() return 6 end
+	env.imt_map.show_circle = function() end
+	env.imt_rules.place_circle = function(x, z, r) return x, z, r end
+	env.level = { map_has_object_spot = function() return 0 end }
+	env.parse_list = function() return {} end
+	env.is_squad_monster = {}
+	env.game_relations = { is_factions_enemies = function() return false end }
+	env.task_manager.task_ini = {}
+	env.game.get_game_time = function() return { get = function() return 2012, 1, 1, 0, 0 end } end
+	return w, rec
+end
+
+T.test("location task moved by the game: the record follows to the new place", function()
+	local w, rec = repick_world()
+	w.vars.a = { smart_id = 4 }
+	w.status.assault_task_status_functor({ id = "a", stage = 0 }, "a")
+	T.eq(rec.smart, 4)
+	T.eq(rec.plevel, "M")
+	T.eq(rec.marker, 6)
+	T.eq(rec.squads, nil)
+	T.eq(rec.kills, nil)
+	T.eq(rec.leader, nil)
+	T.eq(rec.narrow, nil)
+	T.eq(rec.closed, nil)
+end)
+
+local function cancel_check(tsk)
+	local w, rec = repick_world()
+	local debts = 0
+	w.env.imt_advance = { open_debt = function() debts = debts + 1 end }
+	w.cancel = true
+	w.status.assault_task_status_functor(tsk, "a")
+	w.env.task_manager.get_task_manager = function() return { task_info = { a = tsk } } end
+	local closed = rec.closed
+	w.finish(w.task.fail)
+	return closed, debts
+end
+
+T.test("location task cancelled by the game: no debt, no second cleanup", function()
+	local tsk = { id = "a", stage = 0, on_cancel = "own" }
+	local closed, debts = cancel_check(tsk)
+	T.eq(closed, "moved")
+	T.eq(debts, 0)
+	T.eq(tsk.on_cancel, "own")
+end)
+
+T.test("location task cancelled by the player before the check: the debt opens", function()
+	local closed, debts = cancel_check({ id = "a", stage = 0, forced_status = "fail", cancelled_by_actor = true })
+	T.eq(closed, nil)
+	T.eq(debts, 1)
+end)
+
+T.test("done while a newcomer holds the place: the newcomer is let go", function()
+	local squad = { force_online = true, npc_count = function() return 1 end }
+	local rec = { id = "a", kind = "zone", smart = 3, squads = { [1] = "s" }, squad = 7 }
+	local w = setup(rec, squad)
+	w.cfg.location_check = true
+	w.env.SIMBOARD = { smarts = { [3] = { squads = {} } } }
+	local place = {}
+	w.env.alife_object = function(id) return id == 7 and squad or id == 3 and place or nil end
+	w.env.save_var = function(_, id, var) w.vars[id] = var end
+	w.env.watch_place(rec)
+	T.eq(rec.done, true)
+	T.eq(squad.force_online, nil)
+	T.eq(rec.squad, nil)
+	T.eq(w.vars.a.squad_id, nil)
 end)
 
 return T.run()

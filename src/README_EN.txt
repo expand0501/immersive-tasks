@@ -1,4 +1,4 @@
-Immersive Tasks 1.6.3 by Expand
+Immersive Tasks 1.6.4 by Expand
 
 Bounties and "clear the location" tasks no longer show you the exact target and no longer tell you that it is done.
 You get a search area, look for the target yourself, return to the client and report the job. You can also lie. The

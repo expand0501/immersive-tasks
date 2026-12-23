@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.4
+
+Offline tests only, not run in game.
+
+- Fixed: current GAMMA can move a "clear the location" task to another place after you take it; the search circle and the checks now follow. If GAMMA cancels such a task, you no longer owe the advance back.
+- Fixed: two deals with the same target no longer cost the goodwill twice when you kill them.
+- Fixed: enemies who came to a place after its job was done are no longer kept online until you report.
+
 ## 1.6.3
 
 Offline tests only, not run in game.

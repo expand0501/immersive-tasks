@@ -130,4 +130,16 @@ T.test("deal: killing the target after the second part is paid still costs 100",
 	T.eq(#w.lost, 1)
 	T.eq(w.lost[1], 100)
 end)
+T.test("two deals with one target: killing them costs the goodwill once", function()
+	local rec = { kind = "bounty", start = 0, faction = "dolg", enemy = "bandit", name = "n", target = 2,
+		target_sec = "sim", name_id = "n", giver = 3, giver_sec = "giver" }
+	local a, b = { id = "a" }, { id = "b" }
+	for k, v in pairs(rec) do a[k], b[k] = v, v end
+	local w = world({ version = 2, tasks = { a = a, b = b } })
+	w.env.task_manager.get_task_manager = function() return { task_info = { a = {}, b = {} }, set_task_completed = function() end } end
+	T.eq(w.env.make_deal("a"), true)
+	T.eq(w.env.make_deal("b"), true)
+	kill(w)
+	T.eq(#w.lost, 1)
+end)
 return T.run()
