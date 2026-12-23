@@ -323,3 +323,34 @@
 		</phrase>
 	</phrase_list>
 </dialog>
+<dialog id="imt_deal">
+	<precondition>imt_dialog.can_deal</precondition>
+	<phrase_list>
+		<phrase id="0">
+			<text>st_imt_deal_open</text>
+			<action>imt_dialog.list_deal</action>
+			<next>1</next>
+		</phrase>
+		<phrase id="1">
+			<script_text>imt_dialog.get_answer</script_text>
+			<next>11</next>
+			<next>12</next>
+		</phrase>
+		<phrase id="11">
+			<text>st_imt_deal_accept</text>
+			<precondition>imt_dialog.deal_open</precondition>
+			<action>imt_dialog.take_deal</action>
+			<next>30</next>
+		</phrase>
+		<phrase id="12">
+			<text>st_imt_deal_decline</text>
+		</phrase>
+		<phrase id="30">
+			<script_text>imt_dialog.get_answer</script_text>
+			<next>31</next>
+		</phrase>
+		<phrase id="31">
+			<text>st_imt_bye</text>
+		</phrase>
+	</phrase_list>
+</dialog>

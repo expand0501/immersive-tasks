@@ -3,7 +3,7 @@
 Goal: kill tasks without exact markers or kill confirmation. The player searches with approximate information, reports the
 job to the giver, and may lie about it, at the risk of losing goodwill later.
 
-State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). 1.2.1 is published (2026-12-22). 1.5.1 is built (2026-12-23; 1.5.0 + readme credit), not released. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
+State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). 1.2.1 is published (2026-12-22). 1.6.0 is built (2026-12-23: deal with the target, mutant proof, offline tests only), not released. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
 played it yet. Design: `docs\notes.md`.
 
 ## Decisions (Expand, 2026-12-17)
@@ -38,7 +38,8 @@ played it yet. Design: `docs\notes.md`.
 - MCM name of `enabled` (Expand, 2026-12-22): "Immersive Assassination and Mutant Hunt Tasks"; the mod and its page stay "Immersive Tasks".
 
 - 1.5.0 built (Expand, 2026-12-23: 1.4.0 is skipped, not released): balance preset with hidden sliders, location lies, asking around, second chance.
-  Rules in `docs\notes.md`, 16.1-16.4; "first lie" = no lie on record with that faction. Planned: deal with the target, mutant proof, client personality (16.5-16.7).
+  Rules in `docs\notes.md`, 16.1-16.4; "first lie" = no lie on record with that faction. Planned: client personality (16.7).
+- 1.6.0 (Expand, 2026-12-23): deal with the target and mutant proof, rules in `docs\notes.md`, 16.5-16.6. Open question: killing the target after the second part was paid has no penalty now.
 
 ## Files (`src\gamedata`)
 

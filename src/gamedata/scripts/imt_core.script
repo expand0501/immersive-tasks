@@ -15,6 +15,8 @@ local DATA_VERSION = 2 -- 2: circles of 1.4.0 and older are kept until the targe
 local OLD_RADIUS   = 100   -- the circle of records saved without one (1.1.0 and older)
 local TICK         = 2     -- seconds between two runs of tick()
 local PDA_SECTION  = "imt_target_pda"
+local TROPHY_SECTION = "imt_trophy"
+local PROOF = { [PDA_SECTION] = true, [TROPHY_SECTION] = true } -- rec.pda holds either
 local ZONE_RADIUS  = 300   -- metres, search circle of a location task in Hardcore
 local SIGHT_DIST   = 100   -- metres between a squad and the target for a sighting
 local SIGHT_MOVE   = 30    -- metres the target must have moved before the marker follows a sighting
@@ -29,6 +31,11 @@ local VARIANTS     = 3     -- texts per message
 local ARRIVE_DIST  = 300   -- metres from a location: the player is there, and kills count
 local LEAVE_DIST   = 150   -- metres from a location: a listed squad with a new target has left only beyond this
 local SECOND_HOURS = 24    -- time to make up for a lie
+local DEAL_WAIT_MIN, DEAL_WAIT_MAX = 24, 72 -- game hours until the client hears about a target whose death was faked
+local SKIN_DIST = 5        -- metres: NPCs who skin a mutant send the same callback as the player
+local DEAL_GOODWILL = 100  -- goodwill of the target's faction for killing them after a deal
+local CONTRACT_MARGIN = 30 -- heat above Contract on Your Head's threshold when fake proof brings a contract
+local FAKE_HEAT = 80       -- the heat otherwise
 
 local KIND_BY_STATUS = { bounty_task = "bounty", assault_task_status_functor = "zone" }
 local TARGET_FUNCTOR = { bounty = "general_bounty_task", zone = "assault_task_target_functor" }
@@ -311,12 +318,12 @@ end
 
 local function pda_alive(rec)
 	local se = rec.pda and alife_object(rec.pda)
-	return se ~= nil and se:section_name() == PDA_SECTION
+	return se ~= nil and PROOF[se:section_name()] or false
 end
 
 local function drop_pda(rec)
 	local se = rec.pda and alife_object(rec.pda)
-	if se and se:section_name() == PDA_SECTION then alife_release(se) end
+	if se and PROOF[se:section_name()] then alife_release(se) end
 	rec.pda = nil
 end
 
@@ -376,7 +383,7 @@ local function set_done(rec)
 	rec.done = true
 	dbg("%s: done", rec.id)
 	if rec.kind ~= "bounty" then return end
-	put_pda(rec, bounty_target(rec))
+	if not rec.deal then put_pda(rec, bounty_target(rec)) end -- after a deal the player already has it
 	if not killed_by_player(rec) then
 		local delay = rules.rumour_delay(cfg.rumour_min, cfg.rumour_max, random())
 		rec.rumour = now_h() + delay
@@ -661,7 +668,7 @@ end
 function has_pda(task_id)
 	local rec = state.tasks[task_id]
 	local obj = rec and rec.pda and level.object_by_id(rec.pda)
-	local parent = obj and obj:section() == PDA_SECTION and obj:parent()
+	local parent = obj and PROOF[obj:section()] and obj:parent()
 	return parent and parent:id() == AC_ID or false
 end
 
@@ -682,18 +689,24 @@ function report(task_id, with_pda)
 	if verdict == "early" then return verdict end
 
 	rec.reported = verdict
-	if verdict == "pda" then
-		drop_pda(rec)
+	-- the only PDA of a target with a deal is the one they handed over themselves
+	local fake = verdict == "pda" and rec.deal ~= nil
+	if verdict == "pda" then drop_pda(rec) end
+	if verdict == "pda" and not fake then
 		honest(rec.faction)
 	elseif rec.kind == "bounty" or cfg.location_check then -- else the report timer alone judges a location
-		local delay = rules.check_delay(cfg.check_max, random())
+		local delay = fake and DEAL_WAIT_MIN + (DEAL_WAIT_MAX - DEAL_WAIT_MIN) * random()
+			or rules.check_delay(cfg.check_max, random())
 		local check = {
 			id = rec.id, kind = rec.kind, due = now_h() + delay,
 			done = rec.done, name = rec.name, name_id = rec.name_id, target = rec.target, target_sec = rec.target_sec,
 			level = rec.level, faction = rec.faction,
 			giver = rec.giver, giver_sec = rec.giver_sec, giver_name = rec.giver_name, giver_icon = rec.giver_icon,
+			deal = rec.deal,
 		}
-		if rec.kind == "bounty" then
+		if fake then
+			check.fake, check.found = true, random() < cfg.fake_found / 100 -- rolled once
+		elseif rec.kind == "bounty" then
 			check.second_ok = true
 		elseif not rec.done then -- decided now: nothing that happens later changes it
 			check.found = random() < rules.found_chance(cfg.loc_found, rec.kills or 0)
@@ -707,9 +720,10 @@ end
 
 local ANSWER = { early = "st_imt_refuse_early_", ok = "st_imt_accept_", pda = "st_imt_accept_pda_" }
 
--- The giver's line for a verdict of report(); a nil verdict means the task is gone.
-function answer_text(kind, verdict)
-	local id = verdict and (ANSWER[verdict] .. random(VARIANTS)) or "st_imt_gone"
+-- The giver's line for a verdict of report(); a nil verdict means the task is gone. trophy: the proof is a mutant trophy.
+function answer_text(kind, verdict, trophy)
+	local prefix = trophy and verdict == "pda" and "st_imt_accept_trophy_" or ANSWER[verdict]
+	local id = verdict and (prefix .. random(VARIANTS)) or "st_imt_gone"
 	-- line 2 announces a check, which locations never get
 	if kind == "zone" and id == "st_imt_accept_2" then id = "st_imt_accept_zone_2" end
 	return tr(id)
@@ -763,6 +777,76 @@ function ask(npc, task_id)
 	rec.narrow = (rec.narrow or 0) + 1
 	move_marker(rec, false)
 	return true, rec.level
+end
+
+--------------------------------------------------------------------------------
+-- Deal with the target (imt_dialog) and the mutant trophy
+--------------------------------------------------------------------------------
+
+local function deal_parts(rec)
+	local on_complete = task_manager.task_ini:r_string_ex(rec.id, "on_complete")
+	return rules.bribe(rules.lowest_pay(on_complete, game_difficulties.get_eco_factor("rewards") or 1), cfg.bribe)
+end
+
+local function can_deal_on(rec)
+	return cfg.deal and rec.kind == "bounty" and not (rec.deal or rec.done) and bounty_target(rec) ~= nil and deal_parts(rec) > 0
+end
+
+-- Id of the job this person can be offered a deal on: their own head.
+function deal_task(npc)
+	local id = npc:id()
+	return sorted_ids(function(rec) return rec.target == id and can_deal_on(rec) end)[1]
+end
+
+-- Both parts of the offer; nil when the job is gone.
+function deal_offer(task_id)
+	local rec = running(task_id)
+	if rec and can_deal_on(rec) then return deal_parts(rec) end
+end
+
+-- The first part and the PDA now. Returns true when the deal is made.
+function make_deal(task_id)
+	local first, second = deal_offer(task_id)
+	if not first then return false end
+	local rec = state.tasks[task_id]
+	local se = alife_create_item(PDA_SECTION, db.actor)
+	if not se then
+		printf("[IMT] ! %s: no PDA could be created, no deal", task_id)
+		return false
+	end
+	rec.pda = se.id
+	rec.deal = { first = first, second = second, name = rec.name, icon = rec.icon, faction = rec.enemy }
+	dialogs.relocate_money(db.actor, first, "in")
+	news_manager.relocate_item(db.actor, "in", PDA_SECTION, 1)
+	dbg("%s: deal, %s now, %s later", task_id, first, second)
+	return true
+end
+
+-- The player killed someone who paid for their life. holder: a running record or a waiting check.
+local function betray(holder)
+	local deal = holder.deal
+	if not deal or deal.killed or not bounty_target(holder) then return end
+	deal.killed = true
+	if GOODWILL_FACTIONS[deal.faction] then
+		xr_effects.fail_task_dec_goodwill(db.actor, nil, { DEAL_GOODWILL, deal.faction })
+	end
+	dbg("%s: killed after a deal", holder.id)
+end
+
+local function monster_on_loot_init(monster)
+	if not (cfg.enabled and cfg.mutant_proof and monster and db.actor) then return end
+	if db.actor:position():distance_to_sqr(monster:position()) > SKIN_DIST * SKIN_DIST then return end
+	local id, sec = monster:id(), monster:section()
+	for _, rec in pairs(state.tasks) do
+		if rec.prey and rec.prey[id] == sec and not (rec.trophy or rec.reported or rec.closed) then
+			local se = alife_create_item(TROPHY_SECTION, db.actor)
+			if se then
+				rec.pda, rec.trophy, rec.prey = se.id, true, nil
+				news_manager.relocate_item(db.actor, "in", TROPHY_SECTION, 1)
+				dbg("%s: trophy %s", rec.id, se.id)
+			end
+		end
+	end
 end
 
 --------------------------------------------------------------------------------
@@ -930,6 +1014,45 @@ local function give_chance(check)
 	state.checks[#state.checks + 1] = check
 end
 
+-- Heat for fake proof: by chance enough for that mod to place a contract. Its add_heat multiplies by heat_mult.
+local function contract_heat(faction)
+	local api = coh_contracts and coh_contracts.api
+	if not api then return end
+	local heat = FAKE_HEAT
+	if random() < cfg.contract_chance / 100 then
+		local conf, list = api.cfg, type(api.heat) == "function" and api.heat()
+		local mult = conf and conf.heat_mult or 0
+		if list and mult > 0 and conf.threshold then
+			heat = math.max(conf.threshold + CONTRACT_MARGIN - (list[faction] or 0), 0) / mult
+		end
+	end
+	raise_heat(faction, heat, "st_imt_why_fake")
+end
+
+-- Fake proof came out: twice the loss, no work, and perhaps a contract.
+local function caught(check)
+	local earlier = state.lies[check.faction] or 0
+	state.lies[check.faction] = earlier + 1
+	message(check, "st_imt_fake_" .. random(VARIANTS), check.level)
+	lose_goodwill(check, earlier, 2)
+	if cfg.refuse_work and check.giver then state.refuse[check.giver] = now_h() + REFUSE_HOURS end
+	contract_heat(check.faction)
+end
+
+-- The client's check of fake proof is over.
+local function judge_deal(check)
+	local se, deal = bounty_target(check), check.deal
+	if not (se and se:alive()) then
+		dbg("%s: the target is dead, nothing comes out", check.id)
+	elseif check.found and giver_alive(check) then
+		caught(check)
+	else
+		dialogs.relocate_money(db.actor, deal.second, "in")
+		tip(deal.name, tr("st_imt_deal_paid_" .. random(VARIANTS)), deal.icon)
+		dbg("%s: second part %s paid", check.id, deal.second)
+	end
+end
+
 function run_checks()
 	local now = now_h()
 	for i = #state.checks, 1, -1 do
@@ -937,7 +1060,9 @@ function run_checks()
 		if now >= check.due then
 			table.remove(state.checks, i)
 			local zone = check.kind == "zone" -- checks saved by 1.4.0 and older have no kind: all bounties
-			if check.done or (not zone and is_true(check)) then
+			if check.fake then
+				judge_deal(check)
+			elseif check.done or (not zone and is_true(check)) then
 				honest(check.faction)
 				dbg("%s: the report was true", check.id)
 			elseif zone and not check.found then
@@ -1048,7 +1173,13 @@ local function npc_on_death_callback(npc, who)
 		if rec.target == nid then
 			rec.by_player = side
 			rec.killer = not side and IsStalker(who) and character_community(who) or nil
+			if side then betray(rec) end
 		end
+	end
+	if not side then return end
+	-- shortcut: not after the player cancelled the job; the record is gone then
+	for _, check in ipairs(state.checks) do
+		if check.target == nid then betray(check) end
 	end
 end
 
@@ -1066,6 +1197,10 @@ local function squad_on_npc_death(squad, se_npc, se_killer)
 		if rec.kind == "zone" and not rec.reported and rec.factions[squad.player_id] and rec.plevel == map.level_of(se_npc) then
 			local smart = alife_object(rec.smart)
 			local dist = smart and smart.position:distance_to(se_npc.position)
+			if dist and by_player and dist <= ARRIVE_DIST and rec.mutants and cfg.mutant_proof and not rec.trophy then
+				rec.prey = rec.prey or {} -- the game asks for their loot later (monster_on_loot_init)
+				rec.prey[se_npc.id] = se_npc:section_name()
+			end
 			if dist and by_player and dist <= ARRIVE_DIST and cfg.location_check then
 				rec.kills = (rec.kills or 0) + 1
 				if not rec.squads then
@@ -1152,5 +1287,6 @@ function on_game_start()
 	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
 	RegisterScriptCallback("npc_on_death_callback", npc_on_death_callback)
 	RegisterScriptCallback("squad_on_npc_death", squad_on_npc_death)
+	RegisterScriptCallback("monster_on_loot_init", monster_on_loot_init)
 	RegisterScriptCallback("on_option_change", imt_mcm.load_settings)
 end

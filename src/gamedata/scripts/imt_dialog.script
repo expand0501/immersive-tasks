@@ -32,10 +32,15 @@ local function task_text(id, n)
 	return imt_core.text(id, { title = game.translate_string(title or "") })
 end
 
+local function proof_text(n)
+	local rec = listed[n] and imt_core.get_state().tasks[listed[n]]
+	return task_text(rec and rec.trophy and "st_imt_report_task_trophy" or "st_imt_report_task_pda", n)
+end
+
 local function report(npc, n, with_pda)
 	local rec = listed[n] and imt_core.get_state().tasks[listed[n]]
 	local verdict = listed[n] and imt_core.report(listed[n], with_pda)
-	answer = imt_core.answer_text(rec and rec.kind, verdict)
+	answer = imt_core.answer_text(rec and rec.kind, verdict, rec and rec.trophy)
 	if verdict and verdict ~= "early" then
 		imt_bargain.begin(listed[n], npc:id())
 	else
@@ -91,6 +96,33 @@ function get_answer()
 end
 
 --------------------------------------------------------------------------------
+-- Deal with the target
+--------------------------------------------------------------------------------
+
+local deal_id -- the job behind the open dialog
+
+function can_deal(a, b)
+	local npc = npc_of(a, b)
+	if not IsStalker(npc) or npc:relation(db.actor) == game_object.enemy then return false end
+	return imt_core.deal_task(npc) ~= nil
+end
+
+function list_deal(a, b)
+	deal_id = imt_core.deal_task(npc_of(a, b))
+	local first, second = imt_core.deal_offer(deal_id)
+	answer = first and imt_core.text("st_imt_deal_offer_" .. math.random(VARIANTS), { first = first, second = second })
+		or game.translate_string("st_imt_gone")
+end
+
+function deal_open()
+	return imt_core.deal_offer(deal_id) ~= nil
+end
+
+function take_deal()
+	answer = game.translate_string(imt_core.make_deal(deal_id) and "st_imt_deal_taken_" .. math.random(VARIANTS) or "st_imt_gone")
+end
+
+--------------------------------------------------------------------------------
 -- Advance payment: asking for it and paying it back
 --------------------------------------------------------------------------------
 
@@ -139,7 +171,7 @@ local function add_slot(n)
 	this["has_" .. n] = function() return listed[n] ~= nil end
 	this["has_pda_" .. n] = function() return listed[n] ~= nil and imt_core.has_pda(listed[n]) end
 	this["report_text_" .. n] = function() return task_text("st_imt_report_task", n) end
-	this["report_pda_text_" .. n] = function() return task_text("st_imt_report_task_pda", n) end
+	this["report_pda_text_" .. n] = function() return proof_text(n) end
 	this["report_" .. n] = function(a, b) report(npc_of(a, b), n, false) end
 	this["report_pda_" .. n] = function(a, b) report(npc_of(a, b), n, true) end
 	this["ask_text_" .. n] = function() return imt_core.text("st_imt_ask_target", { name = target_name(n) or "" }) end
@@ -160,6 +192,7 @@ local function on_dialog_list(_, list)
 	if sim or list:has("dm_ordered_task_completed_dialog") then
 		list:add("imt_report")
 		list:add("imt_money")
+		list:add("imt_deal")
 	end
 	if sim then list:add("imt_ask") end
 end

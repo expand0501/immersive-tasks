@@ -632,4 +632,103 @@
 	<string id="st_imt_lie_zone_bad_3">
 		<text>Я платил за $place, а получил лжеца. Мы это уладим.</text>
 	</string>
+	<string id="st_imt_deal_open">
+		<text>Мне платят за твою голову. Сколько стоит остаться в живых?</text>
+	</string>
+	<string id="st_imt_deal_offer_1">
+		<text>$first RU сейчас и мой КПК: покажешь заказчику, и я мёртв. Ещё $second, когда он проверит и поверит.</text>
+	</string>
+	<string id="st_imt_deal_offer_2">
+		<text>Слушай. Бери мой КПК и $first RU, скажи, что дело сделано. Если меня не станут искать, получишь ещё $second.</text>
+	</string>
+	<string id="st_imt_deal_offer_3">
+		<text>Лучше заплатить, чем сдохнуть. $first RU и мой КПК сейчас, $second, когда заказчик будет доволен.</text>
+	</string>
+	<string id="st_imt_deal_accept">
+		<text>Договорились. Сиди тихо.</text>
+	</string>
+	<string id="st_imt_deal_decline">
+		<text>Не пойдёт.</text>
+	</string>
+	<string id="st_imt_deal_taken_1">
+		<text>Разумно. Держи.</text>
+	</string>
+	<string id="st_imt_deal_taken_2">
+		<text>Мы не встречались.</text>
+	</string>
+	<string id="st_imt_deal_taken_3">
+		<text>Больше ты обо мне не услышишь. И они тоже.</text>
+	</string>
+	<string id="st_imt_deal_paid_1">
+		<text>За мной никто не пришёл. Вот остальное, как договаривались.</text>
+	</string>
+	<string id="st_imt_deal_paid_2">
+		<text>Похоже, заказчик купился. Остаток твой.</text>
+	</string>
+	<string id="st_imt_deal_paid_3">
+		<text>Ещё дышу, спасибо тебе. Отправляю остаток.</text>
+	</string>
+	<string id="st_imt_fake_1">
+		<text>$name жив, его видели. Ты подсунул мне липу. Между нами всё.</text>
+	</string>
+	<string id="st_imt_fake_2">
+		<text>КПК ещё не труп. $name спокойно гуляет, и я знаю, что ты сделал.</text>
+	</string>
+	<string id="st_imt_fake_3">
+		<text>Ты взял деньги и у меня, и у того, кого должен был убрать: $name. Очень зря.</text>
+	</string>
+	<string id="st_imt_why_fake">
+		<text>Продал им фальшивое доказательство убийства</text>
+	</string>
+	<string id="st_imt_trophy_name">
+		<text>Трофей с мутанта</text>
+	</string>
+	<string id="st_imt_trophy_descr">
+		<text>Трофей с мутанта, за которых вам платят. Покажите заказчику как доказательство: вопросов не будет, и немного доплатят.</text>
+	</string>
+	<string id="st_imt_report_task_trophy">
+		<text>«$title»: сделано. Вот трофей, как доказательство.</text>
+	</string>
+	<string id="st_imt_accept_trophy_1">
+		<text>Да, это от той самой твари. Вопросов нет. За старания накинул сверху.</text>
+	</string>
+	<string id="st_imt_accept_trophy_2">
+		<text>Вот это я понимаю, доказательство. Держи, заслужил чуть больше.</text>
+	</string>
+	<string id="st_imt_accept_trophy_3">
+		<text>Настоящий охотник. Твоя плата и немного сверху.</text>
+	</string>
+	<string id="ui_mcm_imt_mutant_proof">
+		<text>Трофеи мутантов как доказательство</text>
+	</string>
+	<string id="ui_mcm_imt_mutant_proof_desc">
+		<text>Задания на мутантов: обыск мутанта, убитого вами или напарником возле места, даёт трофей, один на задание. Покажите его заказчику: поверит сразу и даст бонус за доказательство. Выкл.: новых трофеев нет.</text>
+	</string>
+	<string id="ui_mcm_imt_deal_title">
+		<text>Сделка с целью</text>
+	</string>
+	<string id="ui_mcm_imt_deal">
+		<text>Цель может откупиться</text>
+	</string>
+	<string id="ui_mcm_imt_deal_desc">
+		<text>Заказы на убийство: поговорите с целью, если она не враждебна, и возьмите взятку за фальшивую смерть. Треть и КПК сразу, остальное, если заказчик не узнает. Выкл.: новых сделок нет.</text>
+	</string>
+	<string id="ui_mcm_imt_bribe">
+		<text>Взятка (% от оплаты)</text>
+	</string>
+	<string id="ui_mcm_imt_bribe_desc">
+		<text>Обе части вместе, от наименьшей возможной оплаты задания.</text>
+	</string>
+	<string id="ui_mcm_imt_fake_found">
+		<text>Шанс раскрытия подделки (%)</text>
+	</string>
+	<string id="ui_mcm_imt_fake_found_desc">
+		<text>Проверяется один раз, через 1-3 игровых дня после доклада. Раскрылось: двойная потеря репутации и, при включённом отказе от работы, 3 дня без заданий.</text>
+	</string>
+	<string id="ui_mcm_imt_contract_chance">
+		<text>Шанс заказа на вас (%)</text>
+	</string>
+	<string id="ui_mcm_imt_contract_chance_desc">
+		<text>После раскрытия подделки: шанс, что группировка заказчика закажет вас. Нужны Contract on Your Head и «Злые заказчики».</text>
+	</string>
 </string_table>

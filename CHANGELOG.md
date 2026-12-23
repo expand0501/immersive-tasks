@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0
+
+Offline tests only, not run in game.
+
+- New: deal with the target. A bounty target that isn't hostile can pay you to fake their death (MCM switch; bribe, chance to be found out and chance of a contract come from the balance preset).
+- New: mutant proof. Looting a mutant of a mutant job gives a trophy that works like a target's PDA (MCM switch).
+
 ## 1.5.1
 
 - Credits in the readmes: Banjaji's Task Givers Demise. No gameplay changes.

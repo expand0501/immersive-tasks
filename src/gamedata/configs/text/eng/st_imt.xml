@@ -632,4 +632,103 @@
 	<string id="st_imt_lie_zone_bad_3">
 		<text>I paid for $place and got a liar. We'll settle this.</text>
 	</string>
+	<string id="st_imt_deal_open">
+		<text>Someone is paying me for your head. What is it worth to you to stay alive?</text>
+	</string>
+	<string id="st_imt_deal_offer_1">
+		<text>$first RU now and my PDA: show it to your client and I'm dead. $second more once they've checked and believed it.</text>
+	</string>
+	<string id="st_imt_deal_offer_2">
+		<text>Listen. Take my PDA and $first RU, tell them it's done. If nobody comes looking for me, you get another $second.</text>
+	</string>
+	<string id="st_imt_deal_offer_3">
+		<text>I'd rather pay than die. $first RU and my PDA now, $second when your client is satisfied.</text>
+	</string>
+	<string id="st_imt_deal_accept">
+		<text>Deal. Keep your head down.</text>
+	</string>
+	<string id="st_imt_deal_decline">
+		<text>No deal.</text>
+	</string>
+	<string id="st_imt_deal_taken_1">
+		<text>Smart. Here you go.</text>
+	</string>
+	<string id="st_imt_deal_taken_2">
+		<text>We never met.</text>
+	</string>
+	<string id="st_imt_deal_taken_3">
+		<text>You won't hear of me again. Neither will they.</text>
+	</string>
+	<string id="st_imt_deal_paid_1">
+		<text>Nobody came for me. Here's the rest, as agreed.</text>
+	</string>
+	<string id="st_imt_deal_paid_2">
+		<text>Looks like your client bought it. The rest is yours.</text>
+	</string>
+	<string id="st_imt_deal_paid_3">
+		<text>Still breathing, thanks to you. Sending the rest.</text>
+	</string>
+	<string id="st_imt_fake_1">
+		<text>$name was seen alive. You sold me a fake. We're done.</text>
+	</string>
+	<string id="st_imt_fake_2">
+		<text>A PDA isn't a body. $name is walking around, and I know what you did.</text>
+	</string>
+	<string id="st_imt_fake_3">
+		<text>You took my money and $name's too. That was a very bad idea.</text>
+	</string>
+	<string id="st_imt_why_fake">
+		<text>Sold them fake proof of a kill</text>
+	</string>
+	<string id="st_imt_trophy_name">
+		<text>Mutant trophy</text>
+	</string>
+	<string id="st_imt_trophy_descr">
+		<text>A trophy from a mutant you were paid to clear out. Show it to the client as proof: no questions asked, and some extra money.</text>
+	</string>
+	<string id="st_imt_report_task_trophy">
+		<text>'$title': it's done. Here's a trophy as proof.</text>
+	</string>
+	<string id="st_imt_accept_trophy_1">
+		<text>That's from one of them, all right. No more questions. I've added something for the trouble.</text>
+	</string>
+	<string id="st_imt_accept_trophy_2">
+		<text>Now that's what I call proof. Here, you've earned a bit more.</text>
+	</string>
+	<string id="st_imt_accept_trophy_3">
+		<text>A real hunter. Your pay, and a little extra.</text>
+	</string>
+	<string id="ui_mcm_imt_mutant_proof">
+		<text>Mutant trophies as proof</text>
+	</string>
+	<string id="ui_mcm_imt_mutant_proof_desc">
+		<text>Mutant jobs: looting a mutant you or a companion killed near the place gives a trophy, one per job. Show it to the client to be trusted at once and get the proof bonus. Off: no new trophies.</text>
+	</string>
+	<string id="ui_mcm_imt_deal_title">
+		<text>Deal with the target</text>
+	</string>
+	<string id="ui_mcm_imt_deal">
+		<text>Targets can buy their life</text>
+	</string>
+	<string id="ui_mcm_imt_deal_desc">
+		<text>Bounties: talk to a target that isn't hostile and take a bribe to fake their death. You get a third and their PDA now, the rest if the client doesn't find out. Off: no new deals.</text>
+	</string>
+	<string id="ui_mcm_imt_bribe">
+		<text>Bribe (% of the pay)</text>
+	</string>
+	<string id="ui_mcm_imt_bribe_desc">
+		<text>Both parts together, counted from the lowest pay the job can bring.</text>
+	</string>
+	<string id="ui_mcm_imt_fake_found">
+		<text>Chance fake proof comes out (%)</text>
+	</string>
+	<string id="ui_mcm_imt_fake_found_desc">
+		<text>Rolled once, 1-3 game days after the report. Found out: double goodwill loss and, with 'Client refuses work', no work for 3 days.</text>
+	</string>
+	<string id="ui_mcm_imt_contract_chance">
+		<text>Chance of a contract on you (%)</text>
+	</string>
+	<string id="ui_mcm_imt_contract_chance_desc">
+		<text>Once fake proof came out: the chance that the client's faction puts a contract on you. Needs Contract on Your Head and 'Angry clients'.</text>
+	</string>
 </string_table>

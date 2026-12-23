@@ -317,7 +317,7 @@ Details:
 - Giver dead: no message, the task ends without a penalty (section 13).
 - `enabled` off: nothing happens, the task is a vanilla one. `advance` off: same rule, without the line about the advance.
 
-## 16. Plan after 1.4.0 (ideas approved by Expand, 2026-12-23; 16.1-16.4 coded in 1.5.0, not run in game; 16.5-16.7 proposed, not coded)
+## 16. Plan after 1.4.0 (ideas approved by Expand, 2026-12-23; 16.1-16.4 coded in 1.5.0, 16.5-16.6 in 1.6.0 (Expand, 2026-12-23), not run in game; 16.7 proposed, not coded)
 
 Order: 1.5.0 = 16.1-16.4, 1.6.0 = 16.5-16.6, 1.7.0 = 16.7. `enabled` off = none of this runs, except that the preset still sets
 bargaining and threats. "Preset" = **MCM**, hidden slider, set by the balance preset (16.1).
@@ -422,6 +422,7 @@ No switch; it follows the difficulty.
 - Looting a mutant of the job killed by the player within 300 m of the place gives a trophy item, one per job. It works like the target's PDA: trusted at once, plus the bonus.
 - Hook: callback `monster_on_loot_init` (vanilla and base GAMMA). That it fires with every loot mod in Expand's build is unknown: test in game.
 - Off: no trophy; one already taken still works.
+- 1.6.0: the callback also fires when an NPC skins the mutant, so the player must be within 5 m (**fixed**). The trophy is `imt_trophy`, a quest item with the boar leg's look.
 
 ### 16.7 Client personality
 

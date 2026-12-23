@@ -22,6 +22,11 @@ defaults = {
 	loc_found     = 60,   -- percent
 	second_chance = true, -- a first bounty lie can be made up for
 	refuse_work   = true,
+	deal          = true, -- a bounty target can pay the player to fake their death
+	bribe         = 100,  -- percent of the pay, in total
+	fake_found    = 50,   -- percent, chance that fake proof comes out
+	contract_chance = 50, -- percent, chance of a contract once it did (Contract on Your Head)
+	mutant_proof  = true, -- a trophy from a mutant of the job is proof
 	pda_bonus     = 25,   -- percent
 	remote_report = true, -- report from PDA Expanded's task list or Contacts
 	advance       = true, -- part of the pay up front
@@ -56,7 +61,8 @@ local FIXED = {
 local SLIDERS = {
 	"radius", "scan_interval", "rumour_min", "rumour_max", "report_timer", "pda_bonus", "advance_share", "advance_fee",
 	"advance_days", "check_max", "goodwill_mult", "loc_found", "extra_cap", "bargain_extra", "bargain_base",
-	"bargain_goodwill", "bargain_loss", "threat_extra", "threat_base", "threat_loss", "threat_days",
+	"bargain_goodwill", "bargain_loss", "threat_extra", "threat_base", "threat_loss", "threat_days", "bribe", "fake_found",
+	"contract_chance",
 }
 
 -- What a preset changes; Normal is the defaults table.
@@ -64,12 +70,12 @@ presets = {
 	easy = {
 		radius = 150, report_timer = 0, pda_bonus = 35, goodwill_mult = 0.5, advance_share = 50, advance_fee = 10,
 		advance_days = 5, bargain_base = 25, bargain_goodwill = 50, bargain_loss = 25, threat_base = 35,
-		threat_loss = 100, threat_days = 2, loc_found = 40,
+		threat_loss = 100, threat_days = 2, loc_found = 40, bribe = 150, fake_found = 20, contract_chance = 25,
 	},
 	hard = {
 		radius = 300, report_timer = 3, pda_bonus = 15, goodwill_mult = 1.5, advance_share = 30, advance_fee = 30,
 		advance_days = 2, bargain_base = 5, bargain_goodwill = 40, bargain_loss = 100, threat_base = 15,
-		threat_loss = 250, threat_days = 5, loc_found = 80,
+		threat_loss = 250, threat_days = 5, loc_found = 80, bribe = 50, fake_found = 80, contract_chance = 75,
 	},
 	normal = {},
 }
@@ -140,6 +146,7 @@ function on_mcm_load()
 
 			title("report_title"),
 			check("remote_report"),
+			check("mutant_proof"),
 			track("report_timer", 0, 12, 1),
 			track("pda_bonus", 0, 100, 5),
 
@@ -157,6 +164,12 @@ function on_mcm_load()
 			track("goodwill_mult", 0, 3, 0.25, 2),
 			check("refuse_work"),
 			check("angry_clients"),
+
+			title("deal_title"),
+			check("deal"),
+			track("bribe", 25, 300, 25),
+			track("fake_found", 0, 100, 5),
+			track("contract_chance", 0, 100, 5),
 
 			title("goodwill_title"),
 			check("blameless_free"),

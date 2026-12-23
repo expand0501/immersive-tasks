@@ -61,6 +61,14 @@ function found_chance(percent, kills)
 	return math.max(percent - KILL_DISCOUNT * kills, percent / 2) / 100
 end
 
+-- A target's bribe to fake their death: total in percent of the pay, a third now and the rest once the client's check is
+-- over. Returns both parts.
+function bribe(pay, percent)
+	local total = floor(pay * percent / 100 / 50) * 50
+	local first = floor(total / 3 / 50) * 50
+	return first, total - first
+end
+
 -- "pda" | "early" (refused) | "ok"
 function verdict(hours, timer, with_pda)
 	if with_pda then return "pda" end
