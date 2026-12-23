@@ -3,19 +3,19 @@
 Goal: kill tasks without exact markers or kill confirmation. The player searches with approximate information, reports the
 job to the giver, and may lie about it, at the risk of losing goodwill later.
 
-State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). 1.2.1 is published (2026-12-22). 1.6.5 is built (2026-12-24: deal with the target, review 11 findings 1-4; offline tests only), not released. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
+State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). 1.2.1 is published (2026-12-22). 1.6.6 is built (2026-12-24: deal with the target, review 11 findings 1-4; offline tests only), not released. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
 played it yet. Design: `docs\notes.md`.
 
 ## Decisions (Expand, 2026-12-17)
 
 - Covered: bounties and "clear the location" tasks, mutants included. Fetch, delivery, story and unknown tasks stay vanilla.
-- Difficulty **MCM**: Immersive = circle (default 100 m, **MCM** 75-300); Hardcore = last point where a friendly or neutral squad saw
+- Difficulty **MCM**: Immersive = circle (default 200 m by preset, **MCM** 75-300); Hardcore = last point where a friendly or neutral squad saw
   the target. Sighting scan approved: **MCM** 10-120 s, default 15, only Hardcore with an active bounty, spread over frames.
 - The circle stays inside its level: moved first, then smaller for that task (Expand, 2026-12-22), at least half the radius (**fixed**, proposed).
 - The game never reveals that the target is dead.
 - Report accepted only after a timer (**MCM**, default 1 game hour); before it, refusal without penalty. No map visit
   check (Expand, 2026-12-18).
-- Reward is always paid; a bounty's truth is checked 6-24 game hours later (**MCM**). A target dead by then = no lie. Location tasks have no truth check, only the report timer (Expand, 2026-12-18).
+- Reward is always paid; a bounty's truth is checked 6-24 game hours later (**MCM**). A target dead by then = no lie. Location tasks are checked too when `location_check` is on (1.5.0, `docs\notes.md`, 16.2); off = only the report timer.
 - Lie: -150 goodwill (**MCM** multiplier), +50 % per repeat (**fixed**), message by goodwill.
 - Target PDA = immediate trust and +25 % money (**MCM**). Location tasks: on the first squad leader that dies there, at the death,
   even before the place is clear (Expand, 2026-12-18). Mutant part as proof: after 0.1.
@@ -76,7 +76,7 @@ played it yet. Design: `docs\notes.md`.
   (`2026-12-19-code-review-7.md`): findings 2, 4 and 5 fixed, not run in game. Review 9
   (`2026-12-19-code-review-9.md`): finding 1 fixed (a known killer decides about the rumour, an earlier hit only without one), offline tests only.
   Review 10: no new code defect. The game's own bounty gossip stays as it is (Expand, 2026-12-18).
-- Review 11 (`docs\reviews\2026-12-23-code-review-11.md`): 1-3 fixed in 1.6.4, 4 in 1.6.5 (a failed job opens the advance debt, Expand 2026-12-24), not run in game (1 needs the current GAMMA "Jack Harris's Anti Lag" `tasks_assault.script`, in neither local profile). Open: 5 (stale texts), whether a target may pay a second deal.
+- Review 11 (`docs\reviews\2026-12-23-code-review-11.md`): 1-3 fixed in 1.6.4, 4 in 1.6.5 (a failed job opens the advance debt, Expand 2026-12-24), not run in game (1 needs the current GAMMA "Jack Harris's Anti Lag" `tasks_assault.script`, in neither local profile). 5 (stale texts) fixed in 1.6.6. Open: whether a target may pay a second deal.
 - PDA Expanded's taskboard calls the wrapped `generate_available_tasks`, so "no work after lies" should apply there; not seen in game.
 - A save holding an `imt_target_pda` needs the mod: the readme asks players to finish covered tasks before removal (the mod then releases the PDA).
 - Confirm the "proposed" values with Expand.

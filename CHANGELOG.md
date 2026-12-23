@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.6
+
+Texts only.
+
+- Readmes: "clear the location" reports are checked later too, not only bounties.
+
 ## 1.6.5
 
 Offline tests only, not run in game.
