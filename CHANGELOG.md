@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0
+
+Same files as 1.7.4, new version number only. Replaces the 1.7.4 release on GitHub.
+
 ## 1.7.4
 
 Offline tests only, not run in game.

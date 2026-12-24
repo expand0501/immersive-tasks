@@ -3,7 +3,7 @@
 Goal: kill tasks without exact markers or kill confirmation. The player searches with approximate information, reports the
 job to the giver, and may lie about it, at the risk of losing goodwill later.
 
-State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). Last published: 1.7.4 (2026-12-24, stable; everything since 1.3.0: more pay, balance preset, location lies, asking around, second chance, deal with the target, client personality, reviews 11-13). 1.6.0 and later have offline tests only; the MCM page was checked in game by Expand. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
+State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). Last published: 2.0.0 (2026-12-24, stable; = 1.7.4 renumbered, whose GitHub release was deleted; everything since 1.3.0: more pay, balance preset, location lies, asking around, second chance, deal with the target, client personality, reviews 11-13). 1.6.0 and later have offline tests only; the MCM page was checked in game by Expand. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
 played it yet. Design: `docs\notes.md`.
 
 ## Decisions (Expand, 2026-12-17)
@@ -33,11 +33,11 @@ played it yet. Design: `docs\notes.md`.
 - Goodwill rules for tasks of any kind (Expand, 2026-12-22), released in 1.3.0; each has its own **MCM** switch (on), independent of `enabled`:
   `blameless_free` (no loss for a failure through nobody's fault; on a covered task no advance debt, `tsk.imt_blameless`) and `no_side_goodwill` (a reward changes only the paying faction).
   The standalone Dynamic Task Givers Demise Remake is retired into this mod.
-- More pay (Expand, 2026-12-22), released in 1.7.4: bargain or threaten after any paid job but storylines, in person and in Contacts, independent of `enabled`.
+- More pay (Expand, 2026-12-22), released in 2.0.0: bargain or threaten after any paid job but storylines, in person and in Contacts, independent of `enabled`.
   All chances, limits, pay and costs **MCM**; **fixed**: one try, who can't be threatened, roll tied to the job, -10 points per earlier success in 3 days, heat +15 per threat (under `angry_clients`). Section 15.
 - MCM name of `enabled` (Expand, 2026-12-22): "Immersive Assassination and Mutant Hunt Tasks"; the mod and its page stay "Immersive Tasks".
 
-- 1.5.0 (Expand, 2026-12-23), released in 1.7.4: balance preset with hidden sliders, location lies, asking around, second chance.
+- 1.5.0 (Expand, 2026-12-23), released in 2.0.0: balance preset with hidden sliders, location lies, asking around, second chance.
   Rules in `docs\notes.md`, 16.1-16.4; "first lie" = no lie on record with that faction. Client personality (**MCM** `personality`, on) coded in 1.7.0, with natures that move with the player's reports (**MCM** `personality_change`, on; Expand, 2026-12-24) (`docs\notes.md`, 16.7).
 - 1.6 (Expand, 2026-12-23): deal with the target (`docs\notes.md`, 16.5); killing the target after a deal costs 100 goodwill at any time. Mutant proof removed in 1.6.3.
 
