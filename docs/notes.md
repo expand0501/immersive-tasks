@@ -78,7 +78,8 @@ since 0.1.1).
 - **No work:** from the second lie on, that giver offers no tasks for 3 game days. **MCM** switch, default on (proposed).
 - **Message tone** by goodwill: friend = disappointed, neutral = annoyed, bad = threatening. Several variants each,
   English and Russian.
-- Lie counter per faction; one honest task removes one lie (proposed).
+- Lie counter per faction; one honest task removes one lie (proposed). A lie that comes true because someone else killed the target
+  costs nothing but removes no earlier lie (Expand, 2026-12-24).
 
 ## 7. Contract on Your Head (optional, detected at runtime)
 

@@ -78,7 +78,7 @@
 		<text>Bonus for the target's PDA (%)</text>
 	</string>
 	<string id="ui_mcm_imt_pda_bonus_desc">
-		<text>Extra money for handing over the target's PDA as proof, in % of the reward. Such a report is never checked. Not paid for reports from the PDA.</text>
+		<text>Extra money for handing over the target's PDA as proof, in % of the reward. Such a report is never checked, except after a deal with the target. Not paid for reports from the PDA.</text>
 	</string>
 	<string id="ui_mcm_imt_advance_title">
 		<text>Advance payment</text>

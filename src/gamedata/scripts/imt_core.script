@@ -1161,9 +1161,10 @@ function run_checks()
 			if check.fake then
 				judge_deal(check)
 			elseif check.done or (not zone and is_true(check)) then
-				honest(check.faction)
 				dbg("%s: the report was true", check.id)
-				-- a lie that came true, or was made up for, wins no trust
+				-- A lie that came true by itself costs nothing, but makes up for nothing and wins no trust. A lie made up for
+				-- takes only itself off the record. lied is nil in checks saved by 1.6.x and older: they count as true.
+				if check.second or not check.lied then honest(check.faction) end
 				if not (check.second or check.lied) then remember(check, false) end
 			elseif zone and not check.found then
 				dbg("%s: a lie that nobody found out", check.id)

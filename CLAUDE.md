@@ -3,7 +3,7 @@
 Goal: kill tasks without exact markers or kill confirmation. The player searches with approximate information, reports the
 job to the giver, and may lie about it, at the risk of losing goodwill later.
 
-State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). Last published: 1.3.0 (git tag). 1.6.6 is built (2026-12-24: deal with the target, review 11; offline tests only), not released. 1.7.3 is built (2026-12-24: preset numbers reviewed by Expand, `docs\notes.md` 16.1; offline tests only), not released; it includes 1.7.0 (client personality), 1.7.1 (a picked preset also fills the hidden sliders) and "Custom balance" showing the sliders at once (MCM page checked in game by Expand). All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
+State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). Last published: 1.7.4 (2026-12-24, stable; everything since 1.3.0: more pay, balance preset, location lies, asking around, second chance, deal with the target, client personality, reviews 11-13). 1.6.0 and later have offline tests only; the MCM page was checked in game by Expand. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
 played it yet. Design: `docs\notes.md`.
 
 ## Decisions (Expand, 2026-12-17)
@@ -33,11 +33,11 @@ played it yet. Design: `docs\notes.md`.
 - Goodwill rules for tasks of any kind (Expand, 2026-12-22), released in 1.3.0; each has its own **MCM** switch (on), independent of `enabled`:
   `blameless_free` (no loss for a failure through nobody's fault; on a covered task no advance debt, `tsk.imt_blameless`) and `no_side_goodwill` (a reward changes only the paying faction).
   The standalone Dynamic Task Givers Demise Remake is retired into this mod.
-- More pay (Expand, 2026-12-22), 1.4.0 in `src`, not released: bargain or threaten after any paid job but storylines, in person and in Contacts, independent of `enabled`.
+- More pay (Expand, 2026-12-22), released in 1.7.4: bargain or threaten after any paid job but storylines, in person and in Contacts, independent of `enabled`.
   All chances, limits, pay and costs **MCM**; **fixed**: one try, who can't be threatened, roll tied to the job, -10 points per earlier success in 3 days, heat +15 per threat (under `angry_clients`). Section 15.
 - MCM name of `enabled` (Expand, 2026-12-22): "Immersive Assassination and Mutant Hunt Tasks"; the mod and its page stay "Immersive Tasks".
 
-- 1.5.0 built (Expand, 2026-12-23: 1.4.0 is skipped, not released): balance preset with hidden sliders, location lies, asking around, second chance.
+- 1.5.0 (Expand, 2026-12-23), released in 1.7.4: balance preset with hidden sliders, location lies, asking around, second chance.
   Rules in `docs\notes.md`, 16.1-16.4; "first lie" = no lie on record with that faction. Client personality (**MCM** `personality`, on) coded in 1.7.0, with natures that move with the player's reports (**MCM** `personality_change`, on; Expand, 2026-12-24) (`docs\notes.md`, 16.7).
 - 1.6 (Expand, 2026-12-23): deal with the target (`docs\notes.md`, 16.5); killing the target after a deal costs 100 goodwill at any time. Mutant proof removed in 1.6.3.
 
@@ -80,6 +80,7 @@ played it yet. Design: `docs\notes.md`.
   Review 10: no new code defect. The game's own bounty gossip stays as it is (Expand, 2026-12-18).
 - Review 11 (`docs\reviews\2026-12-23-code-review-11.md`): 1-3 fixed in 1.6.4, 4 in 1.6.5 (a failed job opens the advance debt, Expand 2026-12-24), not run in game (1 needs the current GAMMA "Jack Harris's Anti Lag" `tasks_assault.script`, in neither local profile). 5 (stale texts) fixed in 1.6.6. Open: whether a target may pay a second deal.
 - Review 12 (`docs\reviews\2026-12-24-code-review-12.md`): 1 (hints, readmes) and 2 (one penalty list, `imt_core.is_penalty` / `without_penalty`) fixed in `src` 1.7.0, offline tests only. A kill after a deal, before the report with the target's PDA, counts as a true report (Expand, 2026-12-24).
+- Review 13 (`docs\reviews\2026-12-24-code-review-13.md`): 2 (a lucky lie took an earlier lie off the record) and 3 (texts) fixed in 1.7.4, offline tests only. 1 open, not fixed: targets left alive stay exempt from offline combat (`sim_offline_combat.task_squads`).
 - PDA Expanded's taskboard calls the wrapped `generate_available_tasks`, so "no work after lies" should apply there; not seen in game.
 - A save holding an `imt_target_pda` needs the mod: the readme asks players to finish covered tasks before removal (the mod then releases the PDA).
 - Confirm the "proposed" values with Expand.

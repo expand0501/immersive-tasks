@@ -232,6 +232,30 @@ T.test("third true report in a row wins a step; off: nothing is kept or used", f
 	T.eq(w.state.clients["giver|g"].nature, "trusting")
 end)
 
+T.test("an earlier lie: only a true report or a kept second chance takes it off", function()
+	-- lied: the target is alive at the report; old: a check saved before the report's truth was kept
+	for _, case in ipairs({ { lied = true, left = 1 }, { lied = false }, { lied = true, old = true } }) do
+		local w = changing("ordinary")
+		w.state.lies.dolg = 1
+		w.now = 10
+		w.alive = case.lied
+		w.env.report("a", false)
+		if case.old then w.state.checks[1].lied = nil end
+		w.alive = false
+		check(w, 17)
+		T.eq(w.state.lies.dolg, case.left)
+		T.eq(#w.lost, 0)
+	end
+	local w = changing("ordinary")
+	w.now = 10
+	w.env.report("a", false)
+	check(w, 17) -- caught, second chance
+	T.eq(w.state.lies.dolg, 1)
+	w.alive = false
+	check(w, 60)
+	T.eq(w.state.lies.dolg, nil)
+end)
+
 T.test("a lie that someone else made true wins no trust", function()
 	local w = changing("ordinary")
 	w.state.clients["giver|g"] = { honest = 2 }

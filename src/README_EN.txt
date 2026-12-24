@@ -1,4 +1,4 @@
-Immersive Tasks 1.7.3 by Expand
+Immersive Tasks 1.7.4 by Expand
 
 Bounties and "clear the location" tasks no longer show you the exact target and no longer tell you that it is done.
 You get a search area, look for the target yourself, return to the client and report the job. You can also lie. The
@@ -44,7 +44,7 @@ MORE PAY (any paid job except storylines, two MCM switches, on by default)
 - After the client has paid you can ask for more, once per job, in person or in PDA Expanded's Contacts.
 - Bargain: +20 %. Works better the more his faction likes you. A failure costs goodwill.
 - Threaten: +50 %. Works better against lower ranks and smaller groups. Always costs a lot of goodwill; after a failure
-  this client has no work for you for 3 days. Traders, mechanics, medics, leaders, story characters and your own faction
+  this client has no work for you for some days. Traders, mechanics, medics, leaders, story characters and your own faction
   can't be threatened. With Contract on Your Head every threat also raises your heat with that faction a little.
 
 SETTINGS

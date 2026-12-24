@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.4
+
+Offline tests only, not run in game.
+
+- Fixed: a lie about a bounty that came true because someone else killed the target also took an earlier lie to that faction off the record. It still costs nothing, but no longer makes up for anything.
+- Texts: the hint of the proof bonus mentions the deal with the target; the readme no longer gives a fixed number of days without work after a failed threat (it depends on the preset).
+
 ## 1.7.3
 
 Offline tests only, not run in game.
