@@ -27,20 +27,8 @@ local WORLD_INFOS = {
 	esc_2_12_stalker_fanat_death = true, -- Fanatic, the giver of both tasks that check it
 }
 
--- Effects that cost goodwill or reputation.
-local PENALTY_EFFECTS = {
-	fail_task_dec_goodwill        = true,
-	dec_goodwill                  = true,
-	dec_goodwill_by_tasker_id     = true,
-	dec_goodwill_by_tasker_comm   = true,
-	dec_faction_goodwill          = true,
-	dec_faction_goodwill_to_actor = true,
-	decrease_rep                  = true,
-}
-
 -- Kinds in parsed condlists: { name, kind, params } (xr_logic.extract_conditions)
 local KIND_INFO     = 1 -- +info
-local KIND_CALL     = 3 -- =func(params)
 local KIND_NEG_CALL = 4 -- !func(params)
 
 ---------------------------------------------------------------------------------
@@ -128,7 +116,7 @@ end
 local function charges_penalty(condlist)
 	for _, entry in ipairs(condlist) do
 		for _, effect in ipairs(entry[3] or {}) do
-			if effect[2] == KIND_CALL and PENALTY_EFFECTS[effect[1]] then return true end
+			if imt_core.is_penalty(effect) then return true end
 		end
 	end
 	return false
@@ -159,21 +147,6 @@ end
 -- What runs instead of on_fail
 ---------------------------------------------------------------------------------
 
--- Copy without the penalties; the rest keeps its order (smarts to unlock, squads to remove, the giver to free).
-local function without_penalties(condlist)
-	local out = {}
-	for i, entry in ipairs(condlist) do
-		local effects = {}
-		for _, effect in ipairs(entry[3] or {}) do
-			if not (effect[2] == KIND_CALL and PENALTY_EFFECTS[effect[1]]) then
-				effects[#effects + 1] = effect
-			end
-		end
-		out[i] = { entry[1], entry[2], effects }
-	end
-	return out
-end
-
 local function effect_key(effect)
 	local parts = { effect[1], tostring(effect[2]) }
 	if type(effect[3]) == "table" then
@@ -189,9 +162,9 @@ end
 -- The task's own on_cancel first, then the cleanup only its on_fail has. Without that the delivery tasks keep
 -- "<task>_quest_item_received": the next package is never handed over and that task fails at once.
 local function build_on_cancel(task)
-	local fail = without_penalties(task.on_fail)
+	local fail = imt_core.without_penalty(task.on_fail)
 	if not task.on_cancel then return fail end
-	local own = without_penalties(task.on_cancel)
+	local own = imt_core.without_penalty(task.on_cancel)
 	if not (is_plain(own) and is_plain(fail)) then return own end
 	local effects, seen = own[1][3], {}
 	for _, effect in ipairs(effects) do seen[effect_key(effect)] = true end

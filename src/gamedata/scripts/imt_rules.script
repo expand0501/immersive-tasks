@@ -25,6 +25,22 @@ ASK_OWN        = 0.6   -- the same for the target's own faction
 NARROW_STEP    = 0.25  -- each answer makes the Immersive circle this much smaller
 NARROW_MIN     = 75    -- metres
 KILL_DISCOUNT  = 10    -- percent points less per enemy of a location job killed by the player's side
+SHIFT_MIN      = 0.05  -- a client's nature moves a chance within these limits
+SHIFT_MAX      = 0.95
+
+-- What a client's nature changes. share: of all people; timer, delay, loss: factors for the report timer, the time until the
+-- check and the goodwill loss; found, fake, contract: added to the chance that a false location report comes out, that
+-- fake proof comes out, and of a contract after it.
+NATURES = {
+	ordinary   = { share = 0.30, timer = 1,   delay = 1,   loss = 1,   found = 0,    fake = 0,    contract = 0 },
+	trusting   = { share = 0.30, timer = 0.5, delay = 1.5, loss = 1,   found = -0.2, fake = -0.1, contract = 0 },
+	suspicious = { share = 0.25, timer = 2,   delay = 0.5, loss = 1,   found = 0.2,  fake = 0.1,  contract = 0 },
+	vengeful   = { share = 0.15, timer = 1,   delay = 1,   loss = 1.5, found = 0,    fake = 0,    contract = 0.2, no_second = true },
+}
+local NATURE_ORDER = { "ordinary", "trusting", "suspicious", "vengeful" }
+-- from best to worst: a client moves along it with what the player does
+local NATURE_SCALE = { "trusting", "ordinary", "suspicious", "vengeful" }
+HONEST_STEP = 3 -- true reports in a row that win a client one step
 
 -- All "roll" arguments are random numbers from 0 to 1.
 
@@ -59,6 +75,12 @@ end
 -- Chance (0 to 1) that a false location report comes out: at least half of the set one.
 function found_chance(percent, kills)
 	return math.max(percent - KILL_DISCOUNT * kills, percent / 2) / 100
+end
+
+-- A chance moved by a client's nature. 0 (never) and 1 (always) come from the MCM sliders and stay.
+function shift_chance(chance, points)
+	if points == 0 or chance <= 0 or chance >= 1 then return chance end
+	return math.max(SHIFT_MIN, math.min(SHIFT_MAX, chance + points))
 end
 
 -- A target's bribe to fake their death: total in percent of the pay, a third now and the rest once the client's check is
@@ -149,6 +171,27 @@ function job_roll(key)
 		h = (h * 16807 + low * low * 7919 + 11) % 2147483647
 	end
 	return h / 2147483647
+end
+
+-- The nature of a person, always the same for the same key.
+function nature(key)
+	local roll = job_roll("nature|" .. key)
+	for _, name in ipairs(NATURE_ORDER) do
+		roll = roll - NATURES[name].share
+		if roll < 0 then return name end
+	end
+	return "ordinary"
+end
+
+-- A client after a true report (lied = false) or a lie they know of. honest: true reports in a row so far.
+-- Returns the nature and the new count.
+function client_history(nature, honest, lied)
+	honest = lied and 0 or (honest or 0) + 1
+	if not lied and honest < HONEST_STEP then return nature, honest end
+	for i, name in ipairs(NATURE_SCALE) do
+		if name == nature then return NATURE_SCALE[i + (lied and 1 or -1)] or nature, 0 end
+	end
+	return nature, 0
 end
 
 local MONTHS = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }

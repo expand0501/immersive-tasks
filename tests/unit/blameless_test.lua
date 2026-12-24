@@ -4,6 +4,8 @@ local FN = "zzz_dynamic_task_givers_demise"
 -- { name, kind, params }
 local function call(n, ...) return { n, 3, { ... } } end
 local function neg(n, ...) return { n, 4, { ... } } end
+-- the real list of penalties and its filter
+local core = T.load_script("imt_core", {})
 local PEN = call("fail_task_dec_goodwill", 200, "stalker")
 
 local function world(opts)
@@ -24,7 +26,8 @@ local function world(opts)
 	w.tm = setmetatable({ task_info = {} }, CR)
 	w.cfg, w.records = cfg, records
 	w.env = T.load_script(FN, {
-		imt_mcm = { cfg = cfg }, imt_core = { get_state = function() return { tasks = records } end },
+		imt_mcm = { cfg = cfg }, imt_core = { get_state = function() return { tasks = records } end,
+			is_penalty = core.is_penalty, without_penalty = core.without_penalty },
 		task_manager = { CRandomTask = CR }, task_status_functor = w.functors,
 		xr_conditions = { task_giver_alive = function() return w.giver ~= false end, sim_avail = function() return false end,
 			squad_exist = function() return false end },

@@ -22,6 +22,8 @@ defaults = {
 	loc_found     = 60,   -- percent
 	second_chance = true, -- a first bounty lie can be made up for
 	refuse_work   = true,
+	personality   = true, -- clients are ordinary, trusting, suspicious or vengeful (imt_rules.NATURES)
+	personality_change = true, -- true reports and caught lies change a client's nature
 	deal          = true, -- a bounty target can pay the player to fake their death
 	bribe         = 100,  -- percent of the pay, in total
 	fake_found    = 50,   -- percent, chance that fake proof comes out
@@ -155,6 +157,8 @@ function on_mcm_load()
 			track("advance_days", 1, 7, 1),
 
 			title("lie_title"),
+			check("personality"),
+			check("personality_change"),
 			check("location_check"),
 			track("loc_found", 0, 100, 5),
 			check("second_chance"),

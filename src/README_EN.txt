@@ -1,4 +1,4 @@
-Immersive Tasks 1.6.6 by Expand
+Immersive Tasks 1.7.0 by Expand
 
 Bounties and "clear the location" tasks no longer show you the exact target and no longer tell you that it is done.
 You get a search area, look for the target yourself, return to the client and report the job. You can also lie. The
@@ -17,10 +17,14 @@ HOW IT WORKS
   Show it to be trusted at once and get a bonus.
 - Bounties: without the PDA the client checks your story some hours later. If the target is still alive then, you lose
   goodwill with that faction. From the second lie on, that client gives you no work for 3 days.
-- A first bounty lie can be made up for: you lose half of the goodwill and have 24 game hours to kill the target.
+- Clients differ (MCM switch): some trust you, some are suspicious and check sooner, some never forgive. Their words tell
+  you which, starting with the reply to "The job is done." A client also
+  remembers you (MCM switch): a lie they catch or an unpaid advance makes them harder to deal with, three true reports in a
+  row make them easier.
+- A first bounty lie can be made up for, unless the client is vengeful: you lose half of the goodwill and have 24 game hours to kill the target.
 - Deal with the target (bounties, MCM switch): talk to a target that isn't hostile and take a bribe to fake their death.
-  A third of it and their PDA now, the rest 1-3 days after the report if the client finds nothing. Found out: double
-  goodwill loss, no work for 3 days and perhaps a contract on you. Kill them anyway: no more risk with the client, but the
+  A third of it and their PDA now, the rest 1-3 days after the report if the client finds nothing (sooner or
+  later with some clients, see above). Found out: double goodwill loss, no work for 3 days and perhaps a contract on you. Kill them anyway: no more risk with the client, but the
   second part is lost and their faction takes 100 goodwill (also after you got all of it).
 - Location tasks: a false report can come out too. The job is done when the place was clear, or when the enemy squads you
   found there are gone; those that arrive later don't count.

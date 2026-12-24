@@ -66,7 +66,7 @@
 		<text>Самый ранний доклад (ч)</text>
 	</string>
 	<string id="ui_mcm_imt_report_timer_desc">
-		<text>Сколько игровых часов после получения задания заказчик не поверит, что оно выполнено. Ранний доклад отклоняется без штрафа. КПК цели принимают в любое время.</text>
+		<text>Сколько игровых часов после получения задания заказчик не поверит, что оно выполнено. Ранний доклад отклоняется без штрафа. КПК цели принимают в любое время. Характер заказчика может изменить этот срок.</text>
 	</string>
 	<string id="ui_mcm_imt_remote_report">
 		<text>Доклады и авансы через КПК</text>
@@ -114,13 +114,13 @@
 		<text>Проверка: максимальная задержка (ч)</text>
 	</string>
 	<string id="ui_mcm_imt_check_max_desc">
-		<text>Заказчик проверяет доклад в случайный момент от 6 до этого числа игровых часов. Если к тому времени цель заказа мертва, ложью это не считается.</text>
+		<text>Заказчик проверяет доклад в случайный момент от 6 до этого числа игровых часов. Если к тому времени цель заказа мертва, ложью это не считается. Характер заказчика может изменить этот срок.</text>
 	</string>
 	<string id="ui_mcm_imt_goodwill_mult">
 		<text>Множитель потери репутации</text>
 	</string>
 	<string id="ui_mcm_imt_goodwill_mult_desc">
-		<text>Ложь стоит 150 репутации у группировки заказчика и ещё на 50 % больше за каждую прошлую ложь. 0 = без потерь, 2 = вдвое больше.</text>
+		<text>Ложь стоит 150 репутации у группировки заказчика и ещё на 50 % больше за каждую прошлую ложь. 0 = без потерь, 2 = вдвое больше. Характер заказчика может увеличить потерю.</text>
 	</string>
 	<string id="ui_mcm_imt_refuse_work">
 		<text>Лжецам не дают работу</text>
@@ -603,7 +603,7 @@
 		<text>Второй шанс после первой лжи</text>
 	</string>
 	<string id="ui_mcm_imt_second_chance_desc">
-		<text>Только заказы на убийство: когда первая ложь раскрывается, вы теряете половину репутации и получаете 24 игровых часа, чтобы убить цель. Успели: на этом всё, ложь забыта. Выкл.: все последствия сразу.</text>
+		<text>Только заказы на убийство: когда первая ложь раскрывается, вы теряете половину репутации и получаете 24 игровых часа, чтобы убить цель. Успели: на этом всё, ложь забыта. Мстительный заказчик второго шанса не даёт. Выкл.: все последствия сразу.</text>
 	</string>
 	<string id="st_imt_second_1">
 		<text>$name всё ещё жив. У тебя сутки, чтобы это исправить. Последнее, что я слышал: $place.</text>
@@ -708,7 +708,7 @@
 		<text>Шанс раскрытия подделки (%)</text>
 	</string>
 	<string id="ui_mcm_imt_fake_found_desc">
-		<text>Проверяется один раз, через 1-3 игровых дня после доклада. Раскрылось: двойная потеря репутации и, при включённом отказе от работы, 3 дня без заданий.</text>
+		<text>Проверяется один раз, через 1-3 игровых дня после доклада. Раскрылось: двойная потеря репутации и, если включено «Лжецам не дают работу», 3 дня без заданий. Характер заказчика может изменить шанс, срок и потерю.</text>
 	</string>
 	<string id="ui_mcm_imt_contract_chance">
 		<text>Шанс заказа на вас (%)</text>
@@ -724,5 +724,173 @@
 	</string>
 	<string id="st_imt_deal_caught_3">
 		<text>Пришлось уносить ноги. Вот и вся наша сделка. Остального не увидишь.</text>
+	</string>
+	<string id="ui_mcm_imt_personality">
+		<text>У заказчиков разный характер</text>
+	</string>
+	<string id="ui_mcm_imt_personality_desc">
+		<text>Одни заказчики вам доверяют, другие подозрительны, третьи не прощают. От этого зависит, когда можно доложить, как скоро проверят ваши слова, как легко раскроется ложь и чего она будет стоить. Слушайте, что он говорит. Выкл.: все заказчики одинаковы.</text>
+	</string>
+	<string id="st_imt_report_which_trusting_1">
+		<text>Хорошо. Какая именно?</text>
+	</string>
+	<string id="st_imt_report_which_trusting_2">
+		<text>Ладно. Рассказывай.</text>
+	</string>
+	<string id="st_imt_report_which_suspicious_1">
+		<text>Точно? Хорошо подумай, прежде чем отвечать.</text>
+	</string>
+	<string id="st_imt_report_which_suspicious_2">
+		<text>Это ты так говоришь. Какая именно работа?</text>
+	</string>
+	<string id="st_imt_report_which_vengeful_1">
+		<text>Надеюсь. Второго шанса я не даю.</text>
+	</string>
+	<string id="st_imt_report_which_vengeful_2">
+		<text>Правда? Только не ври мне.</text>
+	</string>
+	<string id="st_imt_adv_taken_trusting_1">
+		<text>Бери. Только успей в срок.</text>
+	</string>
+	<string id="st_imt_adv_taken_trusting_2">
+		<text>Вот деньги. Я тебе доверяю.</text>
+	</string>
+	<string id="st_imt_adv_taken_suspicious_1">
+		<text>Я дважды пересчитал. Сумму я запомню.</text>
+	</string>
+	<string id="st_imt_adv_taken_suspicious_2">
+		<text>Держи. Сумму и срок я записал.</text>
+	</string>
+	<string id="st_imt_adv_taken_vengeful_1">
+		<text>Бери. Не сделаешь - вернёшь.</text>
+	</string>
+	<string id="st_imt_adv_taken_vengeful_2">
+		<text>Вот деньги. И не вздумай с ними пропасть.</text>
+	</string>
+	<string id="st_imt_refuse_early_trusting_1">
+		<text>Уже? Я не говорю, что ты врёшь, но пока рано. Зайди позже.</text>
+	</string>
+	<string id="st_imt_refuse_early_trusting_2">
+		<text>Быстро ты. Давай немного подождём, потом получишь деньги.</text>
+	</string>
+	<string id="st_imt_refuse_early_suspicious_1">
+		<text>Слишком быстро. За сказки я не плачу. Приходи, но нескоро.</text>
+	</string>
+	<string id="st_imt_refuse_early_suspicious_2">
+		<text>Так скоро? Не верю. Приходи, когда пройдёт побольше времени.</text>
+	</string>
+	<string id="st_imt_refuse_early_vengeful_1">
+		<text>Уже? Не играй со мной. Приходи позже.</text>
+	</string>
+	<string id="st_imt_refuse_early_vengeful_2">
+		<text>Так скоро? Не держи меня за дурака. Приходи позже.</text>
+	</string>
+	<string id="st_imt_accept_trusting_1">
+		<text>Твоего слова достаточно. Вот твоя плата.</text>
+	</string>
+	<string id="st_imt_accept_trusting_2">
+		<text>Я тебе верю. Забирай деньги.</text>
+	</string>
+	<string id="st_imt_accept_suspicious_1">
+		<text>Вот деньги. Я попрошу проверить, и скоро.</text>
+	</string>
+	<string id="st_imt_accept_suspicious_2">
+		<text>Забирай. Но я ещё поспрашиваю об этом, и тянуть не буду.</text>
+	</string>
+	<string id="st_imt_accept_vengeful_1">
+		<text>Вот твоя плата. Если соврал - пожалеешь.</text>
+	</string>
+	<string id="st_imt_accept_vengeful_2">
+		<text>Забирай деньги. Надеюсь, это правда. Ради твоего же блага.</text>
+	</string>
+	<string id="st_imt_accept_zone_trusting_1">
+		<text>Я тебе верю. Деньги твои.</text>
+	</string>
+	<string id="st_imt_accept_zone_trusting_2">
+		<text>Твоего слова достаточно. Одной заботой меньше.</text>
+	</string>
+	<string id="st_imt_accept_zone_suspicious_1">
+		<text>Хм. Ладно, вот деньги.</text>
+	</string>
+	<string id="st_imt_accept_zone_suspicious_2">
+		<text>Есть у меня сомнения, но деньги твои.</text>
+	</string>
+	<string id="st_imt_accept_zone_vengeful_1">
+		<text>Вот твоя плата. Теперь мы в расчёте.</text>
+	</string>
+	<string id="st_imt_accept_zone_vengeful_2">
+		<text>Забирай деньги. На этом всё.</text>
+	</string>
+	<string id="st_imt_lie_bounty_trusting_1">
+		<text>$name жив. А я сначала даже проверять не стал. Моя ошибка.</text>
+	</string>
+	<string id="st_imt_lie_bounty_trusting_2">
+		<text>Я поверил тебе на слово, а $name жив. Я был о тебе лучшего мнения.</text>
+	</string>
+	<string id="st_imt_lie_bounty_suspicious_1">
+		<text>Так и знал. $name жив. Надо было проверить до того, как платить.</text>
+	</string>
+	<string id="st_imt_lie_bounty_suspicious_2">
+		<text>Было у меня предчувствие. $name жив, а деньги ты всё равно взял.</text>
+	</string>
+	<string id="st_imt_lie_bounty_vengeful_1">
+		<text>$name жив. Ты за это заплатишь, и не деньгами.</text>
+	</string>
+	<string id="st_imt_lie_bounty_vengeful_2">
+		<text>Ты мне соврал. $name жив. Я этого так не оставлю.</text>
+	</string>
+	<string id="st_imt_lie_zone_trusting_1">
+		<text>$place: работа не сделана. А я сначала даже проверять не стал. Моя ошибка.</text>
+	</string>
+	<string id="st_imt_lie_zone_trusting_2">
+		<text>Я поверил тебе на слово, а там ничего не сделано: $place. Я был о тебе лучшего мнения.</text>
+	</string>
+	<string id="st_imt_lie_zone_suspicious_1">
+		<text>Так и знал. $place: работа не сделана. Надо было проверить до того, как платить.</text>
+	</string>
+	<string id="st_imt_lie_zone_suspicious_2">
+		<text>Было у меня предчувствие. $place: ничего не сделано, а деньги ты всё равно взял.</text>
+	</string>
+	<string id="st_imt_lie_zone_vengeful_1">
+		<text>$place: работа не сделана. Ты за это заплатишь, и не деньгами.</text>
+	</string>
+	<string id="st_imt_lie_zone_vengeful_2">
+		<text>Ты соврал мне. $place, помнишь? Я этого так не оставлю.</text>
+	</string>
+	<string id="st_imt_fake_trusting_1">
+		<text>Я поверил тому КПК. А потом кто-то видел: $name жив.</text>
+	</string>
+	<string id="st_imt_fake_trusting_2">
+		<text>Ты показал мне КПК, и я больше ни о чём не спрашивал. А $name жив.</text>
+	</string>
+	<string id="st_imt_fake_suspicious_1">
+		<text>Я продолжал расспрашивать. $name жив, а тот КПК был обманкой.</text>
+	</string>
+	<string id="st_imt_fake_suspicious_2">
+		<text>Одного КПК мне было мало. Я искал дальше, и вот: $name жив.</text>
+	</string>
+	<string id="st_imt_fake_vengeful_1">
+		<text>Ты продал мне фальшивку. Такое я не забываю.</text>
+	</string>
+	<string id="st_imt_fake_vengeful_2">
+		<text>$name жив. Ты врал мне в лицо с этим КПК в руках. Я это запомню.</text>
+	</string>
+	<string id="st_imt_turn_worse_1">
+		<text>Вот, значит, как ты работаешь. Буду с тобой осторожнее.</text>
+	</string>
+	<string id="st_imt_turn_worse_2">
+		<text>Я думал, ты другой. Моя ошибка, а я их не повторяю.</text>
+	</string>
+	<string id="st_imt_turn_better_1">
+		<text>Пока ты говорил всё как есть. Придираться буду меньше.</text>
+	</string>
+	<string id="st_imt_turn_better_2">
+		<text>Пока твоё слово держалось. Это чего-то стоит.</text>
+	</string>
+	<string id="ui_mcm_imt_personality_change">
+		<text>Характер заказчиков меняется</text>
+	</string>
+	<string id="ui_mcm_imt_personality_change_desc">
+		<text>Заказчик помнит вас. Раскрытая ложь или невозвращённый аванс делают его жёстче, три честных доклада подряд — мягче. Работает, если включено «У заказчиков разный характер». Выкл.: характер заказчика не меняется.</text>
 	</string>
 </string_table>

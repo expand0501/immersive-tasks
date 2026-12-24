@@ -317,7 +317,7 @@ Details:
 - Giver dead: no message, the task ends without a penalty (section 13).
 - `enabled` off: nothing happens, the task is a vanilla one. `advance` off: same rule, without the line about the advance.
 
-## 16. Plan after 1.4.0 (ideas approved by Expand, 2026-12-23; 16.1-16.4 coded in 1.5.0, 16.5-16.6 in 1.6.0 (Expand, 2026-12-23), not run in game; 16.7 proposed, not coded)
+## 16. Plan after 1.4.0 (ideas approved by Expand, 2026-12-23; 16.1-16.4 coded in 1.5.0, 16.5-16.6 in 1.6.0 (Expand, 2026-12-23), not run in game; 16.7 in 1.7.0)
 
 Order: 1.5.0 = 16.1-16.4, 1.6.0 = 16.5-16.6, 1.7.0 = 16.7. `enabled` off = none of this runs, except that the preset still sets
 bargaining and threats. "Preset" = **MCM**, hidden slider, set by the balance preset (16.1).
@@ -391,7 +391,8 @@ No switch; it follows the difficulty.
   is over, nothing came out and the target is still alive (**fixed** split). The second part is paid by itself, with a message from the target.
   The body has no PDA later.
 - The PDA works like real proof: no timer, full pay and bonus. The game doesn't mark it as fake.
-- 24-72 h after the report (**fixed**) the client hears about the target. Dead by then, whoever killed it: nothing happens. Alive: found out with the
+- 24-72 h after the report (**fixed**) the client hears about the target. Dead by then, whoever killed it: no loss. If it was dead at the
+  report already, the report was true: it makes up for an earlier lie and counts as a true report (16.7) (Expand, 2026-12-24). Alive: found out with the
   preset's chance, rolled once and never repeated.
 - Found out: **double** goodwill loss (**fixed**), no work from that client for 3 days (`refuse_work`), no second chance, and the contract below.
 - The player may take the first part and still kill the target: no more risk with the client, but the second part is lost and the target's faction takes
@@ -423,7 +424,7 @@ are judged by 16.2: each kill lowers the chance that a false report comes out, a
 
 ### 16.7 Client personality
 
-**MCM** switch `personality` (on). Always the same for the same person (hash, nothing saved). All numbers **fixed**.
+**MCM** switch `personality` (on). Everyone starts with the same nature for the same person (hash). All numbers **fixed**.
 
 | | Share | Report timer | Check delay | Found out (16.2, 16.5) | Goodwill loss | Contract chance |
 |---|---|---|---|---|---|---|
@@ -434,6 +435,20 @@ are judged by 16.2: each kill lowers the chance that a false report comes out, a
 
 - Chances stay between 5 and 95 %. Shown only by the client's lines (accepting, refusing, finding out), never as a label.
 - Off: everybody is ordinary.
+- **MCM** `personality_change` (on; needs `personality`). Scale trusting - ordinary - suspicious - vengeful (Expand, 2026-12-24). A caught lie
+  (also fake proof) or an advance never paid back: one step worse, after that lie's own costs. 3 reports in a row that prove true (**fixed**,
+  `HONEST_STEP`; proof counts, unchecked and undiscovered ones don't): one step better. A kept second chance doesn't count. The client says
+  `st_imt_turn_worse_<n>` / `_better_<n>`. Saved per section|name in `state.clients`; nothing is recorded or used while off.
+
+Coded in 1.7.0 (Expand, 2026-12-24), offline tests only. Lines: `st_imt.xml`, `st_imt_<moment>_<nature>_<n>`, two per nature and moment
+(tone: skill `gamma-dialogue`). Numbers: `imt_rules.NATURES`. Rules the table leaves open:
+- Person = section + untranslated name of the giver (a squad giver: its commander). Traders have a nature too; a giver who is no person is ordinary.
+- The check delay factor also applies to fake proof (16.5). A chance set to 0 or 100 % stays as it is.
+- The reply to "The job is done." is the hint before a lie; reports from the PDA don't show it. With several jobs: the first one's giver.
+- Ordinary clients, proof, second-chance and unpaid-advance messages keep their lines. The lie message after a failed second chance is the
+  ordinary one: the others sound as if the client had just found out.
+- A location with `location_check` off has its own accepted lines, because nobody checks it.
+- A fake-proof line never says whether a contract follows (Expand).
 
 ### Test first
 

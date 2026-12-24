@@ -66,7 +66,7 @@
 		<text>Earliest report (h)</text>
 	</string>
 	<string id="ui_mcm_imt_report_timer_desc">
-		<text>Game hours after taking a task before the client believes that it is done. Earlier reports are refused without a penalty. The target's PDA is accepted at any time.</text>
+		<text>Game hours after taking a task before the client believes that it is done. Earlier reports are refused without a penalty. The target's PDA is accepted at any time. The client's character can change this time.</text>
 	</string>
 	<string id="ui_mcm_imt_remote_report">
 		<text>Reports and advances from the PDA</text>
@@ -114,13 +114,13 @@
 		<text>Truth check: longest delay (h)</text>
 	</string>
 	<string id="ui_mcm_imt_check_max_desc">
-		<text>The client checks a report at a random moment between 6 and this many game hours later. A bounty target that is dead by then doesn't count as a lie.</text>
+		<text>The client checks a report at a random moment between 6 and this many game hours later. A bounty target that is dead by then doesn't count as a lie. The client's character can change this time.</text>
 	</string>
 	<string id="ui_mcm_imt_goodwill_mult">
 		<text>Goodwill loss multiplier</text>
 	</string>
 	<string id="ui_mcm_imt_goodwill_mult_desc">
-		<text>A lie costs 150 goodwill with the client's faction, and 50 % more for each earlier lie. 0 = no loss, 2 = double.</text>
+		<text>A lie costs 150 goodwill with the client's faction, and 50 % more for each earlier lie. 0 = no loss, 2 = double. The client's character can raise the loss.</text>
 	</string>
 	<string id="ui_mcm_imt_refuse_work">
 		<text>Liars get no work</text>
@@ -603,7 +603,7 @@
 		<text>A second chance after a first lie</text>
 	</string>
 	<string id="ui_mcm_imt_second_chance_desc">
-		<text>Bounties only: when the first lie comes out, you lose half of the goodwill and get 24 game hours to kill the target. Done in time: nothing more, and the lie is forgotten. Off: full consequences at once.</text>
+		<text>Bounties only: when the first lie comes out, you lose half of the goodwill and get 24 game hours to kill the target. Done in time: nothing more, and the lie is forgotten. A vengeful client gives no second chance. Off: full consequences at once.</text>
 	</string>
 	<string id="st_imt_second_1">
 		<text>$name is still alive. You have one day to fix that. Last I heard: $place.</text>
@@ -708,7 +708,7 @@
 		<text>Chance fake proof comes out (%)</text>
 	</string>
 	<string id="ui_mcm_imt_fake_found_desc">
-		<text>Rolled once, 1-3 game days after the report. Found out: double goodwill loss and, with 'Client refuses work', no work for 3 days.</text>
+		<text>Rolled once, 1-3 game days after the report. Found out: double goodwill loss and, with "Liars get no work", no work for 3 days. The client's character can change the chance, the time and the loss.</text>
 	</string>
 	<string id="ui_mcm_imt_contract_chance">
 		<text>Chance of a contract on you (%)</text>
@@ -724,5 +724,173 @@
 	</string>
 	<string id="st_imt_deal_caught_3">
 		<text>I had to run. So much for our deal. You won't see the rest.</text>
+	</string>
+	<string id="ui_mcm_imt_personality">
+		<text>Clients have different characters</text>
+	</string>
+	<string id="ui_mcm_imt_personality_desc">
+		<text>Some clients trust you, some are suspicious, some never forgive. This changes how soon you can report, how soon they check your story, how easily a lie comes out and what it costs. Listen to what they say. Off: all clients are the same.</text>
+	</string>
+	<string id="st_imt_report_which_trusting_1">
+		<text>All right. Which one?</text>
+	</string>
+	<string id="st_imt_report_which_trusting_2">
+		<text>Fine. Tell me about it.</text>
+	</string>
+	<string id="st_imt_report_which_suspicious_1">
+		<text>Is it? Think carefully before you answer.</text>
+	</string>
+	<string id="st_imt_report_which_suspicious_2">
+		<text>So you say. Which job, exactly?</text>
+	</string>
+	<string id="st_imt_report_which_vengeful_1">
+		<text>I hope so. I don't give second chances.</text>
+	</string>
+	<string id="st_imt_report_which_vengeful_2">
+		<text>Is it? Just don't lie to me.</text>
+	</string>
+	<string id="st_imt_adv_taken_trusting_1">
+		<text>Take it. Just be done in time.</text>
+	</string>
+	<string id="st_imt_adv_taken_trusting_2">
+		<text>Here's the money. I trust you with it.</text>
+	</string>
+	<string id="st_imt_adv_taken_suspicious_1">
+		<text>I counted it twice. I'll remember the sum.</text>
+	</string>
+	<string id="st_imt_adv_taken_suspicious_2">
+		<text>Here. I've written down the sum and the date.</text>
+	</string>
+	<string id="st_imt_adv_taken_vengeful_1">
+		<text>Take it. If you don't deliver, I want it back.</text>
+	</string>
+	<string id="st_imt_adv_taken_vengeful_2">
+		<text>Here's the money. Don't even think of disappearing with it.</text>
+	</string>
+	<string id="st_imt_refuse_early_trusting_1">
+		<text>Already? I'm not calling you a liar, but it's too soon. Come back later.</text>
+	</string>
+	<string id="st_imt_refuse_early_trusting_2">
+		<text>That was quick. Let's wait a little, then you'll get your money.</text>
+	</string>
+	<string id="st_imt_refuse_early_suspicious_1">
+		<text>Too fast. I don't pay for stories. Come back much later.</text>
+	</string>
+	<string id="st_imt_refuse_early_suspicious_2">
+		<text>So soon? I don't believe it. Come back when more time has passed.</text>
+	</string>
+	<string id="st_imt_refuse_early_vengeful_1">
+		<text>Already? Don't play games with me. Come back later.</text>
+	</string>
+	<string id="st_imt_refuse_early_vengeful_2">
+		<text>So soon? Don't take me for a fool. Come back later.</text>
+	</string>
+	<string id="st_imt_accept_trusting_1">
+		<text>Your word is enough. Here's your pay.</text>
+	</string>
+	<string id="st_imt_accept_trusting_2">
+		<text>I believe you. Take your money.</text>
+	</string>
+	<string id="st_imt_accept_suspicious_1">
+		<text>Here's the money. I'll have it checked, and soon.</text>
+	</string>
+	<string id="st_imt_accept_suspicious_2">
+		<text>Take it. But I'm going to ask around about this, and I won't wait long.</text>
+	</string>
+	<string id="st_imt_accept_vengeful_1">
+		<text>Here's your pay. If you lied, you'll regret it.</text>
+	</string>
+	<string id="st_imt_accept_vengeful_2">
+		<text>Take your money. For your sake, I hope it's true.</text>
+	</string>
+	<string id="st_imt_accept_zone_trusting_1">
+		<text>I believe you. The money is yours.</text>
+	</string>
+	<string id="st_imt_accept_zone_trusting_2">
+		<text>Your word is enough. One less thing to worry about.</text>
+	</string>
+	<string id="st_imt_accept_zone_suspicious_1">
+		<text>Hm. All right, here's the money.</text>
+	</string>
+	<string id="st_imt_accept_zone_suspicious_2">
+		<text>I have my doubts, but the money is yours.</text>
+	</string>
+	<string id="st_imt_accept_zone_vengeful_1">
+		<text>Here's your pay. Now we're even.</text>
+	</string>
+	<string id="st_imt_accept_zone_vengeful_2">
+		<text>Take your money. We're done here.</text>
+	</string>
+	<string id="st_imt_lie_bounty_trusting_1">
+		<text>$name is alive. I didn't even check at first. My mistake.</text>
+	</string>
+	<string id="st_imt_lie_bounty_trusting_2">
+		<text>I took your word for it, and $name is alive. I expected better.</text>
+	</string>
+	<string id="st_imt_lie_bounty_suspicious_1">
+		<text>I knew it. $name is alive. I should have checked before I paid.</text>
+	</string>
+	<string id="st_imt_lie_bounty_suspicious_2">
+		<text>I had a feeling about you. $name is alive, and you took my money anyway.</text>
+	</string>
+	<string id="st_imt_lie_bounty_vengeful_1">
+		<text>$name is alive. You'll pay for this, and not with money.</text>
+	</string>
+	<string id="st_imt_lie_bounty_vengeful_2">
+		<text>You lied to me. $name is alive. I won't let this go.</text>
+	</string>
+	<string id="st_imt_lie_zone_trusting_1">
+		<text>You never cleared $place. I didn't even check at first. My mistake.</text>
+	</string>
+	<string id="st_imt_lie_zone_trusting_2">
+		<text>I took your word for it, and the job at $place was never done. I expected better.</text>
+	</string>
+	<string id="st_imt_lie_zone_suspicious_1">
+		<text>I knew it. You never cleared $place. I should have checked before I paid.</text>
+	</string>
+	<string id="st_imt_lie_zone_suspicious_2">
+		<text>I had a feeling about you. You never cleared $place, and you took my money anyway.</text>
+	</string>
+	<string id="st_imt_lie_zone_vengeful_1">
+		<text>You never cleared $place. You'll pay for this, and not with money.</text>
+	</string>
+	<string id="st_imt_lie_zone_vengeful_2">
+		<text>You lied to me about $place. I won't let this go.</text>
+	</string>
+	<string id="st_imt_fake_trusting_1">
+		<text>I believed that PDA. Then someone saw $name alive.</text>
+	</string>
+	<string id="st_imt_fake_trusting_2">
+		<text>You showed me the PDA, and I asked no more questions. $name is alive.</text>
+	</string>
+	<string id="st_imt_fake_suspicious_1">
+		<text>I kept asking around. $name is alive, and that PDA was a trick.</text>
+	</string>
+	<string id="st_imt_fake_suspicious_2">
+		<text>That PDA wasn't enough for me. I kept looking, and $name is alive.</text>
+	</string>
+	<string id="st_imt_fake_vengeful_1">
+		<text>You sold me a fake. I don't forget things like that.</text>
+	</string>
+	<string id="st_imt_fake_vengeful_2">
+		<text>$name is alive. You lied to my face with that PDA in your hand. I'll remember it.</text>
+	</string>
+	<string id="st_imt_turn_worse_1">
+		<text>So that's how you work. I'll be more careful with you.</text>
+	</string>
+	<string id="st_imt_turn_worse_2">
+		<text>I took you for someone else. My mistake, and I don't repeat those.</text>
+	</string>
+	<string id="st_imt_turn_better_1">
+		<text>You've told it straight so far. I'll fuss less with you.</text>
+	</string>
+	<string id="st_imt_turn_better_2">
+		<text>So far your word has held. That counts for something.</text>
+	</string>
+	<string id="ui_mcm_imt_personality_change">
+		<text>Clients' characters change</text>
+	</string>
+	<string id="ui_mcm_imt_personality_change_desc">
+		<text>A client remembers you. A lie they catch or an advance you never pay back makes them harder to deal with; three true reports in a row make them easier. Needs "Clients have different characters". Off: a client's character never changes.</text>
 	</string>
 </string_table>

@@ -119,6 +119,20 @@ T.test("deal then kill: the target's faction takes 100 once, no second part, no 
 	T.eq(w.state.lies.dolg, nil)
 end)
 
+T.test("deal, kill, then the PDA: a true report makes up for a lie; a kill after the report doesn't", function()
+	for _, before in ipairs({ true, false }) do
+		local w = world()
+		w.state.lies.dolg = 2
+		w.env.make_deal("a")
+		if before then kill(w) end
+		w.env.report("a", true)
+		if not before then kill(w) end
+		check(w, 73)
+		T.eq(w.state.lies.dolg, before and 1 or 2)
+		T.eq(w.money, 1000)
+	end
+end)
+
 T.test("deal: killing the target after the second part is paid still costs 100", function()
 	local w = world()
 	w.roll = 0.9

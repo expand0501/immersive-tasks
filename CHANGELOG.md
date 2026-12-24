@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.7.0
+
+Offline tests only, not run in game.
+
+- Clients have different characters: ordinary, trusting, suspicious or vengeful. It changes how soon you can report, how soon they check your story, how easily a lie comes out and what it costs. You can tell by what they say. MCM switch "Clients have different characters", on by default.
+- Vengeful clients give no second chance after a lie.
+- Clients remember you: a lie they catch or an advance you never pay back moves them one step from trusting through ordinary and suspicious to vengeful; three true reports in a row move them one step back. They say so. MCM switch "Clients' characters change", on by default; off, a person's character never changes.
+- If you take a target's bribe but kill them before you report with their PDA, the report now counts as true: it makes up for an earlier lie and wins the client's trust.
+- MCM hints and readmes say where a client's character changes the numbers; the hint of the fake proof chance names the right option ("Liars get no work").
+- Internal: one list of goodwill penalties for all task endings.
+
 ## 1.6.6
 
 Texts only.

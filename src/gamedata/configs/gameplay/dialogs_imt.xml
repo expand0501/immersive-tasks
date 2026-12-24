@@ -8,7 +8,7 @@
 			<next>1</next>
 		</phrase>
 		<phrase id="1">
-			<text>st_imt_report_which</text>
+			<script_text>imt_dialog.get_answer</script_text>
 			<next>21</next>
 			<next>11</next>
 			<next>22</next>

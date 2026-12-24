@@ -25,6 +25,10 @@ end
 
 function list_tasks(a, b)
 	listed = imt_core.tasks_of(npc_of(a, b))
+	-- the reply to "The job is done.": a hint at what kind of client this is
+	local rec = listed[1] and imt_core.get_state().tasks[listed[1]]
+	local nature = rec and imt_core.nature_of(rec) or "ordinary"
+	answer = game.translate_string(nature == "ordinary" and "st_imt_report_which" or imt_core.line_id("st_imt_report_which_", nature))
 end
 
 local function task_text(id, n)
@@ -34,8 +38,9 @@ end
 
 local function report(npc, n, with_pda)
 	local rec = listed[n] and imt_core.get_state().tasks[listed[n]]
+	local nature = rec and imt_core.nature_of(rec)
 	local verdict = listed[n] and imt_core.report(listed[n], with_pda)
-	answer = imt_core.answer_text(rec and rec.kind, verdict)
+	answer = imt_core.answer_text(rec and rec.kind, verdict, nature)
 	if verdict and verdict ~= "early" then
 		imt_bargain.begin(listed[n], npc:id())
 	else

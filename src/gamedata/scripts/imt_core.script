@@ -26,6 +26,7 @@ local ASK_HOURS    = 24    -- one question per person in this time
 local REFUSE_HOURS = 72    -- no work after a repeated lie
 local REFUSE_FROM  = 2     -- lies to one faction
 local VARIANTS     = 3     -- texts per message
+local NATURE_VARIANTS = 2  -- the same for a client who isn't ordinary
 local ARRIVE_DIST  = 300   -- metres from a location: the player is there, and kills count
 local LEAVE_DIST   = 150   -- metres from a location: a listed squad with a new target has left only beyond this
 local SECOND_HOURS = 24    -- time to make up for a lie
@@ -53,6 +54,7 @@ local function new_state()
 		tasks   = {}, -- task id -> record of an active covered task
 		checks  = {}, -- reported tasks waiting for the truth check
 		lies    = {}, -- faction -> lies found out
+		clients = {}, -- section|name of a giver -> { nature, honest }: what the player's reports made of them
 		refuse  = {}, -- giver id -> game hour until which it has no work
 		asked   = {}, -- npc id -> game hour of the last question
 		spared  = {}, -- targets who paid for their life: killing one costs goodwill (betray)
@@ -131,6 +133,44 @@ function giver_alive(rec)
 	if not (se and se:section_name() == rec.giver_sec) then return false end
 	if is_squad(se) then return se:npc_count() > 0 end
 	return not IsStalker(nil, se:clsid()) or se:alive()
+end
+
+-- Who the client is, for their nature. nil: no person, gone, or natures are off.
+local function client_key(rec)
+	local person = cfg.personality and giver_alive(rec) and giver_person(rec.giver)
+	if not (person and (IsStalker(nil, person:clsid()) or IsTrader(nil, person:clsid()))) then return end
+	return person:section_name() .. "|" .. tostring(person:character_name_str())
+end
+
+-- Name of the client's nature (rules.NATURES). rec: a task's record, a check or a debt. It follows from who they are,
+-- and with personality_change from what the player's reports made of them.
+function nature_of(rec)
+	local key = client_key(rec)
+	if not key then return "ordinary" end
+	local past = cfg.personality_change and state.clients[key]
+	return past and rules.NATURES[past.nature] and past.nature or rules.nature(key)
+end
+
+-- A true report, or a lie the client knows of. A client whose nature moves says so.
+function remember(rec, lied)
+	local key = cfg.personality_change and client_key(rec)
+	if not key then return end
+	local old = nature_of(rec)
+	local past = state.clients[key] or {}
+	state.clients[key] = past
+	local new
+	new, past.honest = rules.client_history(old, past.honest, lied)
+	if new == old then return end
+	past.nature = new
+	dbg("%s: client %s is now %s", rec.id, key, new)
+	local line = (lied and "st_imt_turn_worse_" or "st_imt_turn_better_") .. random(NATURE_VARIANTS)
+	tip(rec.giver_name or tr("st_imt_client"), tr(line), rec.giver_icon)
+end
+
+-- String id of one of the client's lines: <base><n>, or <base><nature>_<n>.
+function line_id(base, nature)
+	if not nature or nature == "ordinary" then return base .. random(VARIANTS) end
+	return base .. nature .. "_" .. random(NATURE_VARIANTS)
 end
 
 -- Faction that pays and that is lied to: the giver's own, or the first one the task's reward names (traders).
@@ -548,10 +588,18 @@ local function wrap_money()
 	end
 end
 
+-- Effects that cost goodwill or reputation. The only list: zzz_dynamic_task_givers_demise uses it too.
 local PENALTY = {
 	fail_task_dec_goodwill = true, dec_goodwill = true, dec_goodwill_by_tasker_id = true, dec_goodwill_by_tasker_comm = true,
 	dec_faction_goodwill = true, dec_faction_goodwill_to_actor = true, decrease_rep = true,
 }
+
+local KIND_CALL = 3 -- =func(params) in a parsed condlist
+
+-- effect: { name, kind, params }
+function is_penalty(effect)
+	return effect[2] == KIND_CALL and PENALTY[effect[1]] == true
+end
 
 -- Copy of a parsed condlist ({ section, conditions, { { effect, kind, params }, ... } }) without the effects that cost goodwill.
 -- Parsed condlists are shared between tasks, so never change one in place.
@@ -561,7 +609,7 @@ function without_penalty(condlist)
 	for i, entry in ipairs(condlist) do
 		local effects = {}
 		for _, effect in ipairs(entry[3] or {}) do
-			if not PENALTY[effect[1]] then effects[#effects + 1] = effect end
+			if not is_penalty(effect) then effects[#effects + 1] = effect end
 		end
 		out[i] = { entry[1], entry[2], effects }
 	end
@@ -712,8 +760,10 @@ function report(task_id, with_pda)
 	if not (rec and is_running(rec)) then return end
 	watch_place(rec)
 	local hours = now_h() - rec.start
-	local verdict = rules.verdict(hours, cfg.report_timer, with_pda and has_pda(task_id))
-	dbg("%s: report after %.1f h: %s", task_id, hours, verdict)
+	local nature_name = nature_of(rec)
+	local nature = rules.NATURES[nature_name]
+	local verdict = rules.verdict(hours, cfg.report_timer * nature.timer, with_pda and has_pda(task_id))
+	dbg("%s: report after %.1f h to a client (%s): %s", task_id, hours, nature_name, verdict)
 	if verdict == "early" then return verdict end
 
 	rec.reported = verdict
@@ -722,9 +772,11 @@ function report(task_id, with_pda)
 	if verdict == "pda" then drop_pda(rec) end
 	if verdict == "pda" and not fake then
 		honest(rec.faction)
+		remember(rec, false)
 	elseif rec.kind == "bounty" or cfg.location_check then -- else the report timer alone judges a location
 		local delay = fake and DEAL_WAIT_MIN + (DEAL_WAIT_MAX - DEAL_WAIT_MIN) * random()
 			or rules.check_delay(cfg.check_max, random())
+		delay = delay * nature.delay
 		local check = {
 			id = rec.id, kind = rec.kind, due = now_h() + delay,
 			done = rec.done, name = rec.name, name_id = rec.name_id, target = rec.target, target_sec = rec.target_sec,
@@ -733,11 +785,13 @@ function report(task_id, with_pda)
 			deal = rec.deal,
 		}
 		if fake then
-			check.fake, check.found = true, random() < cfg.fake_found / 100 -- rolled once
+			check.fake, check.found = true, random() < rules.shift_chance(cfg.fake_found / 100, nature.fake) -- rolled once
+			check.lied = not is_true(check) -- dead before the report in spite of the deal: a true report
 		elseif rec.kind == "bounty" then
 			check.second_ok = true
+			check.lied = not is_true(check) -- someone else may still finish the target before the check
 		elseif not rec.done then -- decided now: nothing that happens later changes it
-			check.found = random() < rules.found_chance(cfg.loc_found, rec.kills or 0)
+			check.found = random() < rules.shift_chance(rules.found_chance(cfg.loc_found, rec.kills or 0), nature.found)
 		end
 		state.checks[#state.checks + 1] = check
 		dbg("%s: truth check in %.1f h", task_id, delay)
@@ -748,8 +802,13 @@ end
 
 local ANSWER = { early = "st_imt_refuse_early_", ok = "st_imt_accept_", pda = "st_imt_accept_pda_" }
 
--- The giver's line for a verdict of report(); a nil verdict means the task is gone.
-function answer_text(kind, verdict)
+-- The giver's line for a verdict of report(); a nil verdict means the task is gone. nature: of the giver, nil = ordinary.
+function answer_text(kind, verdict, nature)
+	if verdict and verdict ~= "pda" and nature and nature ~= "ordinary" then
+		-- nobody checks a location with location_check off, so nobody announces it
+		local unchecked = verdict == "ok" and kind == "zone" and not cfg.location_check
+		return tr(line_id(unchecked and "st_imt_accept_zone_" or ANSWER[verdict], nature))
+	end
 	local id = verdict and (ANSWER[verdict] .. random(VARIANTS)) or "st_imt_gone"
 	-- line 2 announces a check; a location task has its own line, with location_check on or off
 	if kind == "zone" and id == "st_imt_accept_2" then id = "st_imt_accept_zone_2" end
@@ -773,9 +832,10 @@ end
 function report_remote(task_id)
 	if remote_mode(task_id) ~= "on" then return nil, { text = tr("st_imt_gone") } end
 	local rec = state.tasks[task_id]
+	local nature = nature_of(rec)
 	local verdict = report(task_id, false)
 	return verdict, {
-		text = answer_text(rec.kind, verdict),
+		text = answer_text(rec.kind, verdict, nature),
 		name = rec.giver_name or tr("st_imt_client"),
 		icon = rec.giver_icon,
 	}
@@ -1001,12 +1061,16 @@ local function message(check, id, place)
 end
 
 local function lie_text(check)
-	local tone = rules.tone(relation_registry.community_goodwill(check.faction, AC_ID))
-	return string.format("st_imt_lie_%s_%s_%d", check.kind == "zone" and "zone" or "bounty", tone, random(VARIANTS))
+	local base = check.kind == "zone" and "st_imt_lie_zone_" or "st_imt_lie_bounty_"
+	local nature = nature_of(check)
+	-- after a second chance the client has known of the lie for a day: no line about just finding it out
+	if nature ~= "ordinary" and not check.second then return line_id(base, nature) end
+	return line_id(base .. rules.tone(relation_registry.community_goodwill(check.faction, AC_ID)) .. "_")
 end
 
 local function lose_goodwill(check, earlier, share)
-	local loss = math.floor(rules.lie_penalty(earlier, cfg.goodwill_mult) * share)
+	local mult = check.loss_mult or rules.NATURES[nature_of(check)].loss
+	local loss = math.floor(rules.lie_penalty(earlier, cfg.goodwill_mult) * share * mult)
 	if loss > 0 then xr_effects.fail_task_dec_goodwill(db.actor, nil, { loss, check.faction }) end
 	dbg("%s: lie %s to %s, goodwill -%s", check.id, earlier + 1, check.faction, loss)
 end
@@ -1026,6 +1090,7 @@ function punish(check, unpaid)
 	message(check, unpaid and "st_imt_adv_default_" .. random(VARIANTS) or lie_text(check), check.level)
 	lose_goodwill(check, earlier, 1)
 	consequences(check, earlier)
+	remember(check, true) -- last: this lie is judged by who they were
 end
 
 -- First bounty lie: half of the goodwill now, and time to kill the target after all.
@@ -1034,16 +1099,18 @@ local function give_chance(check)
 	local se = bounty_target(check)
 	message(check, "st_imt_second_" .. random(VARIANTS), se and map.level_of(se) or check.level)
 	lose_goodwill(check, 0, 0.5)
+	check.loss_mult = rules.NATURES[nature_of(check)].loss -- the second half costs the same as the first
+	remember(check, true)
 	check.second, check.due = true, now_h() + SECOND_HOURS
 	state.checks[#state.checks + 1] = check
 end
 
 -- Heat for fake proof: by chance enough for that mod to place a contract. Its add_heat multiplies by heat_mult.
-local function contract_heat(faction)
+local function contract_heat(faction, nature)
 	local api = coh_contracts and coh_contracts.api
 	if not api then return end
 	local heat = FAKE_HEAT
-	if random() < cfg.contract_chance / 100 then
+	if random() < rules.shift_chance(cfg.contract_chance / 100, rules.NATURES[nature].contract) then
 		local conf, list = api.cfg, type(api.heat) == "function" and api.heat()
 		local mult = conf and conf.heat_mult or 0
 		if list and mult > 0 and conf.threshold then
@@ -1057,10 +1124,12 @@ end
 local function caught(check)
 	local earlier = state.lies[check.faction] or 0
 	state.lies[check.faction] = earlier + 1
-	message(check, "st_imt_fake_" .. random(VARIANTS), check.level)
+	local nature = nature_of(check)
+	message(check, line_id("st_imt_fake_", nature), check.level)
 	lose_goodwill(check, earlier, 2)
 	if cfg.refuse_work and check.giver then state.refuse[check.giver] = now_h() + REFUSE_HOURS end
-	contract_heat(check.faction)
+	contract_heat(check.faction, nature)
+	remember(check, true)
 end
 
 -- The client's check of fake proof is over.
@@ -1068,6 +1137,10 @@ local function judge_deal(check)
 	local se, deal = bounty_target(check), check.deal
 	if not (se and se:alive()) then
 		dbg("%s: the target is dead, nothing comes out", check.id)
+		if check.lied == false then -- dead at the report: it was true. nil in checks saved by 1.6.x: not known
+			honest(check.faction)
+			remember(check, false)
+		end
 	elseif check.found and giver_alive(check) then
 		caught(check)
 		tip(deal.name, tr("st_imt_deal_caught_" .. random(VARIANTS)), deal.icon) -- why there is no second part
@@ -1090,6 +1163,8 @@ function run_checks()
 			elseif check.done or (not zone and is_true(check)) then
 				honest(check.faction)
 				dbg("%s: the report was true", check.id)
+				-- a lie that came true, or was made up for, wins no trust
+				if not (check.second or check.lied) then remember(check, false) end
 			elseif zone and not check.found then
 				dbg("%s: a lie that nobody found out", check.id)
 			elseif not giver_alive(check) then
@@ -1098,7 +1173,8 @@ function run_checks()
 				message(check, lie_text(check), check.level)
 				lose_goodwill(check, 0, 0.5)
 				consequences(check, 0)
-			elseif check.second_ok and cfg.second_chance and not state.lies[check.faction] then
+			elseif check.second_ok and cfg.second_chance and not state.lies[check.faction]
+				and not rules.NATURES[nature_of(check)].no_second then
 				give_chance(check)
 			else
 				punish(check)

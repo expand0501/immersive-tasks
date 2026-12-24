@@ -98,7 +98,7 @@ function take(task_id)
 	rec.new_text = true
 	dialogs.relocate_money(db.actor, sum, "in")
 	imt_core.dbg("%s: advance %s, fee %s", rec.id, sum, fee)
-	return true, tr("st_imt_adv_taken_" .. random(VARIANTS))
+	return true, tr(imt_core.line_id("st_imt_adv_taken_", imt_core.nature_of(rec)))
 end
 
 --------------------------------------------------------------------------------

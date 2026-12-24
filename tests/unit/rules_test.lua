@@ -134,4 +134,27 @@ T.test("date of a game hour", function()
 	T.eq(R.date_text(23.9999), "02.01, 00:00")
 end)
 
+T.test("natures: shares add up, the same key gives the same nature, all four appear about as often as planned", function()
+	local sum, count = 0, {}
+	for _, n in pairs(R.NATURES) do sum = sum + n.share end
+	near(sum, 1)
+	for i = 1, 10000 do
+		local name = R.nature("sim_default_stalker_1|name_" .. i)
+		T.eq(name, R.nature("sim_default_stalker_1|name_" .. i))
+		count[name] = (count[name] or 0) + 1
+	end
+	for name, n in pairs(R.NATURES) do
+		T.ok(math.abs((count[name] or 0) / 10000 - n.share) < 0.03, name .. " " .. tostring(count[name]))
+	end
+end)
+
+T.test("a nature moves a chance within 5 to 95 %; never and always stay", function()
+	near(R.shift_chance(0.6, -0.2), 0.4)
+	near(R.shift_chance(0.1, -0.2), 0.05)
+	near(R.shift_chance(0.9, 0.2), 0.95)
+	near(R.shift_chance(0.02, 0), 0.02)
+	near(R.shift_chance(0, 0.2), 0)
+	near(R.shift_chance(1, -0.2), 1)
+end)
+
 return T.run()
