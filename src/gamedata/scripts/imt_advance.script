@@ -69,7 +69,8 @@ local function offer(rec)
 	if imt_core.get_state().lies[rec.faction] then return nil, "lies" end
 	if faction_owes(rec.faction) then return nil, "open" end
 	local pay = rules.lowest_pay(task_manager.task_ini:r_string_ex(rec.id, "on_complete"), game_difficulties.get_eco_factor("rewards") or 1)
-	local sum, fee = rules.advance(pay, goodwill, cfg.advance_share, cfg.advance_fee)
+	local sum, fee = rules.advance(pay, goodwill, cfg.advance_share,
+		imt_core.grateful(rec.giver) and 0 or cfg.advance_fee)
 	if sum <= 0 then return nil, "none" end
 	return sum, fee
 end
@@ -86,7 +87,12 @@ function offer_text(task_id)
 	if not rec then return false, tr("st_imt_gone") end
 	if not sum then return false, tr("st_imt_adv_no_" .. fee) end
 	local due = imt_core.now_h() + cfg.advance_days * 24
-	return true, imt_core.text("st_imt_adv_offer_" .. random(VARIANTS), { sum = sum, owed = sum + fee, time = rules.date_text(due) })
+	local line = "st_imt_adv_offer_" .. random(VARIANTS)
+	if cfg.advance_fee > 0 and imt_core.grateful(rec.giver) then
+		-- between two thanks: line 1, the only one that doesn't speak of a cost
+		line = imt_core.may_thank(rec.giver) and imt_core.line_id("st_imt_adv_offer_", "saved") or "st_imt_adv_offer_1"
+	end
+	return true, imt_core.text(line, { sum = sum, owed = sum + fee, time = rules.date_text(due) })
 end
 
 -- The player agrees. The offer is worked out again: something can have changed since.

@@ -893,4 +893,52 @@
 	<string id="ui_mcm_imt_personality_change_desc">
 		<text>A client remembers you. A lie they catch or an advance you never pay back makes them harder to deal with; three true reports in a row make them easier. Needs "Clients have different characters". Off: a client's character never changes.</text>
 	</string>
+	<string id="st_imt_accept_saved_1">
+		<text>You kept your word once. That's enough for me. Here's your pay.</text>
+	</string>
+	<string id="st_imt_accept_saved_2">
+		<text>I know what your word is worth. Take your money.</text>
+	</string>
+	<string id="st_imt_ask_yes_saved_1">
+		<text>Anyone else, I'd say I saw nothing. Try here: $place. I'll mark it on your map.</text>
+	</string>
+	<string id="st_imt_ask_yes_saved_2">
+		<text>$name... I wouldn't tell just anyone. The place is $place. Here, look at the map.</text>
+	</string>
+	<string id="st_imt_adv_offer_saved_1">
+		<text>$sum now, and I'm not charging you for it. I'll keep $owed of your pay, nothing more. Be done by $time.</text>
+	</string>
+	<string id="st_imt_adv_offer_saved_2">
+		<text>Take $sum. No fee, not from you. $owed off your pay later, and the job has to be done by $time.</text>
+	</string>
+	<string id="st_imt_deal_offer_saved_1">
+		<text>You again. I already paid for my life once, so I won't pay full price. $first RU and my PDA now, $second more once they believe it.</text>
+	</string>
+	<string id="st_imt_deal_offer_saved_2">
+		<text>So I'm in someone's way again, and they sent you. Half the price this time: $first RU and my PDA now, $second when it's settled.</text>
+	</string>
+	<string id="st_imt_threat_ok_saved_1">
+		<text>I paid you once to stay alive. I thought we were done with that. Here, take it.</text>
+	</string>
+	<string id="st_imt_threat_ok_saved_2">
+		<text>You let me live, and now this. Take the money. I don't owe you anything any more.</text>
+	</string>
+	<string id="st_imt_threat_fail_saved_1">
+		<text>I paid you once to stay alive. Not again.</text>
+	</string>
+	<string id="st_imt_threat_fail_saved_2">
+		<text>I thought better of you. You get nothing more, and I don't owe you anything.</text>
+	</string>
+	<string id="ui_mcm_imt_grateful">
+		<text>Saved targets remember you</text>
+	</string>
+	<string id="ui_mcm_imt_grateful_desc">
+		<text>A target who paid you both parts of a deal later trusts you as a client, tells you more often where others are and takes no fee for an advance. Sent after them again, you get half the bribe. Threatening them, or a later deal that comes out, ends it. Off: they act like anyone else.</text>
+	</string>
+	<string id="st_imt_remark_saved_1">
+		<text>Still here, as you can see. Let's not talk about it.</text>
+	</string>
+	<string id="st_imt_remark_saved_2">
+		<text>You. Keep your voice down. As far as they know, I'm dead.</text>
+	</string>
 </string_table>

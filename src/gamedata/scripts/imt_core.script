@@ -22,6 +22,7 @@ local SIGHT_NEWS   = 100   -- metres for a message about a sighting...
 local SIGHT_HOURS  = 1     -- ...or this many game hours since the last one
 local SCAN_SQUADS  = 25    -- squads checked per frame during a sighting scan
 local KILL_DIST    = 100   -- metres from the location within which a killed squad leader counts as one of its defenders
+local THANK_HOURS  = 72    -- a saved target shows gratitude in words once in this time
 local ASK_HOURS    = 24    -- one question per person in this time
 local REFUSE_HOURS = 72    -- no work after a repeated lie
 local REFUSE_FROM  = 2     -- lies to one faction
@@ -57,7 +58,7 @@ local function new_state()
 		clients = {}, -- section|name of a giver -> { nature, honest }: what the player's reports made of them
 		refuse  = {}, -- giver id -> game hour until which it has no work
 		asked   = {}, -- npc id -> game hour of the last question
-		spared  = {}, -- targets who paid for their life: killing one costs goodwill (betray)
+		spared  = {}, -- targets who paid for their life: killing one costs goodwill (betray). held = the deal held (saved_target)
 		debts   = {}, -- advances of cancelled tasks that must be paid back (imt_advance)
 		debt_n  = 0,  -- number of the last debt
 		bargains = {}, -- giver id -> { n = successful bargains, till = game hour until which they count } (imt_bargain)
@@ -135,6 +136,69 @@ function giver_alive(rec)
 	return not IsStalker(nil, se:clsid()) or se:alive()
 end
 
+-- The target itself; nil also when its id was given to something else meanwhile.
+local function bounty_target(rec)
+	local se = rec.target and alife_object(rec.target)
+	if not (se and IsStalker(nil, se:clsid()) and se:section_name() == rec.target_sec) then return end
+	-- name_id doesn't depend on the game language. Records saved by 0.1.0 have only the translated name.
+	local same
+	if rec.name_id then same = se:character_name_str() == rec.name_id else same = se:character_name() == rec.name end
+	return same and se or nil
+end
+
+-- The entry of a target who made a deal, by any id giver_person() takes.
+local function spared_entry(id)
+	local person = giver_person(id)
+	if not person then return end
+	for _, spared in ipairs(state.spared) do
+		if spared.target == person.id and bounty_target(spared) then return spared end
+	end
+end
+
+-- The same, once they have paid both parts; nil also when saved targets are not to remember the player.
+function saved_target(id)
+	local spared = cfg.grateful and spared_entry(id)
+	return spared and spared.held and spared or nil
+end
+
+-- A saved target, while they still think well of the player: a threat, or fake proof that came out, ends it for good.
+function grateful(id)
+	local spared = saved_target(id)
+	return spared and not spared.over and spared or nil
+end
+
+-- True when they may show it in words now. It counts as said, so ask only when the line is used.
+function may_thank(id)
+	local spared = grateful(id)
+	if not spared or (spared.said and now_h() - spared.said < THANK_HOURS) then return false end
+	spared.said = now_h()
+	return true
+end
+
+-- The one remark at the first talk after the deal held (imt_dialog).
+function owes_remark(id)
+	local spared = grateful(id)
+	return spared ~= nil and not spared.met
+end
+
+-- It is a thank-you too: the next one waits.
+function remark_made(id)
+	local spared = grateful(id)
+	if spared then spared.met, spared.said = true, now_h() end
+end
+
+-- Also before the second part and with the switch off: it must not come up later.
+function end_gratitude(id)
+	local spared = spared_entry(id)
+	if spared then spared.over = true end
+end
+
+-- Trusts the player for the deal, until the first lie they know of.
+local function trusts_for_deal(id)
+	local spared = cfg.personality and grateful(id)
+	return spared and not spared.lied_to and spared or nil
+end
+
 -- Who the client is, for their nature. nil: no person, gone, or natures are off.
 local function client_key(rec)
 	local person = cfg.personality and giver_alive(rec) and giver_person(rec.giver)
@@ -147,6 +211,7 @@ end
 function nature_of(rec)
 	local key = client_key(rec)
 	if not key then return "ordinary" end
+	if trusts_for_deal(rec.giver) then return "trusting" end
 	local past = cfg.personality_change and state.clients[key]
 	return past and rules.NATURES[past.nature] and past.nature or rules.nature(key)
 end
@@ -160,6 +225,8 @@ function remember(rec, lied)
 	state.clients[key] = past
 	local new
 	new, past.honest = rules.client_history(old, past.honest, lied)
+	local spared = lied and spared_entry(rec.giver) -- also before the second part
+	if spared then spared.lied_to = true end
 	if new == old then return end
 	past.nature = new
 	dbg("%s: client %s is now %s", rec.id, key, new)
@@ -180,16 +247,6 @@ function giver_faction(task_id, person)
 	local done = task_manager.task_ini:r_string_ex(task_id, "on_complete")
 	local fac = done and string.match(done, "complete_task_inc_goodwill%(%s*[%d%.]+%s*:%s*(%a+)")
 	return fac and GOODWILL_FACTIONS[fac] and fac or "stalker"
-end
-
--- The target itself; nil also when its id was given to something else meanwhile.
-local function bounty_target(rec)
-	local se = rec.target and alife_object(rec.target)
-	if not (se and IsStalker(nil, se:clsid()) and se:section_name() == rec.target_sec) then return end
-	-- name_id doesn't depend on the game language. Records saved by 0.1.0 have only the translated name.
-	local same
-	if rec.name_id then same = se:character_name_str() == rec.name_id else same = se:character_name() == rec.name end
-	return same and se or nil
 end
 
 -- The giver is dead. Not the same as a task that never had one (some from the taskboard).
@@ -803,7 +860,11 @@ end
 local ANSWER = { early = "st_imt_refuse_early_", ok = "st_imt_accept_", pda = "st_imt_accept_pda_" }
 
 -- The giver's line for a verdict of report(); a nil verdict means the task is gone. nature: of the giver, nil = ordinary.
-function answer_text(kind, verdict, nature)
+-- giver: their id.
+function answer_text(kind, verdict, nature, giver)
+	if verdict == "ok" and nature == "trusting" and trusts_for_deal(giver) and may_thank(giver) then
+		return tr(line_id("st_imt_accept_", "saved"))
+	end
 	if verdict and verdict ~= "pda" and nature and nature ~= "ordinary" then
 		-- nobody checks a location with location_check off, so nobody announces it
 		local unchecked = verdict == "ok" and kind == "zone" and not cfg.location_check
@@ -835,7 +896,7 @@ function report_remote(task_id)
 	local nature = nature_of(rec)
 	local verdict = report(task_id, false)
 	return verdict, {
-		text = answer_text(rec.kind, verdict, nature),
+		text = answer_text(rec.kind, verdict, nature, rec.giver),
 		name = rec.giver_name or tr("st_imt_client"),
 		icon = rec.giver_icon,
 	}
@@ -855,12 +916,13 @@ function can_ask(npc)
 	return not (last and now_h() - last < ASK_HOURS)
 end
 
--- Returns true and the level name when the person knows something; the target's own faction knows more often.
+-- Returns true and the level name when the person knows something; the target's own faction knows more often, and
+-- a target the player saved tells more often.
 -- A dead target gets the same chance: the answer is the place it was last alive.
 function ask(npc, task_id)
 	state.asked[npc:id()] = now_h()
 	local rec = state.tasks[task_id]
-	if not (rec and rec.marker and random() < rules.ask_chance(character_community(npc) == rec.enemy)) then return false end
+	if not (rec and rec.marker and random() < rules.ask_chance(character_community(npc) == rec.enemy, grateful(npc:id()))) then return false end
 	rec.narrow = (rec.narrow or 0) + 1
 	move_marker(rec, false)
 	return true, rec.level
@@ -870,9 +932,11 @@ end
 -- Deal with the target (imt_dialog)
 --------------------------------------------------------------------------------
 
+-- Who paid for their life once already pays less the next time.
 local function deal_parts(rec)
 	local on_complete = task_manager.task_ini:r_string_ex(rec.id, "on_complete")
-	return rules.bribe(rules.lowest_pay(on_complete, game_difficulties.get_eco_factor("rewards") or 1), cfg.bribe)
+	return rules.bribe(rules.lowest_pay(on_complete, game_difficulties.get_eco_factor("rewards") or 1),
+		cfg.bribe * (saved_target(rec.target) and rules.BRIBE_AGAIN or 1))
 end
 
 local function can_deal_on(rec)
@@ -1143,8 +1207,12 @@ local function judge_deal(check)
 		end
 	elseif check.found and giver_alive(check) then
 		caught(check)
+		local spared = spared_entry(check.target)
+		if spared and spared.held then spared.over = true end -- gratitude for an earlier deal
 		tip(deal.name, tr("st_imt_deal_caught_" .. random(VARIANTS)), deal.icon) -- why there is no second part
 	else
+		local spared = spared_entry(check.target)
+		if spared then spared.held = true end
 		dialogs.relocate_money(db.actor, deal.second, "in")
 		tip(deal.name, tr("st_imt_deal_paid_" .. random(VARIANTS)), deal.icon)
 		dbg("%s: second part %s paid", check.id, deal.second)

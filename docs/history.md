@@ -137,3 +137,10 @@ The 150 m "off the list but near" case is covered by the offline test only.
 - `pdaxct` `more_pay`, run 20261223-191313: PASS 12 checks. Bargain +250 and threat +650 on 1250 pay.
 - Run 20261223-191018 FAIL was the test: its forced-success overrides no longer reach the mod's fixed min / max (1.5.0),
   and it spawned an unused stalker with no place to stand.
+
+### Saved targets (2026-12-24, 2.1.0 live link, `Claude Test`, `claude_test`, Quark)
+
+- Run 20261224-111221: `basics` PASS 126 checks, `saved` PASS 33 checks, no `[IMT] !` line.
+- Seen: normal greeting before the deal, 3550 + 7100 paid, the remark once and then the normal greeting, the same after a save and load in one session
+  (the dialog built before the load), half the bribe the next time, trusting client, advance 1250 without a fee.
+- Not in game: asking (75 %), a threat, a later deal that comes out, a wounded target, profile `G.A.M.M.A`.

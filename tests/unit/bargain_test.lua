@@ -29,6 +29,9 @@ local function setup(opt)
 		imt_core = {
 			raise_heat = function(f, n, why) w.heat = f .. n .. why end,
 			dbg = function() end,
+			grateful = function() return opt.saved and not w.over end,
+			end_gratitude = function() w.over = true end,
+			line_id = function(base, nature) return base .. nature end,
 			get_state = function() return w.state end,
 			now_h = function() return w.now end,
 			to_hours = function(t) return t end,
@@ -292,6 +295,20 @@ T.test("the game's dialogs: the deal opens before the job is handed in", functio
 	T.eq(w.b.line("bargain"), "st_imt_bargain_say: st_imt_odds_risky")
 	w.stubs.dialog_manager.dm_init_dynamic_task_completed_dialog({})
 	T.eq(table.concat(w.adds, " "), "1>10 1>11 10>12 11>12 12>13")
+end)
+
+T.test("a threat ends a saved target's gratitude, won or lost; bargaining doesn't", function()
+	for roll, line in pairs({ [0] = "st_imt_threat_ok_saved", [1] = "st_imt_threat_fail_saved" }) do
+		local w = setup({ saved = true })
+		w.roll = roll
+		w.b.begin("a", 5)
+		T.eq(w.b.try("threat"), line)
+		T.ok(w.over)
+	end
+	local w = setup({ saved = true })
+	w.b.begin("a", 5)
+	T.ok(w.b.try("bargain"):find("st_imt_bargain_ok_", 1, true))
+	T.eq(w.over, nil)
 end)
 
 return T.run()

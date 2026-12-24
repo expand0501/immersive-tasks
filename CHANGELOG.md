@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.0
+
+Automatic in-game test passed on 2026-12-24 (`docs/history.md`), plus offline tests; not played by hand.
+
+- Targets you saved remember you. Once a target has paid both parts of a deal, they trust you as a client, know something about other targets more often (75 %) and take no fee for an advance. They show it in words only now and then, and once with a remark when you first talk to them again.
+- Sent after the same person again, you can make another deal, but for half the bribe.
+- Threatening them for more pay, or a later deal that comes out, ends it for good.
+- MCM switch "Saved targets remember you", on by default. Deals finished before this version don't count.
+
 ## 2.0.0
 
 Same files as 1.7.4, new version number only. Replaces the 1.7.4 release on GitHub.

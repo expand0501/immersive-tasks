@@ -3,7 +3,7 @@
 Goal: kill tasks without exact markers or kill confirmation. The player searches with approximate information, reports the
 job to the giver, and may lie about it, at the risk of losing goodwill later.
 
-State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). Last published: 2.0.0 (2026-12-24, stable; = 1.7.4 renumbered, whose GitHub release was deleted; everything since 1.3.0: more pay, balance preset, location lies, asking around, second chance, deal with the target, client personality, reviews 11-13). 1.6.0 and later have offline tests only; the MCM page was checked in game by Expand. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
+State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). Last published: 2.1.0 (2026-12-24, stable: saved targets remember the player). 2.0.0 (same day; = 1.7.4 renumbered, whose GitHub release was deleted; everything since 1.3.0: more pay, balance preset, location lies, asking around, second chance, deal with the target, client personality, reviews 11-13). 1.6.0 to 1.7.4 have offline tests only; the MCM page was checked in game by Expand. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
 played it yet. Design: `docs\notes.md`.
 
 ## Decisions (Expand, 2026-12-17)
@@ -40,6 +40,8 @@ played it yet. Design: `docs\notes.md`.
 - 1.5.0 (Expand, 2026-12-23), released in 2.0.0: balance preset with hidden sliders, location lies, asking around, second chance.
   Rules in `docs\notes.md`, 16.1-16.4; "first lie" = no lie on record with that faction. Client personality (**MCM** `personality`, on) coded in 1.7.0, with natures that move with the player's reports (**MCM** `personality_change`, on; Expand, 2026-12-24) (`docs\notes.md`, 16.7).
 - 1.6 (Expand, 2026-12-23): deal with the target (`docs\notes.md`, 16.5); killing the target after a deal costs 100 goodwill at any time. Mutant proof removed in 1.6.3.
+- 2.1.0 (Expand, 2026-12-24): saved targets remember the player (**MCM** `grateful`, on): trusting client, 75 % when asked, advance without fee, half the bribe
+  the next time; one remark in place of the greeting; a threat or a later deal that comes out ends it. `docs\notes.md`, 16.8.
 
 ## Files (`src\gamedata`)
 
@@ -63,6 +65,8 @@ played it yet. Design: `docs\notes.md`.
 
 ## Open items
 
+- 2.1.0 saved targets: scenario `saved` passes in game (2026-12-24, `docs\history.md`), remark after a load included. Offline only: 75 % when asked, a threat,
+  a later deal that comes out, no remark while wounded.
 - 1.7.0 client personality: offline tests only (`tests\unit\nature_test.lua`), not run in game, no `imt` scenario. The suite runs with
   `personality` off; only `basics` checks its default.
 - 1.5.0 in game (2026-12-23, `docs\history.md`): `preset`, `second`, `second_alive`, `ask`, `loc_list`, `loc_lie` PASS.
@@ -78,7 +82,7 @@ played it yet. Design: `docs\notes.md`.
   (`2026-12-19-code-review-7.md`): findings 2, 4 and 5 fixed, not run in game. Review 9
   (`2026-12-19-code-review-9.md`): finding 1 fixed (a known killer decides about the rumour, an earlier hit only without one), offline tests only.
   Review 10: no new code defect. The game's own bounty gossip stays as it is (Expand, 2026-12-18).
-- Review 11 (`docs\reviews\2026-12-23-code-review-11.md`): 1-3 fixed in 1.6.4, 4 in 1.6.5 (a failed job opens the advance debt, Expand 2026-12-24), not run in game (1 needs the current GAMMA "Jack Harris's Anti Lag" `tasks_assault.script`, in neither local profile). 5 (stale texts) fixed in 1.6.6. Open: whether a target may pay a second deal.
+- Review 11 (`docs\reviews\2026-12-23-code-review-11.md`): 1-3 fixed in 1.6.4, 4 in 1.6.5 (a failed job opens the advance debt, Expand 2026-12-24), not run in game (1 needs the current GAMMA "Jack Harris's Anti Lag" `tasks_assault.script`, in neither local profile). 5 (stale texts) fixed in 1.6.6. A target may pay a second deal, at half the bribe once one held (Expand, 2026-12-24).
 - Review 12 (`docs\reviews\2026-12-24-code-review-12.md`): 1 (hints, readmes) and 2 (one penalty list, `imt_core.is_penalty` / `without_penalty`) fixed in `src` 1.7.0, offline tests only. A kill after a deal, before the report with the target's PDA, counts as a true report (Expand, 2026-12-24).
 - Review 13 (`docs\reviews\2026-12-24-code-review-13.md`): 2 (a lucky lie took an earlier lie off the record) and 3 (texts) fixed in 1.7.4, offline tests only. 1 open, not fixed: targets left alive stay exempt from offline combat (`sim_offline_combat.task_squads`).
 - PDA Expanded's taskboard calls the wrapped `generate_available_tasks`, so "no work after lies" should apply there; not seen in game.

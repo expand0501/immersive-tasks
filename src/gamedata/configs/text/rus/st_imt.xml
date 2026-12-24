@@ -893,4 +893,52 @@
 	<string id="ui_mcm_imt_personality_change_desc">
 		<text>Заказчик помнит вас. Раскрытая ложь или невозвращённый аванс делают его жёстче, три честных доклада подряд — мягче. Работает, если включено «У заказчиков разный характер». Выкл.: характер заказчика не меняется.</text>
 	</string>
+	<string id="st_imt_accept_saved_1">
+		<text>Однажды ты сдержал слово. Мне этого хватит. Вот твоя плата.</text>
+	</string>
+	<string id="st_imt_accept_saved_2">
+		<text>Я знаю, чего стоит твоё слово. Забирай деньги.</text>
+	</string>
+	<string id="st_imt_ask_yes_saved_1">
+		<text>Другому я бы сказал, что ничего не видел. Поищи здесь: $place. Отмечу тебе на карте.</text>
+	</string>
+	<string id="st_imt_ask_yes_saved_2">
+		<text>$name... Кому попало я бы не рассказал. Место - $place. Вот, смотри на карте.</text>
+	</string>
+	<string id="st_imt_adv_offer_saved_1">
+		<text>$sum сейчас, и за это я ничего не возьму. Из платы удержу $owed, не больше. Срок - $time.</text>
+	</string>
+	<string id="st_imt_adv_offer_saved_2">
+		<text>Бери $sum. С тебя сверху ничего не возьму. Потом вычту $owed из платы. Закончить надо до $time.</text>
+	</string>
+	<string id="st_imt_deal_offer_saved_1">
+		<text>Снова ты. Один раз я за свою жизнь уже заплатил, так что полной цены не дам. $first RU и мой КПК сейчас, ещё $second, когда они поверят.</text>
+	</string>
+	<string id="st_imt_deal_offer_saved_2">
+		<text>Значит, я опять кому-то мешаю, и прислали тебя. На этот раз за полцены: $first RU и мой КПК сейчас, $second, когда всё уляжется.</text>
+	</string>
+	<string id="st_imt_threat_ok_saved_1">
+		<text>Один раз я тебе уже заплатил, чтобы остаться в живых. Думал, с этим покончено. На, забирай.</text>
+	</string>
+	<string id="st_imt_threat_ok_saved_2">
+		<text>Ты оставил меня в живых, а теперь вот это. Забирай деньги. Больше я тебе ничего не должен.</text>
+	</string>
+	<string id="st_imt_threat_fail_saved_1">
+		<text>Один раз я тебе уже заплатил, чтобы остаться в живых. Больше не буду.</text>
+	</string>
+	<string id="st_imt_threat_fail_saved_2">
+		<text>Я был о тебе лучшего мнения. Больше ничего не получишь, и я тебе ничего не должен.</text>
+	</string>
+	<string id="ui_mcm_imt_grateful">
+		<text>Спасённые цели помнят вас</text>
+	</string>
+	<string id="ui_mcm_imt_grateful_desc">
+		<text>Цель, выплатившая вам обе части взятки, потом доверяет вам как заказчик, чаще подсказывает, где искать других, и не берёт комиссию за аванс. Если вас снова пошлют за ней, взятка будет вдвое меньше. Угроза или раскрытая новая сделка всё это прекращают. Выкл.: она ведёт себя как все.</text>
+	</string>
+	<string id="st_imt_remark_saved_1">
+		<text>Как видишь, я ещё здесь. Давай не будем об этом.</text>
+	</string>
+	<string id="st_imt_remark_saved_2">
+		<text>А, это ты. Говори тише. Для них я на том свете.</text>
+	</string>
 </string_table>

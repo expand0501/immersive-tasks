@@ -25,6 +25,7 @@ defaults = {
 	personality   = true, -- clients are ordinary, trusting, suspicious or vengeful (imt_rules.NATURES)
 	personality_change = true, -- true reports and caught lies change a client's nature
 	deal          = true, -- a bounty target can pay the player to fake their death
+	grateful      = true, -- a target whose deal held remembers the player
 	bribe         = 100,  -- percent of the pay, in total
 	fake_found    = 50,   -- percent, chance that fake proof comes out
 	contract_chance = 50, -- percent, chance of a contract once it did (Contract on Your Head)
@@ -210,6 +211,7 @@ function on_mcm_load()
 
 			title("deal_title"),
 			check("deal"),
+			check("grateful"),
 			track("bribe", 25, 300, 25),
 			track("fake_found", 0, 100, 5),
 			track("contract_chance", 0, 100, 5),

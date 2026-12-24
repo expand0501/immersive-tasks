@@ -1,4 +1,4 @@
-Immersive Tasks 2.0.0 by Expand
+Immersive Tasks 2.1.0 by Expand
 
 Bounties and "clear the location" tasks no longer show you the exact target and no longer tell you that it is done.
 You get a search area, look for the target yourself, return to the client and report the job. You can also lie. The
@@ -26,6 +26,9 @@ HOW IT WORKS
   A third of it and their PDA now, the rest 1-3 days after the report if the client finds nothing (sooner or
   later with some clients, see above). Found out: double goodwill loss, no work for 3 days and perhaps a contract on you. Kill them anyway: no more risk with the client, but the
   second part is lost and their faction takes 100 goodwill (also after you got all of it).
+- Saved targets remember you (MCM switch): once they have paid both parts, they trust you as a client, know something more
+  often when you ask about a target, and take no fee for an advance. Sent after them again, you get half the bribe.
+  The first time you talk again they greet you differently. Threaten them, or let a later deal come out, and it is over.
 - Location tasks: a false report can come out too. The job is done when the place was clear, or when the enemy squads you
   found there are gone; those that arrive later don't count.
 - Advance: ask the client for part of the pay up front, in person or in PDA Expanded's Contacts. It costs a fee and sets a

@@ -171,10 +171,13 @@ function try(kind, later)
 	if kind == "threat" and not won and cfg.threat_days > 0 then
 		state.angry[d.giver] = imt_core.now_h() + cfg.threat_days * 24
 	end
+	local saved = kind == "threat" and imt_core.grateful(d.giver)
+	if kind == "threat" then imt_core.end_gratitude(d.giver) end
 	if won then
 		d.extra = kind == "threat" and cfg.threat_extra or cfg.bargain_extra
 		if not later then pay_extra(d) end
 	end
+	if saved then return tr(imt_core.line_id(won and "st_imt_threat_ok_" or "st_imt_threat_fail_", "saved")) end
 	return tr("st_imt_" .. kind .. (won and "_ok_" or "_fail_") .. random(VARIANTS))
 end
 

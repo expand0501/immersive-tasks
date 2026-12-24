@@ -451,6 +451,25 @@ Coded in 1.7.0 (Expand, 2026-12-24), offline tests only. Lines: `st_imt.xml`, `s
 - A location with `location_check` off has its own accepted lines, because nobody checks it.
 - A fake-proof line never says whether a contract follows (Expand).
 
+### 16.8 Saved targets remember the player
+
+**MCM** switch `grateful` (on; Expand, 2026-12-24), coded in 2.1.0; scenario `saved` passes in game (2026-12-24, `docs\history.md`). All numbers **fixed**.
+- Saved = the deal (16.5) held: from the second payment. A deal that came out, a report without their PDA or a cancelled job doesn't count.
+- As a client they are trusting, whatever they were (needs `personality`; off: ordinary). A lie they know of makes them ordinary, then 16.7 goes on
+  as usual. With `personality_change` off they stay trusting.
+- Asked about a target they know something with 75 %, also about their own faction. An advance has no fee; its other limits stay.
+- Sent after them again: half the bribe, every time, also after the gratitude is over. They recognise the player in the offer.
+- A threat for more pay (won or lost) or a later deal that comes out ends the gratitude for good. A threat or a known lie
+  between the deal and the second payment, or with the switch off, counts too.
+- Words (`*_saved_<n>`) for accepting a report, asking and the advance: once per 72 h and person, the usual lines between. Offer and threat: always.
+- Off: like anyone else, a second deal pays in full.
+- Entries of `state.spared`: `held`, `over`, `lied_to`, `said` (hour). Deals that held before 2.1.0 are not known.
+- One remark instead of the greeting at the first talk after the second payment, once per person ever (Expand, 2026-12-24). Counts as a thank-you (72 h).
+  Not while wounded (it comes later), not after the gratitude is over. Entry field `met`.
+- How: our phrase is put first under phrase 1 of `hello_dialog`; when it is allowed, `precondition_hello_dialogs` refuses the others in the same pass.
+  Verified in the baseline engine: phrases are asked in the order they were added, one allowed phrase is picked at random (goodwill levels don't
+  order greetings reliably), none allowed = `R_ASSERT2` crash, and the dialog stays built when a save is loaded.
+
 ### Test first
 
 - The menu with hidden sliders (click on the checkbox, Apply, Reset, Default), asking about a dead target, and a dead or missing target at every check.

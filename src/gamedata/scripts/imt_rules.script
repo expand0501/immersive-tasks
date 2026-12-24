@@ -22,6 +22,8 @@ ODDS_LIKELY    = 0.6   -- the words for a chance
 ODDS_RISKY     = 0.25
 ASK_CHANCE     = 0.35  -- a person asked about a target knows something
 ASK_OWN        = 0.6   -- the same for the target's own faction
+ASK_SAVED      = 0.75  -- the same for a target the player saved
+BRIBE_AGAIN    = 0.5   -- share of the bribe a target pays after a deal that held
 NARROW_STEP    = 0.25  -- each answer makes the Immersive circle this much smaller
 NARROW_MIN     = 75    -- metres
 KILL_DISCOUNT  = 10    -- percent points less per enemy of a location job killed by the player's side
@@ -63,8 +65,8 @@ function heat_amount(earlier_lies)
 end
 
 -- Chance that a person asked about a target knows something. own = they are of the target's faction.
-function ask_chance(own)
-	return own and ASK_OWN or ASK_CHANCE
+function ask_chance(own, saved)
+	return saved and ASK_SAVED or own and ASK_OWN or ASK_CHANCE
 end
 
 -- The Immersive circle after n answers: not under NARROW_MIN.

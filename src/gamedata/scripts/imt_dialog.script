@@ -40,7 +40,7 @@ local function report(npc, n, with_pda)
 	local rec = listed[n] and imt_core.get_state().tasks[listed[n]]
 	local nature = rec and imt_core.nature_of(rec)
 	local verdict = listed[n] and imt_core.report(listed[n], with_pda)
-	answer = imt_core.answer_text(rec and rec.kind, verdict, nature)
+	answer = imt_core.answer_text(rec and rec.kind, verdict, nature, rec and rec.giver)
 	if verdict and verdict ~= "early" then
 		imt_bargain.begin(listed[n], npc:id())
 	else
@@ -87,7 +87,9 @@ local function ask(npc, n)
 		return
 	end
 	local knows, place = imt_core.ask(npc, listed[n])
-	answer = imt_core.text((knows and "st_imt_ask_yes_" or "st_imt_ask_no_") .. math.random(VARIANTS),
+	local line = (knows and "st_imt_ask_yes_" or "st_imt_ask_no_") .. math.random(VARIANTS)
+	if knows and imt_core.may_thank(npc:id()) then line = imt_core.line_id("st_imt_ask_yes_", "saved") end
+	answer = imt_core.text(line,
 		{ name = name, place = place and game.translate_string(place) })
 end
 
@@ -108,9 +110,12 @@ function can_deal(a, b)
 end
 
 function list_deal(a, b)
-	deal_id = imt_core.deal_task(npc_of(a, b))
+	local npc = npc_of(a, b)
+	deal_id = imt_core.deal_task(npc)
 	local first, second = imt_core.deal_offer(deal_id)
-	answer = first and imt_core.text("st_imt_deal_offer_" .. math.random(VARIANTS), { first = first, second = second })
+	local line = imt_core.saved_target(npc:id()) and imt_core.line_id("st_imt_deal_offer_", "saved")
+		or "st_imt_deal_offer_" .. math.random(VARIANTS)
+	answer = first and imt_core.text(line, { first = first, second = second })
 		or game.translate_string("st_imt_gone")
 end
 
@@ -120,6 +125,57 @@ end
 
 function take_deal()
 	answer = game.translate_string(imt_core.make_deal(deal_id) and "st_imt_deal_taken_" .. math.random(VARIANTS) or "st_imt_gone")
+end
+
+--------------------------------------------------------------------------------
+-- A saved target's one remark, in place of the greeting
+--
+-- The engine takes a random greeting of all that are allowed, and crashes when none is. So the others are held back only
+-- after ours was allowed in the same pass: ours is the first in the list, and the engine asks in that order. The engine
+-- builds the dialog once per game start and keeps it when a save is loaded, so no variable here can say it has our phrase.
+--------------------------------------------------------------------------------
+
+local remark_npc -- who gives the remark in the pass that is running
+
+function can_remark(a, b)
+	local npc = npc_of(a, b)
+	local due = imt_core.owes_remark(npc:id()) and not dialogs.is_wounded(a, b)
+	remark_npc = due and npc:id() or nil
+	return due
+end
+
+function remark_text()
+	return game.translate_string(imt_core.line_id("st_imt_remark_", "saved"))
+end
+
+function remark_said(a, b)
+	remark_npc = nil
+	imt_core.remark_made(npc_of(a, b):id())
+end
+
+local function wrap_greeting()
+	local init, allowed = dialog_manager.init_hello_dialogs, dialog_manager.precondition_hello_dialogs
+	if not (init and allowed) then
+		printf("[IMT] ! dialog_manager has no greeting functions, saved targets give no remark")
+		return
+	end
+	dialog_manager.init_hello_dialogs = function(...)
+		local add = dialog_manager.add_dialog
+		dialog_manager.add_dialog = function(parent, id, ...)
+			local script = add(parent, id, ...)
+			if parent == 0 and id == 1 then -- the greetings follow phrase 1
+				dialog_manager.add_dialog = add
+				dialog_manager.add_script_dialog(1, "imt_remark", "imt_dialog.remark_text", "imt_dialog.can_remark", "imt_dialog.remark_said")
+			end
+			return script
+		end
+		init(...)
+		dialog_manager.add_dialog = add
+	end
+	dialog_manager.precondition_hello_dialogs = function(npc, actor, ...)
+		if remark_npc and remark_npc == npc_of(npc, actor):id() then return false end
+		return allowed(npc, actor, ...)
+	end
 end
 
 --------------------------------------------------------------------------------
@@ -198,5 +254,6 @@ local function on_dialog_list(_, list)
 end
 
 function on_game_start()
+	wrap_greeting()
 	RegisterScriptCallback("on_specific_character_dialog_list", on_dialog_list)
 end
