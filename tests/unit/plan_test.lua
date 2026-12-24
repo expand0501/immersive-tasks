@@ -11,12 +11,13 @@ end
 
 T.test("preset: decides the sliders without custom_balance, saved ones don't count", function()
 	local c = settings({ balance = "hard", radius = 75, extra_cap = 1000 })
-	T.eq(c.radius, 300)
+	T.eq(c.radius, 200)
+	T.eq(c.report_timer, 1) -- the same in every preset
 	T.eq(c.extra_cap, 5000)
 	T.eq(c.loc_found, 80)
 	T.eq(c.bargain_rank, 5)
 	c = settings({})
-	T.eq(c.radius, 200)
+	T.eq(c.radius, 150)
 	T.eq(c.report_timer, 1)
 end)
 

@@ -3,13 +3,13 @@
 Goal: kill tasks without exact markers or kill confirmation. The player searches with approximate information, reports the
 job to the giver, and may lie about it, at the risk of losing goodwill later.
 
-State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). Last published: 1.3.0 (git tag). 1.6.6 is built (2026-12-24: deal with the target, review 11; offline tests only), not released. 1.7.2 is built (2026-12-24), not released; it includes 1.7.0 (client personality), 1.7.1 (a picked preset also fills the hidden sliders) and "Custom balance" showing the sliders at once (MCM page checked in game by Expand). All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
+State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). Last published: 1.3.0 (git tag). 1.6.6 is built (2026-12-24: deal with the target, review 11; offline tests only), not released. 1.7.3 is built (2026-12-24: preset numbers reviewed by Expand, `docs\notes.md` 16.1; offline tests only), not released; it includes 1.7.0 (client personality), 1.7.1 (a picked preset also fills the hidden sliders) and "Custom balance" showing the sliders at once (MCM page checked in game by Expand). All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
 played it yet. Design: `docs\notes.md`.
 
 ## Decisions (Expand, 2026-12-17)
 
 - Covered: bounties and "clear the location" tasks, mutants included. Fetch, delivery, story and unknown tasks stay vanilla.
-- Difficulty **MCM**: Immersive = circle (default 200 m by preset, **MCM** 75-300); Hardcore = last point where a friendly or neutral squad saw
+- Difficulty **MCM**: Immersive = circle (100 / 150 / 200 m by preset, **MCM** 75-300); Hardcore = last point where a friendly or neutral squad saw
   the target. Sighting scan approved: **MCM** 10-120 s, default 15, only Hardcore with an active bounty, spread over frames.
 - The circle stays inside its level: moved first, then smaller for that task (Expand, 2026-12-22), at least half the radius (**fixed**, proposed).
 - The game never reveals that the target is dead.

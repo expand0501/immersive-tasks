@@ -11,7 +11,7 @@ defaults = {
 	difficulty    = MODE_CIRCLE,
 	balance       = "normal", -- preset of the balance values
 	custom_balance = false,   -- the sliders decide instead of the preset
-	radius        = 200,  -- metres
+	radius        = 150,  -- metres
 	scan_interval = 15,   -- real seconds
 	rumour_min    = 1,    -- game hours
 	rumour_max    = 24,   -- game hours
@@ -69,13 +69,13 @@ local SLIDERS = {
 -- What a preset changes; Normal is the defaults table.
 presets = {
 	easy = {
-		radius = 150, report_timer = 0, pda_bonus = 35, goodwill_mult = 0.5, advance_share = 50, advance_fee = 10,
+		radius = 100, pda_bonus = 35, goodwill_mult = 0.5, advance_share = 50, advance_fee = 10,
 		advance_days = 5, bargain_base = 25, bargain_goodwill = 50, bargain_loss = 25, threat_base = 35,
-		threat_loss = 100, threat_days = 2, loc_found = 40, bribe = 150, fake_found = 20, contract_chance = 25,
+		threat_loss = 75, threat_days = 2, loc_found = 40, bribe = 150, fake_found = 20, contract_chance = 25,
 	},
 	hard = {
-		radius = 300, report_timer = 3, pda_bonus = 15, goodwill_mult = 1.5, advance_share = 30, advance_fee = 30,
-		advance_days = 2, bargain_base = 5, bargain_goodwill = 40, bargain_loss = 100, threat_base = 15,
+		radius = 200, pda_bonus = 15, goodwill_mult = 1.5, advance_share = 30, advance_fee = 30,
+		advance_days = 2, bargain_base = 5, bargain_goodwill = 40, bargain_loss = 75, threat_base = 15,
 		threat_loss = 250, threat_days = 5, loc_found = 80, bribe = 50, fake_found = 80, contract_chance = 75,
 	},
 	normal = {},

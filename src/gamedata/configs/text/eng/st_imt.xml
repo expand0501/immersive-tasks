@@ -570,7 +570,7 @@
 		<text>Balance preset</text>
 	</string>
 	<string id="ui_mcm_imt_balance_desc">
-		<text>Sets the search circle, report timer, proof bonus, lie penalties, advance terms and the chances and costs of bargaining and threats at once. Easy: a smaller circle, better terms, lies found out less often. Hard: the opposite.</text>
+		<text>Sets the search circle, proof bonus, lie penalties, advance terms and the chances and costs of bargaining and threats at once. Easy: a smaller circle, better terms, lies found out less often. Hard: the opposite.</text>
 	</string>
 	<string id="ui_mcm_lst_imt_easy">
 		<text>Easy</text>

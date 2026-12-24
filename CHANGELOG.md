@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.3
+
+Offline tests only, not run in game.
+
+- Balance presets (Easy / Normal / Hard): search circle 100 / 150 / 200 m (was 150 / 200 / 300), goodwill lost for a threat 75 / 150 / 250 (Easy was 100), goodwill lost for failed bargaining 25 / 50 / 75 (Hard was 100). Circles of running jobs change too.
+- The time before a client accepts a report no longer depends on the preset: 1 game hour in all of them (was 0 / 1 / 3). "Custom balance" still has the slider.
+
 ## 1.7.2
 
 The MCM page is checked in game by Expand (2026-12-24); the rest by offline tests only.

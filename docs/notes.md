@@ -24,7 +24,7 @@ the reward is paid either way, but a lie found out later costs goodwill and may 
 |---|---|---|
 | Bounty | circle that holds the target | "last seen" point with the time of the sighting |
 | Location task | circle around the location | 300 m circle (**fixed**) |
-| Radius | 100 m (**MCM** 75-300; 125 m until 1.1.0) | - |
+| Radius | by preset, 16.1 (**MCM** 75-300) | - |
 | Offset | random, centre never exactly on the target (**fixed**) | exact place of the sighting |
 | Update | only when the target leaves the circle or changes map, with a "new information" message | only on a new sighting, with a message |
 | Target dead | marker stays unchanged | marker stays unchanged |
@@ -329,22 +329,22 @@ Rules for the menu: skill `gamma-mcm`, "Balance settings". Normal = today's defa
 
 | Value | Easy | Normal | Hard |
 |---|---|---|---|
-| Starting circle, m (`radius`, today 100) | 150 | 200 | 300 |
-| Report timer, h | 0 | 1 | 3 |
+| Starting circle, m (`radius`, 100 until 1.4.0) | 100 | 150 | 200 |
 | Proof bonus, % | 35 | 25 | 15 |
 | Goodwill loss for a lie, x | 0.5 | 1 | 1.5 |
 | Advance: share / fee, % | 50 / 10 | 40 / 20 | 30 / 30 |
 | Advance: days | 5 | 3 | 2 |
 | Bargain: base chance / goodwill part, % | 25 / 50 | 15 / 45 | 5 / 40 |
-| Bargain: goodwill lost on failure | 25 | 50 | 100 |
+| Bargain: goodwill lost on failure | 25 | 50 | 75 |
 | Threat: base chance, % | 35 | 25 | 15 |
-| Threat: goodwill lost / days without work | 100 / 2 | 150 / 3 | 250 / 5 |
+| Threat: goodwill lost / days without work | 75 / 2 | 150 / 3 | 250 / 5 |
 | False location report found out, % (new) | 40 | 60 | 80 |
 | Fake proof found out, % (new; Expand) | 20 | 50 | 80 |
 | Target's bribe in total, % of the pay (new; Expand) | 150 | 100 | 50 |
 | Client puts a contract on you once found out, % (new; Expand) | 25 | 50 | 75 |
 
-- Same in every preset, hidden sliders: `extra_cap`, `bargain_extra`, `threat_extra`, `check_max`, `rumour_min`, `rumour_max`, `scan_interval`.
+- Numbers reviewed by Expand, 2026-12-24 (1.7.3). The report timer is not a difficulty setting (Expand): 1 h in every preset.
+- Same in every preset, hidden sliders: `report_timer`, `extra_cap`, `bargain_extra`, `threat_extra`, `check_max`, `rumour_min`, `rumour_max`, `scan_interval`.
 - Sliders removed, **fixed** at today's defaults: `bargain_rank`, `bargain_min`, `bargain_max`, `threat_rank`, `threat_group`, `threat_min`, `threat_max`.
 - Always visible: difficulty, preset, `custom_balance`, all on/off switches, debug.
 
