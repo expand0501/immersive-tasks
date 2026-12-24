@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.2
+
+The MCM page is checked in game by Expand (2026-12-24); the rest by offline tests only.
+
+- The sliders appear and disappear as soon as "Custom balance" is clicked, without Apply and reopening the page.
+- The Default button resets hidden sliders too.
+
 ## 1.7.1
 
 Offline tests only, not run in game.

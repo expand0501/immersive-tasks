@@ -585,7 +585,7 @@
 		<text>Custom balance</text>
 	</string>
 	<string id="ui_mcm_imt_custom_balance_desc">
-		<text>Off: the preset decides. On: the sliders are shown and decide. Apply and open the page again to see them.</text>
+		<text>Off: the preset decides. On: the sliders are shown and decide.</text>
 	</string>
 	<string id="ui_mcm_imt_location_check">
 		<text>False location reports can come out</text>

@@ -452,5 +452,5 @@ Coded in 1.7.0 (Expand, 2026-12-24), offline tests only. Lines: `st_imt.xml`, `s
 
 ### Test first
 
-- The menu with hidden sliders (Apply, reopen, reset), asking about a dead target, and a dead or missing target at every check.
+- The menu with hidden sliders (click on the checkbox, Apply, Reset, Default), asking about a dead target, and a dead or missing target at every check.
 - Old saves: running jobs keep their circle until the target leaves it; reports already waiting for a check keep the old rules.
