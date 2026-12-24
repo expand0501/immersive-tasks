@@ -85,6 +85,12 @@ for key in pairs(presets.easy) do presets.normal[key] = defaults[key] end
 -- Current values, filled by load_settings(). Other scripts read this table.
 cfg = {}
 
+local function preset_value(name, key)
+	local v = (presets[name] or presets.normal)[key]
+	if v == nil then v = defaults[key] end
+	return v
+end
+
 function load_settings()
 	for key, def in pairs(defaults) do
 		local v
@@ -94,11 +100,8 @@ function load_settings()
 	end
 	-- Saved sliders don't count without custom_balance: MCM doesn't update hidden ones when a preset is picked.
 	if not cfg.custom_balance then
-		local preset = presets[cfg.balance] or presets.normal
 		for _, key in ipairs(SLIDERS) do
-			local v = preset[key]
-			if v == nil then v = defaults[key] end
-			cfg[key] = v
+			cfg[key] = preset_value(cfg.balance, key)
 		end
 	end
 	for key, v in pairs(FIXED) do cfg[key] = v end
@@ -112,8 +115,21 @@ local function check(id)
 	return { id = id, type = "check", val = 1, def = defaults[id] }
 end
 
+local sliders_shown -- on the page as it was last drawn
+
 local function custom()
-	return ui_mcm.get("imt/custom_balance")
+	sliders_shown = ui_mcm.get("imt/custom_balance")
+	return sliders_shown
+end
+
+-- Runs on Apply when another preset was picked. MCM fills only visible sliders;
+-- without this, turning on custom_balance later would drop the preset's values.
+local function fill_hidden_sliders(name)
+	if sliders_shown then return end
+	for _, key in ipairs(SLIDERS) do
+		local path, value = "imt/" .. key, preset_value(name, key)
+		if ui_mcm.get(path) ~= value then ui_mcm.set(path, value) end
+	end
 end
 
 local function track(id, min, max, step, prec)
@@ -132,7 +148,7 @@ function on_mcm_load()
 				{ "easy", "imt_easy" },
 				{ "normal", "imt_normal" },
 				{ "hard", "imt_hard" },
-			}, presets = presets },
+			}, presets = presets, functor = { fill_hidden_sliders } },
 			check("custom_balance"),
 
 			title("search_title"),

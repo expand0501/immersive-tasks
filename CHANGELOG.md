@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.1
+
+Offline tests only, not run in game.
+
+- Fixed: "Custom balance" turned on after picking Easy or Hard now starts from that preset's values. The sliders came up with the Normal ones, so the balance changed without a word.
+
 ## 1.7.0
 
 Offline tests only, not run in game.

@@ -3,7 +3,7 @@
 Goal: kill tasks without exact markers or kill confirmation. The player searches with approximate information, reports the
 job to the giver, and may lie about it, at the risk of losing goodwill later.
 
-State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). Last published: 1.3.0 (git tag). 1.6.6 is built (2026-12-24: deal with the target, review 11; offline tests only), not released. 1.7.0 (client personality) is in `src`, not built. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
+State: 1.1.0 published as a stable GitHub release (2026-12-20, github.com/expand0501/immersive-tasks, public; 1.0.0 = code of 0.1.2, 1.1.0 adds the report from the PDA). Last published: 1.3.0 (git tag). 1.6.6 is built (2026-12-24: deal with the target, review 11; offline tests only), not released. 1.7.0 (client personality) and 1.7.1 (a picked preset also fills the hidden sliders) are in `src`, not built. All 12 scenarios of suite `imt` pass (2026-12-17, `docs\history.md`); Expand has not
 played it yet. Design: `docs\notes.md`.
 
 ## Decisions (Expand, 2026-12-17)
